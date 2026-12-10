@@ -120,7 +120,7 @@ td{font-variant-numeric:tabular-nums}
     </div>
     <div class="ctl" id="ctl" hidden>
       <label>高さ <input type="range" id="ex" min="1" max="5" step="0.5" value="1"> <span id="exv">1倍</span></label>
-      <label>色 <select id="skin"><option value="hyp">標高の段彩</option><option value="photo">航空写真</option><option value="red">赤色立体地図</option><option value="cont">等高線だけ</option></select></label>
+      <label>色 <select id="skin"><option value="hyp">標高の段彩</option><option value="photo">航空写真</option><option value="cont">等高線だけ</option></select></label>
       <label><input type="checkbox" id="cOn"> 等高線</label>
       <label>間隔 <select id="cInt" aria-label="等高線の間隔"><option value="auto">自動</option></select></label>
       <button id="bFit">全体を見る</button>
@@ -151,7 +151,7 @@ td{font-variant-numeric:tabular-nums}
       <p class="note" id="contInfo"></p>
       <p class="note" id="saved"></p>
     </div>
-    <div class="src">出典: <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院（地理院タイル・標高タイル）</a>。地図・航空写真・赤色立体地図・標高は国土地理院のデータを加工して表示しています。赤色立体地図は、アジア航測株式会社の赤色立体地図作成手法（特許第3670274号等）を使用し、国土地理院が作成したものです。</div>
+    <div class="src">出典: <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院（地理院タイル・標高タイル）</a>。地図・航空写真・標高は国土地理院のデータを加工して表示しています。</div>
   </section>
 </main>
 
@@ -404,21 +404,21 @@ const hAt = (i, j) => G.H[j * G.GW + i];
 const latOfJ = j => py2lat(G.py0 + j + 0.5, G.z), lonOfI = i => px2lon(G.px0 + i + 0.5, G.z);
 
 /* ---------- 3D ---------- */
-let photoZ = null, R = null, scene, cam, ctl, sun, mesh = null, skirt = null, geo, matHyp = null, texFor = null, texN = null, texH = null, center = [0, 0], spanM = 1000;
+let photoZ = null, R = null, scene, cam, ctl, sun, hemi, mesh = null, skirt = null, geo, matHyp = null, texFor = null, texN = null, texH = null, center = [0, 0], spanM = 1000;
 function init3d() {
   if (R) return;
   R = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   R.outputEncoding = THREE.sRGBEncoding;
-  R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.9;
+  R.toneMapping = THREE.NoToneMapping; // ACES は明るい斜面の色を抜いて白っぽくするので使わない
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   $('view').appendChild(R.domElement);
   scene = new THREE.Scene();
   cam = new THREE.PerspectiveCamera(40, 1, 1, 1e7);
   ctl = new THREE.OrbitControls(cam, R.domElement);
   ctl.enableDamping = true; ctl.dampingFactor = 0.12; ctl.maxPolarAngle = Math.PI * 0.495; ctl.screenSpacePanning = false;
-  scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x5c5246, 0.9));
-  sun = new THREE.DirectionalLight(0xfff1dc, 2.3); sun.castShadow = true;
+  hemi = new THREE.HemisphereLight(0xdfe9ff, 0x5c5246, 0.35); scene.add(hemi);
+  sun = new THREE.DirectionalLight(0xfff1dc, 1.6); sun.castShadow = true;
   const ms = LITE ? 2048 : 4096; sun.shadow.mapSize.set(ms, ms);
   scene.add(sun, sun.target);
   new ResizeObserver(resize3d).observe($('view'));
@@ -431,7 +431,7 @@ function resize3d() {
   if (!R) return; const v = $('view'), w = v.clientWidth, h = v.clientHeight; if (!w || !h) return;
   R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
 }
-const RAMP = [[0, [44, 92, 62]], [0.16, [78, 126, 70]], [0.33, [138, 154, 80]], [0.5, [184, 160, 88]], [0.67, [160, 112, 66]], [0.84, [118, 84, 66]], [1, [128, 116, 106]]];
+const RAMP = [[0, [56, 110, 72]], [0.16, [98, 146, 82]], [0.33, [160, 176, 98]], [0.5, [206, 186, 112]], [0.67, [184, 138, 86]], [0.84, [150, 118, 96]], [1, [196, 190, 184]]];
 function ramp(t) {
   t = Math.min(1, Math.max(0, t));
   for (let k = 1; k < RAMP.length; k++) if (t <= RAMP[k][0]) {
@@ -522,8 +522,13 @@ function makeMesh() {
   if (SKINS[$('skin').value]) loadSkin($('skin').value);
   setupInt(); drawContours();
 }
+/** 光の強さ。航空写真は影が写り込んでいるので、空からの光を強めて暗くなりすぎないようにする */
+function applyLight() {
+  if (!sun) return; const photo = $('skin').value === 'photo';
+  sun.intensity = photo ? 1.4 : 1.6; hemi.intensity = photo ? 1.1 : 0.35;
+}
 function applyEx() {
-  if (!mesh) return; const e = +$('ex').value;
+  if (!mesh) return; const e = +$('ex').value; applyLight();
   mesh.scale.y = e; if (skirt) skirt.scale.y = e; if (cGroup) cGroup.scale.y = e;
   $('exv').textContent = e + '倍'; setupSun();
 }
@@ -535,11 +540,11 @@ function fit() {
   scene.fog = new THREE.Fog(fc, sp * 1.8, sp * 8);
 }
 $('ex').oninput = applyEx; $('bFit').onclick = fit;
-$('skin').onchange = () => { if (!mesh) return; const v = $('skin').value; if (SKINS[v]) loadSkin(v); else if (v === 'hyp') mesh.material = matHyp; drawContours(); };
+$('skin').onchange = () => { if (!mesh) return; applyLight(); const v = $('skin').value; if (SKINS[v]) loadSkin(v); else if (v === 'hyp') mesh.material = matHyp; drawContours(); };
 $('cOn').onchange = () => { if (mesh) drawContours(); };
 $('cInt').onchange = () => { if (mesh) { $('cOn').checked = true; drawContours(); } };
 /* 3D に貼る画像タイル。ズームは標高より最大3段細かく(各タイルの上限まで) */
-const SKINS = { photo: { path: 'seamlessphoto', ext: 'jpg', maxZ: 18, name: '航空写真' }, red: { path: 'sekishoku', ext: 'png', maxZ: 14, name: '赤色立体地図' } };
+const SKINS = { photo: { path: 'seamlessphoto', ext: 'jpg', maxZ: 18, name: '航空写真' } };
 const skinMats = {};
 async function loadSkin(kind) {
   const K = SKINS[kind];
@@ -561,8 +566,7 @@ async function loadSkin(kind) {
   await pool(tasks, 6, () => { done++; progress(`${K.name}を取得中 ${done}/${tasks.length}`, done / tasks.length); });
   $('prog').style.display = 'none';
   const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = R.capabilities.getMaxAnisotropy();
-  // 赤色立体地図は絵そのものが陰影を持つので、光の影響を弱めて色を保つ
-  skinMats[kind] = kind === 'red' ? stdMat({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.45 }) : stdMat({ map: tex });
+  skinMats[kind] = stdMat({ map: tex });
   if ($('skin').value === kind && mesh) mesh.material = skinMats[kind];
 }
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -645,7 +649,7 @@ function chain(s) {
 function lineColors() {
   const m = $('skin').value, th = document.documentElement.dataset.theme;
   if (m === 'photo') return [0xffeccc, 0xffffff];
-  if (m === 'hyp' || m === 'red') return [0x4a2a14, 0x1e0c04];
+  if (m === 'hyp') return [0x4a2a14, 0x1e0c04];
   const dark = th === 'dark' || (th !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
   return dark ? [0xc8925a, 0xffc27a] : [0x9a6332, 0x4e2608];
 }
@@ -779,7 +783,7 @@ $('bCont').onclick = () => busy($('bCont'), () => save(`等高線_${curInt()}m_�
 /* 確かめ用の入口(画面からは使わない) */
 window.T3 = {
   bl2xy, planFor, select(s, w, nn, e) { if (rect) rect.remove(); const b = L.latLngBounds([s, w], [nn, e]); rect = L.rectangle(b, { color: '#d0331a', weight: 2, fillOpacity: 0.08, interactive: false }).addTo(map); map.invalidateSize(); map.fitBounds(b); setBounds(b); },
-  build, dxfParts, csvParts, contourDxfParts, get CN() { return CN; }, get map() { return map; }, get G() { return G; }, get P() { return P; }, get fails() { return fails; },
+  build, dxfParts, csvParts, contourDxfParts, get CN() { return CN; }, get three() { return { R, scene, cam, ctl, sun }; }, get map() { return map; }, get G() { return G; }, get P() { return P; }, get fails() { return fails; },
   elevAt(lat, lon) { const i = Math.floor(lon2px(lon, G.z)) - G.px0, j = Math.floor(lat2py(lat, G.z)) - G.py0; return (i < 0 || j < 0 || i >= G.GW || j >= G.GH) ? null : { h: hAt(i, j), src: SRCN[G.SRC[j * G.GW + i]] }; }
 };
 }
