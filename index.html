@@ -28,13 +28,34 @@ h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.02em}
 form.search{display:flex;gap:6px;margin-left:auto;flex:1 1 260px;max-width:420px;position:relative}
 input,select,button{font:inherit;font-size:16px}
 input[type=search]{flex:1;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:40px}
-button{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
-button.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:700}
-button:disabled{opacity:.45;cursor:default}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* ボタン: 上の縁を薄く光らせ、下に細い影を付けて押せそうに見せる。押すと沈む */
+:root{--btn:light-dark(#ffffff,#262c32);--btnH:light-dark(#f1f4f7,#2e353c);--btnBd:light-dark(#cbd2d9,#11151a);--btnHi:light-dark(#ffffff,#3b444c);--btnLo:light-dark(#c3cad1,#0a0c0e);--well:light-dark(#f3f5f7,#191d21);--pri:light-dark(#1f63c6,#2f6fd0);--priH:light-dark(#2a6fd4,#3b7bdc)}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 14px;border:1px solid var(--btnBd);border-radius:10px;background:var(--btn);color:var(--ink);cursor:pointer;white-space:nowrap;box-shadow:inset 0 1px 0 var(--btnHi),0 1px 0 var(--btnLo);transition:background-color .12s,transform .06s,box-shadow .06s}
+button:hover:not(:disabled){background:var(--btnH)}
+button:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 1px 3px var(--btnLo)}
+button.pri{background:var(--pri);border-color:color-mix(in srgb,var(--pri) 70%,#000);color:#fff;font-weight:700;box-shadow:inset 0 1px 0 #ffffff4d,0 1px 0 var(--btnLo)}
+button.pri:hover:not(:disabled){background:var(--priH)}
+button:disabled{opacity:.45;cursor:default;box-shadow:none}
+button[aria-pressed=true]{background:var(--well);color:var(--acc);border-color:var(--acc);box-shadow:inset 0 1px 3px var(--btnLo)}
+#bSel[aria-pressed=true] .off,#bSel[aria-pressed=false] .on{display:none}
+#bSel span{display:inline-flex;align-items:center;gap:6px}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* 入力欄・選択欄: 少しへこんだ見た目 */
+input[type=search],.ctl select,.row select{border:1px solid var(--btnBd)!important;border-radius:10px!important;background-color:var(--well)!important;box-shadow:inset 0 1px 2px color-mix(in srgb,var(--btnLo) 60%,transparent)}
+.ctl select,.row select{appearance:none;-webkit-appearance:none;padding-right:30px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a949c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:16px!important}
+/* 地図のボタン(＋−・現在地・地図の切替)も同じ見た目に */
+.leaflet-bar,.leaflet-touch .leaflet-bar{border:1px solid var(--btnBd)!important;border-radius:10px!important;overflow:hidden;box-shadow:0 1px 0 var(--btnLo),0 2px 8px #00000033!important}
+.leaflet-bar a,.leaflet-touch .leaflet-bar a{width:36px;height:36px;line-height:36px;background:var(--btn)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important;box-shadow:inset 0 1px 0 var(--btnHi)}
+.leaflet-bar a:last-child{border-bottom:0!important}
+.leaflet-bar a:hover{background:var(--btnH)!important}
+.leaflet-bar a:active{box-shadow:inset 0 1px 3px var(--btnLo)}
+.leaflet-bar a.leaflet-disabled{color:var(--sub)!important;opacity:.6}
+.leaflet-control-layers,.leaflet-touch .leaflet-control-layers{background:var(--btn)!important;color:var(--ink);border:1px solid var(--btnBd)!important;border-radius:10px!important;box-shadow:inset 0 1px 0 var(--btnHi),0 1px 0 var(--btnLo),0 2px 8px #00000033!important}
+.leaflet-control-layers-toggle,.leaflet-touch .leaflet-control-layers-toggle{width:38px!important;height:38px!important;background-size:20px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a949c' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 4L3 9l9 5 9-5z'/%3E%3Cpath d='M3 14l9 5 9-5'/%3E%3C/svg%3E")!important}
+.leaflet-control-layers-expanded{padding:8px 12px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #hits{position:absolute;top:44px;left:0;right:0;z-index:1200;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 20px #0003;display:none}
-#hits button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;white-space:normal}
+#hits button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;white-space:normal;box-shadow:none;background:var(--panel)}
 nav.tabs{display:none}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:minmax(0,1fr) auto;min-height:0}
 #pMap{grid-column:1;grid-row:1;display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
@@ -67,7 +88,7 @@ td{font-variant-numeric:tabular-nums}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .row select{min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:4px 8px}
 .note{font-size:13px;color:var(--sub);margin:6px 0 0}
-.leaflet-bar a.locBtn{display:flex;align-items:center;justify-content:center;color:#333}
+.leaflet-bar a.locBtn{display:flex;align-items:center;justify-content:center}
 .leaflet-bar a.locBtn.busy{color:#1a73e8;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.4}}
 .src{font-size:13px;color:var(--sub);padding:8px 14px 12px}
@@ -78,7 +99,7 @@ td{font-variant-numeric:tabular-nums}
   h1{font-size:17px}
   form.search{max-width:none}
   nav.tabs{display:flex;border-bottom:1px solid var(--line);background:var(--panel)}
-  nav.tabs button{flex:1;border:0;border-radius:0;border-bottom:3px solid transparent;background:none;min-height:44px}
+  nav.tabs button{flex:1;border:0;border-radius:0;border-bottom:3px solid transparent;background:none!important;min-height:44px;box-shadow:none!important;transform:none!important}
   nav.tabs button[aria-selected=true]{border-bottom-color:var(--acc);font-weight:700}
   main{display:block;position:relative}
   #pMap,#pOut,#p3d{position:absolute;inset:0;border:0;max-height:none;display:none}
@@ -90,11 +111,19 @@ td{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body data-tab="map">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sel" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="3 2.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-mtn" viewBox="0 0 24 24"><path d="M3 19l6.5-10 4 6 2.5-3.5L21 19z"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
+</svg>
 <header>
   <h1>地形3D</h1>
   <form class="search" id="fSearch" role="search">
     <input type="search" id="q" placeholder="地名・住所で移動" aria-label="地名・住所">
-    <button type="submit">移動</button>
+    <button type="submit"><svg class="ic"><use href="#i-search"/></svg>移動</button>
     <div id="hits"></div>
   </form>
 </header>
@@ -107,9 +136,9 @@ td{font-variant-numeric:tabular-nums}
   <section id="pMap" aria-label="地図">
     <div id="map"></div>
     <div class="bar">
-      <button id="bSel" aria-pressed="false">範囲を選ぶ</button>
+      <button id="bSel" aria-pressed="false"><span class="off"><svg class="ic"><use href="#i-sel"/></svg>範囲を選ぶ</span><span class="on"><svg class="ic"><use href="#i-x"/></svg>選ぶのをやめる</span></button>
       <div class="msg" id="mSel">「範囲を選ぶ」を押して、地図を斜めになぞると四角い範囲になります。</div>
-      <button id="bBuild" class="pri" disabled>3Dを作る</button>
+      <button id="bBuild" class="pri" disabled><svg class="ic"><use href="#i-mtn"/></svg>3Dを作る</button>
     </div>
   </section>
 
@@ -126,7 +155,7 @@ td{font-variant-numeric:tabular-nums}
       <label>色 <select id="skin"><option value="hyp">標高の段彩</option><option value="photo">航空写真</option><option value="cont">等高線だけ</option></select></label>
       <label><input type="checkbox" id="cOn"> 等高線</label>
       <label>間隔 <select id="cInt" aria-label="等高線の間隔"><option value="auto">自動</option></select></label>
-      <button id="bFit">全体を見る</button>
+      <button id="bFit"><svg class="ic"><use href="#i-fit"/></svg>全体を見る</button>
     </div>
     <div id="readout"></div>
     <div id="prog"><div id="progT">準備中</div><div class="track"><div class="fill" id="progF"></div></div></div>
@@ -145,12 +174,12 @@ td{font-variant-numeric:tabular-nums}
       </div>
       <p class="note" id="zoneNote">系は都道府県で決まります。初期値は範囲の中心に一番近い原点の系です。</p>
       <div class="row">
-        <button id="bDxf" disabled>DXF（AutoCAD）</button>
-        <button id="bCsv" disabled>点の一覧 CSV</button>
-        <button id="bCsvAll" disabled>CSV（間引かない全点）</button>
-        <button id="bCont" disabled>等高線 DXF</button>
+        <button id="bDxf" disabled><svg class="ic"><use href="#i-dl"/></svg>DXF（AutoCAD）</button>
+        <button id="bCsv" disabled><svg class="ic"><use href="#i-dl"/></svg>点の一覧 CSV</button>
+        <button id="bCsvAll" disabled><svg class="ic"><use href="#i-dl"/></svg>CSV（間引かない全点）</button>
+        <button id="bCont" disabled><svg class="ic"><use href="#i-dl"/></svg>等高線 DXF</button>
       </div>
-      <p class="note">DXF はポリゴンメッシュ（画層 TERRAIN）。AutoCAD の X＝東、Y＝北、Z＝標高。<br>CSV は 測量の X（北）, Y（東）, Z（標高）の順。データのない点（海など）は入れません。<br>等高線 DXF は 3D ポリライン（画層 CONT_MAIN＝主曲線、CONT_INDEX＝計曲線。5本ごと）。3D と同じ格子から引き、間隔は3Dの画面で選んだものです。</p>
+      <p class="note">DXF はポリゴンメッシュ（画層 TERRAIN）。AutoCAD の X＝東、Y＝北、Z＝標高。<br>CSV は 測量の X（北）, Y（東）, Z（標高）の順。データのない点（海など）は入れません。<br>等高線 DXF は 1m ピッチの 3D ポリライン（画層 CONT_MAIN＝主曲線 1m、CONT_INDEX＝計曲線 5m）。3D と同じ格子から引きます。3D の画面の等高線の間隔とは別です。</p>
       <p class="note" id="contInfo"></p>
       <p class="note" id="saved"></p>
     </div>
@@ -281,7 +310,7 @@ const mc = map ? map.getContainer() : null;
 function setSel(on) {
   selMode = on; mc.classList.toggle('selecting', on);
   for (const h of ['dragging', 'touchZoom', 'doubleClickZoom', 'boxZoom']) on ? map[h].disable() : map[h].enable();
-  $('bSel').setAttribute('aria-pressed', on); $('bSel').textContent = on ? '選ぶのをやめる' : '範囲を選ぶ';
+  $('bSel').setAttribute('aria-pressed', on);
   if (on) $('mSel').textContent = '地図を斜めになぞってください（指でもマウスでも）。';
 }
 if (map) {
@@ -669,12 +698,15 @@ function contourAll(hg, nx, ny, lv) {
   }
   return segs;
 }
-function computeContours() {
-  const iv = curInt(), lv = [], { nx, ny, ci, cj } = G, hg = new Float32Array(nx * ny);
+/** 間隔 iv の等高線を 3D と同じ格子から引く */
+function contourSet(iv) {
+  const lv = [], { nx, ny, ci, cj } = G, hg = new Float32Array(nx * ny);
   for (let L = Math.ceil(G.mn / iv) * iv; L <= G.mx; L += iv) lv.push(+L.toFixed(6));
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) hg[j * nx + i] = hAt(ci(i), cj(j));
-  CN = { iv, lv, hg, segs: contourAll(hg, nx, ny, lv) };
+  return { iv, lv, hg, segs: contourAll(hg, nx, ny, lv) };
 }
+function computeContours() { CN = contourSet(curInt()); }
+const DXF_IV = 1; // 等高線 DXF はいつも 1m ピッチ(計曲線は 5m ごと)。画面の間隔とは別
 /** 線分を辺の番号でつないで線にする */
 function chain(s) {
   const n = s.length / 2, adj = new Map(), used = new Uint8Array(n), lines = [];
@@ -788,8 +820,8 @@ function csvParts(all) {
   }
   return out;
 }
-function contourDxfParts() {
-  if (!CN || CN.iv !== curInt()) computeContours();
+function contourDxfParts(C = contourSet(DXF_IV)) {
+  const CN = C;
   const zone = +zs.value, f = $('unit').value === 'mm' ? 1000 : 1, dp = f === 1 ? 3 : 0, dz = f === 1 ? 2 : 0;
   const { nx, ny, lonCol, latRow } = G, hg = CN.hg, XY = new Float64Array(nx * ny * 2);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const [X, Y] = bl2xy(latRow[j], lonCol[i], zone); XY[(j * nx + i) * 2] = X; XY[(j * nx + i) * 2 + 1] = Y; }
@@ -818,12 +850,16 @@ function save(name, parts, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   $('saved').textContent = `${name}（${fmt(b.size / 1024 / 1024, 1)} MB）を保存しました。`;
 }
-const busy = async (btn, fn) => { const t = btn.textContent; btn.disabled = true; btn.textContent = '作成中…'; await new Promise(r => setTimeout(r, 30)); try { fn(); } finally { btn.textContent = t; btn.disabled = false; } };
+const busy = async (btn, fn) => { const h = btn.innerHTML; btn.disabled = true; btn.textContent = '作成中…'; await new Promise(r => setTimeout(r, 30)); try { fn(); } finally { btn.innerHTML = h; btn.disabled = false; } };
 $('bDxf').onclick = () => busy($('bDxf'), () => save(`地形_第${ROMAN[+zs.value]}系_${stamp()}.dxf`, dxfParts(), 'application/dxf'));
 $('bCsv').onclick = () => busy($('bCsv'), () => save(`地形点_第${ROMAN[+zs.value]}系_${stamp()}.csv`, csvParts(false), 'text/csv'));
 $('bCsvAll').onclick = () => busy($('bCsvAll'), () => save(`地形点_全点_第${ROMAN[+zs.value]}系_${stamp()}.csv`, csvParts(true), 'text/csv'));
 
-$('bCont').onclick = () => busy($('bCont'), () => save(`等高線_${curInt()}m_第${ROMAN[+zs.value]}系_${stamp()}.dxf`, contourDxfParts(), 'application/dxf'));
+$('bCont').onclick = () => busy($('bCont'), () => {
+  const C = contourSet(DXF_IV), n = C.segs.reduce((s, a) => s + a.length / 2, 0), mb = n * 70 / 1e6; // 線分1本 ≒ 頂点1つ ≒ 70 バイト
+  if (mb > 100 && !confirm(`範囲が広いため、1m ピッチの等高線 DXF は約 ${fmt(mb)} MB になります。書き出しますか？`)) return;
+  save(`等高線_${DXF_IV}m_第${ROMAN[+zs.value]}系_${stamp()}.dxf`, contourDxfParts(C), 'application/dxf');
+});
 
 /* 確かめ用の入口(画面からは使わない) */
 window.T3 = {
