@@ -67,6 +67,9 @@ td{font-variant-numeric:tabular-nums}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .row select{min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:4px 8px}
 .note{font-size:13px;color:var(--sub);margin:6px 0 0}
+.leaflet-bar a.locBtn{display:flex;align-items:center;justify-content:center;color:#333}
+.leaflet-bar a.locBtn.busy{color:#1a73e8;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.4}}
 .src{font-size:13px;color:var(--sub);padding:8px 14px 12px}
 .src a{color:var(--acc)}
 @media (prefers-reduced-motion:reduce){#prog .fill{transition:none}}
@@ -163,6 +166,8 @@ td{font-variant-numeric:tabular-nums}
 const $ = id => document.getElementById(id);
 const LITE = matchMedia('(pointer: coarse)').matches; // スマホ・タブレットは軽くする
 const TS = 256, MAXT = LITE ? 100 : 256, MAXG = LITE ? 512 : 1024, MAXX = 512, CSV_MAX = 3000000;
+// 1m(ズーム17)を使う範囲の上限と、そのときの 3D の形の点数
+const KM1 = LITE ? 3 : 5, MAXT1 = LITE ? 240 : 600, MAXG1 = LITE ? 768 : 2048;
 const GSI = 'https://cyberjapandata.gsi.go.jp/xyz/';
 const store = { get(k, d) { try { const v = localStorage.getItem('chikei3d.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
                 set(k, v) { try { localStorage.setItem('chikei3d.' + k, JSON.stringify(v)); } catch (e) {} } };
@@ -221,6 +226,33 @@ if (map) {
   map.on('baselayerchange', e => store.set('base', e.name));
   map.on('moveend', () => { const c = map.getCenter(); store.set('c', [c.lat, c.lng]); store.set('z', map.getZoom()); });
   new ResizeObserver(() => map.invalidateSize()).observe($('map'));
+  // 現在地: 押すと地図をそこへ動かし、印と誤差の円を出す
+  let here = null;
+  const Loc = L.Control.extend({ onAdd() {
+    const box = L.DomUtil.create('div', 'leaflet-bar'), a = L.DomUtil.create('a', 'locBtn', box);
+    a.href = '#'; a.title = '現在地'; a.setAttribute('role', 'button'); a.setAttribute('aria-label', '現在地');
+    a.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg>';
+    L.DomEvent.disableClickPropagation(box);
+    L.DomEvent.on(a, 'click', e => { L.DomEvent.preventDefault(e); locate(a); });
+    return box;
+  } });
+  new Loc({ position: 'topleft' }).addTo(map);
+  function locate(a) {
+    if (!navigator.geolocation || !window.isSecureContext) { $('mSel').innerHTML = '<span class="warn">このページでは現在地を使えません（https で開いてください）。</span>'; return; }
+    a.classList.add('busy'); $('mSel').textContent = '現在地を確認中…';
+    navigator.geolocation.getCurrentPosition(p => {
+      a.classList.remove('busy');
+      const ll = [p.coords.latitude, p.coords.longitude], acc = Math.round(p.coords.accuracy);
+      if (here) here.forEach(o => o.remove());
+      here = [L.circle(ll, { radius: acc, color: '#1a73e8', weight: 1, fillOpacity: 0.12, interactive: false }).addTo(map),
+              L.circleMarker(ll, { radius: 7, color: '#fff', weight: 2, fillColor: '#1a73e8', fillOpacity: 1, interactive: false }).addTo(map)];
+      map.setView(ll, Math.max(map.getZoom(), 15));
+      $('mSel').textContent = `現在地（誤差 約${fmt(acc)}m）に移動しました。「範囲を選ぶ」で範囲をなぞってください。`;
+    }, err => {
+      a.classList.remove('busy');
+      $('mSel').innerHTML = '<span class="warn">' + (err.code === 1 ? '位置情報の利用が許可されていません。ブラウザやスマホの設定で、このページに位置情報を許可してください。' : '現在地を取得できませんでした。電波の良い所でもう一度押してください。') + '</span>';
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+  }
 }
 
 /* 地名検索 */
@@ -279,11 +311,13 @@ if (map) {
 
 function planFor(b) {
   const W = b.getWest(), E = b.getEast(), N = b.getNorth(), S = b.getSouth();
-  for (let z = 15; z >= 4; z--) {
+  const side = Math.max(b.getSouthWest().distanceTo(b.getSouthEast()), b.getSouthWest().distanceTo(b.getNorthWest())) / 1000;
+  for (let z = side <= KM1 * 1.05 ? 17 : 15; z >= 4; z--) {
+    if (z === 16) continue;
     const x0 = Math.floor(lon2px(W, z) / TS), x1 = Math.floor((lon2px(E, z) - 1e-6) / TS);
     const y0 = Math.floor(lat2py(N, z) / TS), y1 = Math.floor((lat2py(S, z) - 1e-6) / TS);
     const cnt = (x1 - x0 + 1) * (y1 - y0 + 1);
-    if (cnt <= MAXT) return { z, x0, x1, y0, y1, cnt, W, E, N, S };
+    if (cnt <= (z === 17 ? MAXT1 : MAXT)) return { z, x0, x1, y0, y1, cnt, W, E, N, S };
   }
   return null;
 }
@@ -293,8 +327,9 @@ function setBounds(b) {
   const c = b.getCenter(), ew = b.getSouthWest().distanceTo(b.getSouthEast()) / 1000, ns = b.getSouthWest().distanceTo(b.getNorthWest()) / 1000;
   const inJp = c.lat > 20 && c.lat < 46 && c.lng > 122 && c.lng < 154;
   if (!P || !inJp) { $('mSel').innerHTML = '<span class="warn">この範囲では作れません（日本の陸地を含む範囲で、もう少し狭く）。</span>'; $('bBuild').disabled = true; return; }
-  const g = P.z === 15 ? '5m（無い所は10m）' : P.z === 14 ? '10m' : '約' + fmt(mPerPx(c.lat, P.z)) + 'm';
-  $('mSel').innerHTML = `東西 <b>${fmt(ew, ew < 10 ? 2 : 1)}km</b> × 南北 <b>${fmt(ns, ns < 10 ? 2 : 1)}km</b>　格子 <b>${g}</b>　タイル ${P.cnt}枚`;
+  const g = P.z === 17 ? '1m（無い所は5m・10m）' : P.z === 15 ? '5m（無い所は10m）' : P.z === 14 ? '10m' : '約' + fmt(mPerPx(c.lat, P.z)) + 'm';
+  $('mSel').innerHTML = `東西 <b>${fmt(ew, ew < 10 ? 2 : 1)}km</b> × 南北 <b>${fmt(ns, ns < 10 ? 2 : 1)}km</b>　格子 <b>${g}</b>　タイル ${P.cnt}枚`
+    + (P.z === 17 ? '' : `<br><span class="note">1m の格子は ${KM1}km 四方までの範囲で使います</span>`);
   $('bBuild').disabled = false;
   if (!store.get('zoneFixed', false)) $('zone').value = nearestZone(c.lat, c.lng);
 }
@@ -327,7 +362,7 @@ async function pool(tasks, k, tick) {
 }
 function progress(t, f) { $('prog').style.display = 'block'; $('progT').textContent = t; $('progF').style.width = Math.round(f * 100) + '%'; }
 
-const SRCN = ['データなし', 'DEM5A', 'DEM5B', 'DEM5C', 'DEM10B', 'DEM10B（粗）'];
+const SRCN = ['データなし', 'DEM5A', 'DEM5B', 'DEM5C', 'DEM10B', 'DEM10B（粗）', 'DEM1A'];
 let G = null; // 作った格子
 async function build() {
   if (!P) return;
@@ -345,9 +380,27 @@ async function build() {
     }
     return hole;
   };
+  /** 穴(NaN)だけを、粗いズーム zc のタイルで埋める。穴のあるタイルだけ取りに行く */
+  const fill = async (path, zc, code, label, f0, f1) => {
+    const sh = z - zc, need = new Map();
+    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) if (Number.isNaN(H[j * GW + i])) {
+      const tx = (px0 + i) >> (sh + 8), ty = (py0 + j) >> (sh + 8); need.set(tx * 1e6 + ty, [tx, ty]);
+    }
+    if (!need.size) return;
+    const tl = new Map(), list = [...need.values()]; let d2 = 0;
+    await pool(list.map(([tx, ty]) => async () => { tl.set(tx * 1e6 + ty, await fetchDem(`${GSI}${path}/${zc}/${tx}/${ty}.png`)); }), 6,
+      () => { d2++; progress(`${label}で穴埋め中 ${d2}/${list.length}`, f0 + (f1 - f0) * d2 / list.length); });
+    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+      const k = j * GW + i; if (!Number.isNaN(H[k])) continue;
+      const gx = (px0 + i) >> sh, gy = (py0 + j) >> sh, t = tl.get((gx >> 8) * 1e6 + (gy >> 8));
+      const v = t ? t[(gy & 255) * TS + (gx & 255)] : NaN;
+      if (!Number.isNaN(v)) { H[k] = v; SRC[k] = code; }
+    }
+  };
   const tasks = [];
   for (let ty = P.y0; ty <= P.y1; ty++) for (let tx = P.x0; tx <= P.x1; tx++) {
-    if (z === 15) tasks.push(async () => {
+    if (z === 17) tasks.push(async () => { paste(await fetchDem(`${GSI}dem1a_png/17/${tx}/${ty}.png`), tx, ty, 6); });
+    else if (z === 15) tasks.push(async () => {
       for (const [s, code] of [['dem5a_png', 1], ['dem5b_png', 2], ['dem5c_png', 3]]) {
         const t = await fetchDem(`${GSI}${s}/15/${tx}/${ty}.png`);
         if (!paste(t, tx, ty, code)) break;
@@ -357,22 +410,14 @@ async function build() {
   }
   let done = 0;
   progress('標高を取得中 0/' + tasks.length, 0);
-  await pool(tasks, 6, () => { done++; progress(`標高を取得中 ${done}/${tasks.length}`, done / tasks.length * (z === 15 ? 0.8 : 1)); });
-  if (z === 15) { // 5m の無い所を DEM10B(z14) で埋める
-    const need = new Map();
-    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) if (Number.isNaN(H[j * GW + i])) {
-      const gx = (px0 + i) >> 1, gy = (py0 + j) >> 1; need.set(((gx >> 8) * 100000) + (gy >> 8), [gx >> 8, gy >> 8]);
-    }
-    const t14 = new Map(), list = [...need.values()]; let d2 = 0;
-    await pool(list.map(([tx, ty]) => async () => { t14.set(tx + ',' + ty, await fetchDem(`${GSI}dem_png/14/${tx}/${ty}.png`)); }), 6,
-      () => { d2++; progress(`10m で穴埋め中 ${d2}/${list.length}`, 0.8 + 0.2 * d2 / list.length); });
-    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
-      const k = j * GW + i; if (!Number.isNaN(H[k])) continue;
-      const gx = (px0 + i) >> 1, gy = (py0 + j) >> 1, t = t14.get((gx >> 8) + ',' + (gy >> 8));
-      const v = t ? t[(gy & 255) * TS + (gx & 255)] : NaN;
-      if (!Number.isNaN(v)) { H[k] = v; SRC[k] = 4; }
-    }
+  const f1 = z === 17 ? 0.7 : z === 15 ? 0.8 : 1;
+  await pool(tasks, 6, () => { done++; progress(`標高を取得中 ${done}/${tasks.length}`, done / tasks.length * f1); });
+  if (z === 17) { // 1m の無い所を 5m(5A→5B→5C) で埋める
+    await fill('dem5a_png', 15, 1, '5m', 0.7, 0.8);
+    await fill('dem5b_png', 15, 2, '5m', 0.8, 0.85);
+    await fill('dem5c_png', 15, 3, '5m', 0.85, 0.9);
   }
+  if (z >= 15) await fill('dem_png', 14, 4, '10m', 0.9, 1); // 5m の無い所を DEM10B(z14) で埋める
   // 間引いた格子(表示用 MAXG 点以内、書き出し用 MAXX 点以内)
   const sub = mxn => {
     const s = Math.max(1, Math.ceil(Math.max(GW, GH) / mxn));
@@ -382,8 +427,8 @@ async function build() {
     const latRow = Float64Array.from({ length: ny }, (_, j) => py2lat(py0 + cj(j) + 0.5, z));
     return { s, nx, ny, ci, cj, lonCol, latRow };
   };
-  const { s, nx, ny, ci, cj, lonCol, latRow } = sub(MAXG), E = sub(MAXX);
-  let mn = Infinity, mx = -Infinity, mnAt = null, mxAt = null; const cnt = [0, 0, 0, 0, 0, 0];
+  const { s, nx, ny, ci, cj, lonCol, latRow } = sub(z === 17 ? MAXG1 : MAXG), E = sub(MAXX);
+  let mn = Infinity, mx = -Infinity, mnAt = null, mxAt = null; const cnt = [0, 0, 0, 0, 0, 0, 0];
   for (let k = 0; k < GW * GH; k++) { cnt[SRC[k]]++; const v = H[k]; if (Number.isNaN(v)) continue; if (v < mn) { mn = v; mnAt = k; } if (v > mx) { mx = v; mxAt = k; } }
   if (mxAt == null) { mn = mx = 0; }
   G = { z, px0, py0, GW, GH, H, SRC, s, nx, ny, ci, cj, lonCol, latRow, E, mn, mx, mnAt, mxAt, cnt,
@@ -682,7 +727,7 @@ function drawContours() {
 /* ---------- 情報 ---------- */
 function showInfo() {
   const tot = G.GW * G.GH, pc = v => fmt(v / tot * 100, 1) + '%';
-  const used = [1, 2, 3, 4, 5].filter(c => G.cnt[c]).map(c => SRCN[c] + ' ' + pc(G.cnt[c])).join('、');
+  const used = [6, 1, 2, 3, 4, 5].filter(c => G.cnt[c]).map(c => SRCN[c] + ' ' + pc(G.cnt[c])).join('、');
   const at = k => k == null ? '' : `（${fmt(latOfJ(Math.floor(k / G.GW)), 5)}, ${fmt(lonOfI(k % G.GW), 5)}）`;
   const rows = [
     ['範囲', `北緯 ${fmt(P.S, 5)}〜${fmt(P.N, 5)}　東経 ${fmt(P.W, 5)}〜${fmt(P.E, 5)}`],
