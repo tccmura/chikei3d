@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地形3D</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="地形3D">
+<meta name="theme-color" content="#1b2f3a">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+/* VOICE: 現場の道具。静かで、数字がすぐ読める
+   IDEA: 地形図の余白に計算欄が付いた作業用紙
+   PICTURE: 地図と3D地形そのもの
+   COLOUR and TYPE: 紙の白と墨、強調は地理院地図の青1色。段彩は3Dの中だけ
+   LAYOUT: PCは地図＋書き出し欄｜3D の2列。狭い画面は 地図・3D・書き出し をタブで切り替え */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#14171a);--panel:light-dark(#ffffff,#1c2024);--ink:light-dark(#1b1f23,#e6e8ea);--sub:light-dark(#5d656d,#9aa3ab);--line:light-dark(#dcdfe2,#2e3439);--acc:light-dark(#1559b8,#6fa8ff);--accInk:#fff;--warn:light-dark(#a3330f,#ff9b78);--view:light-dark(#e9edf0,#0f1215)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "BIZ UDPGothic","Yu Gothic UI","Hiragino Sans","Meiryo",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.02em}
+form.search{display:flex;gap:6px;margin-left:auto;flex:1 1 260px;max-width:420px;position:relative}
+input,select,button{font:inherit;font-size:16px}
+input[type=search]{flex:1;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:40px}
+button{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#hits{position:absolute;top:44px;left:0;right:0;z-index:1200;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 20px #0003;display:none}
+#hits button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;white-space:normal}
+nav.tabs{display:none}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:minmax(0,1fr) auto;min-height:0}
+#pMap{grid-column:1;grid-row:1;display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
+#pOut{grid-column:1;grid-row:2;border-right:1px solid var(--line);border-top:1px solid var(--line);background:var(--panel);overflow:auto;max-height:36vh}
+#p3d{grid-column:2;grid-row:1/3;position:relative;background:var(--view);min-height:0}
+#map{flex:1;min-height:200px}
+#map.selecting,#map.selecting *{cursor:crosshair!important;touch-action:none!important}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;background:var(--panel);border-top:1px solid var(--line)}
+.bar .msg{flex:1 1 200px;font-size:14px;color:var(--sub)}
+.bar .msg b{color:var(--ink);font-weight:700}
+.warn{color:var(--warn)}
+#view{position:absolute;inset:0}
+#view canvas{display:block;touch-action:none}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--sub);padding:24px;pointer-events:none}
+.empty svg{width:min(260px,60%);height:auto;display:block;margin:0 auto 10px}
+.ctl{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;max-width:calc(100% - 20px)}
+.ctl label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.ctl input[type=range]{width:110px}
+.ctl select{min-height:36px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:2px 6px}
+#readout{position:absolute;left:10px;bottom:10px;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;font-variant-numeric:tabular-nums;display:none}
+#prog{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,80%);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:none;text-align:center}
+#prog .track{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}
+#prog .fill{height:100%;width:0;background:var(--acc);transition:width .15s}
+.sec{padding:12px 14px}
+.sec h2{font-size:15px;margin:0 0 8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:400;width:7.5em;white-space:nowrap}
+td{font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.row select{min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:4px 8px}
+.note{font-size:13px;color:var(--sub);margin:6px 0 0}
+.src{font-size:13px;color:var(--sub);padding:8px 14px 12px}
+.src a{color:var(--acc)}
+@media (prefers-reduced-motion:reduce){#prog .fill{transition:none}}
+@media (max-width:899px){
+  header{padding:6px 10px;gap:8px}
+  h1{font-size:17px}
+  form.search{max-width:none}
+  nav.tabs{display:flex;border-bottom:1px solid var(--line);background:var(--panel)}
+  nav.tabs button{flex:1;border:0;border-radius:0;border-bottom:3px solid transparent;background:none;min-height:44px}
+  nav.tabs button[aria-selected=true]{border-bottom-color:var(--acc);font-weight:700}
+  main{display:block;position:relative}
+  #pMap,#pOut,#p3d{position:absolute;inset:0;border:0;max-height:none;display:none}
+  body[data-tab=map] #pMap{display:flex}
+  body[data-tab=view] #p3d{display:block}
+  body[data-tab=out] #pOut{display:block}
+  .ctl input[type=range]{width:90px}
+}
+</style>
+</head>
+<body data-tab="map">
+<header>
+  <h1>地形3D</h1>
+  <form class="search" id="fSearch" role="search">
+    <input type="search" id="q" placeholder="地名・住所で移動" aria-label="地名・住所">
+    <button type="submit">移動</button>
+    <div id="hits"></div>
+  </form>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-t="map" aria-selected="true">地図</button>
+  <button role="tab" data-t="view" aria-selected="false">3D</button>
+  <button role="tab" data-t="out" aria-selected="false">情報・書き出し</button>
+</nav>
+<main>
+  <section id="pMap" aria-label="地図">
+    <div id="map"></div>
+    <div class="bar">
+      <button id="bSel" aria-pressed="false">範囲を選ぶ</button>
+      <div class="msg" id="mSel">「範囲を選ぶ」を押して、地図を斜めになぞると四角い範囲になります。</div>
+      <button id="bBuild" class="pri" disabled>3Dを作る</button>
+    </div>
+  </section>
+
+  <section id="p3d" aria-label="3D">
+    <div id="view"></div>
+    <div class="empty" id="empty">
+      <div>
+        <svg viewBox="0 0 260 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"><path d="M10 100 L60 60 L90 75 L130 25 L170 70 L200 55 L250 100Z"/><path d="M45 100 L80 78 L105 88 L130 58 L160 86 L185 76 L215 100" opacity=".6"/><path d="M10 100H250"/></g></svg>
+        地図で範囲を選んで「3Dを作る」を押すと、ここに地形が出ます。
+      </div>
+    </div>
+    <div class="ctl" id="ctl" hidden>
+      <label>高さ <input type="range" id="ex" min="1" max="5" step="0.5" value="1"> <span id="exv">1倍</span></label>
+      <label>色 <select id="skin"><option value="hyp">標高の段彩</option><option value="photo">航空写真</option><option value="cont">等高線だけ</option></select></label>
+      <label><input type="checkbox" id="cOn"> 等高線</label>
+      <label>間隔 <select id="cInt" aria-label="等高線の間隔"><option value="auto">自動</option></select></label>
+      <button id="bFit">全体を見る</button>
+    </div>
+    <div id="readout"></div>
+    <div id="prog"><div id="progT">準備中</div><div class="track"><div class="fill" id="progF"></div></div></div>
+  </section>
+
+  <section id="pOut" aria-label="情報・書き出し">
+    <div class="sec">
+      <h2>作った地形</h2>
+      <table><tbody id="info"><tr><td colspan="2" class="note">まだ作っていません。</td></tr></tbody></table>
+    </div>
+    <div class="sec">
+      <h2>書き出し</h2>
+      <div class="row">
+        <select id="zone" aria-label="平面直角座標の系"></select>
+        <select id="unit" aria-label="単位"><option value="m">単位 m</option><option value="mm">単位 mm</option></select>
+      </div>
+      <p class="note" id="zoneNote">系は都道府県で決まります。初期値は範囲の中心に一番近い原点の系です。</p>
+      <div class="row">
+        <button id="bDxf" disabled>DXF（AutoCAD）</button>
+        <button id="bCsv" disabled>点の一覧 CSV</button>
+        <button id="bCsvAll" disabled>CSV（間引かない全点）</button>
+        <button id="bCont" disabled>等高線 DXF</button>
+      </div>
+      <p class="note">DXF はポリゴンメッシュ（画層 TERRAIN）。AutoCAD の X＝東、Y＝北、Z＝標高。<br>CSV は 測量の X（北）, Y（東）, Z（標高）の順。データのない点（海など）は入れません。<br>等高線 DXF は 3D ポリライン（画層 CONT_MAIN＝主曲線、CONT_INDEX＝計曲線。5本ごと）。3D と同じ格子から引き、間隔は3Dの画面で選んだものです。</p>
+      <p class="note" id="contInfo"></p>
+      <p class="note" id="saved"></p>
+    </div>
+    <div class="src">出典: <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院（地理院タイル・標高タイル）</a>。地図・航空写真・標高は国土地理院のデータを加工して表示しています。</div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const LITE = matchMedia('(pointer: coarse)').matches; // スマホ・タブレットは軽くする
+const TS = 256, MAXT = LITE ? 100 : 256, MAXG = LITE ? 512 : 1024, MAXX = 512, CSV_MAX = 3000000;
+const GSI = 'https://cyberjapandata.gsi.go.jp/xyz/';
+const store = { get(k, d) { try { const v = localStorage.getItem('chikei3d.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem('chikei3d.' + k, JSON.stringify(v)); } catch (e) {} } };
+const fmt = (v, d = 0) => v.toLocaleString('ja-JP', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/* ---------- 座標: Webメルカトル ---------- */
+const W0 = z => TS * 2 ** z;
+const lon2px = (lon, z) => (lon + 180) / 360 * W0(z);
+const lat2py = (lat, z) => { const s = Math.sin(lat * Math.PI / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * W0(z); };
+const px2lon = (px, z) => px / W0(z) * 360 - 180;
+const py2lat = (py, z) => Math.atan(Math.sinh(Math.PI * (1 - 2 * py / W0(z)))) * 180 / Math.PI;
+
+/* ---------- 座標: 平面直角座標(河瀬式 GRS80, m0=0.9999。写真位置図 photomap.ps1 の Bl2Xy と同じ式) ---------- */
+const ZONES = [null, [33, 129.5], [33, 131], [36, 132 + 10 / 60], [33, 133.5], [36, 134 + 20 / 60], [36, 136], [36, 137 + 10 / 60],
+  [36, 138.5], [36, 139 + 50 / 60], [40, 140 + 50 / 60], [44, 140.25], [44, 142.25], [44, 144.25],
+  [26, 142], [26, 127.5], [26, 124], [26, 131], [20, 136], [26, 154]];
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX'];
+const GA = 6378137, GF = 298.257222101, GM0 = 0.9999, n = 1 / (2 * GF - 1);
+const AA = [1 + n ** 2 / 4 + n ** 4 / 64, -1.5 * (n - n ** 3 / 8 - n ** 5 / 64), 15 / 16 * (n ** 2 - n ** 4 / 4),
+  -35 / 48 * (n ** 3 - 5 / 16 * n ** 5), 315 / 512 * n ** 4, -693 / 1280 * n ** 5];
+const AL = [0, n / 2 - 2 / 3 * n ** 2 + 5 / 16 * n ** 3 + 41 / 180 * n ** 4 - 127 / 288 * n ** 5,
+  13 / 48 * n ** 2 - 3 / 5 * n ** 3 + 557 / 1440 * n ** 4 + 281 / 630 * n ** 5,
+  61 / 240 * n ** 3 - 103 / 140 * n ** 4 + 15061 / 26880 * n ** 5,
+  49561 / 161280 * n ** 4 - 179 / 168 * n ** 5, 34729 / 80640 * n ** 5];
+const GK = GM0 * GA / (1 + n), D2R = Math.PI / 180, GC = 2 * Math.sqrt(n) / (1 + n);
+const Sphi = p => { let s = 0; for (let j = 1; j <= 5; j++) s += AA[j] * Math.sin(2 * j * p); return GK * (AA[0] * p + s); };
+const S0 = ZONES.map(z => z ? Sphi(z[0] * D2R) : 0);
+/** 緯度経度(度) → [X(北), Y(東)] m */
+function bl2xy(lat, lon, zone) {
+  const l0 = ZONES[zone][1] * D2R, phi = lat * D2R, dl = lon * D2R - l0, sp = Math.sin(phi);
+  const t = Math.sinh(Math.atanh(sp) - GC * Math.atanh(GC * sp)), tb = Math.sqrt(1 + t * t);
+  const xi = Math.atan2(t, Math.cos(dl)), eta = Math.atanh(Math.sin(dl) / tb);
+  let s1 = 0, s2 = 0;
+  for (let j = 1; j <= 5; j++) { s1 += AL[j] * Math.sin(2 * j * xi) * Math.cosh(2 * j * eta); s2 += AL[j] * Math.cos(2 * j * xi) * Math.sinh(2 * j * eta); }
+  return [GK * AA[0] * (xi + s1) - S0[zone], GK * AA[0] * (eta + s2)];
+}
+const nearestZone = (lat, lon) => { let b = 9, bd = 1e9; for (let z = 1; z <= 19; z++) { const dy = lat - ZONES[z][0], dx = (lon - ZONES[z][1]) * Math.cos(lat * D2R), d = dy * dy + dx * dx; if (d < bd) { bd = d; b = z; } } return b; };
+
+/* ---------- 地図 ---------- */
+const tabs = document.querySelectorAll('nav.tabs button');
+function showTab(t) { document.body.dataset.tab = t; tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.t === t)); if (t === 'map' && map) map.invalidateSize(); if (t === 'view') resize3d(); }
+tabs.forEach(b => b.addEventListener('click', () => showTab(b.dataset.t)));
+
+if (!window.L || !window.THREE || !THREE.OrbitControls) {
+  $('mSel').innerHTML = '<span class="warn">地図または3Dの部品を読み込めませんでした。ネットにつながっているか確かめて、読み込み直してください。</span>';
+}
+const att = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>';
+const map = window.L ? L.map('map', { zoomSnap: 0.5 }).setView(store.get('c', [36.2, 138.2]), store.get('z', 5)) : null;
+if (map) {
+  const base = {
+    '標準地図': L.tileLayer(GSI + 'std/{z}/{x}/{y}.png', { maxZoom: 18, attribution: att }),
+    '淡色地図': L.tileLayer(GSI + 'pale/{z}/{x}/{y}.png', { maxZoom: 18, attribution: att }),
+    '航空写真': L.tileLayer(GSI + 'seamlessphoto/{z}/{x}/{y}.jpg', { maxZoom: 18, attribution: att }) };
+  base[store.get('base', '標準地図')] ? base[store.get('base', '標準地図')].addTo(map) : base['標準地図'].addTo(map);
+  L.control.layers(base, null, { position: 'topright' }).addTo(map);
+  map.on('baselayerchange', e => store.set('base', e.name));
+  map.on('moveend', () => { const c = map.getCenter(); store.set('c', [c.lat, c.lng]); store.set('z', map.getZoom()); });
+  new ResizeObserver(() => map.invalidateSize()).observe($('map'));
+}
+
+/* 地名検索 */
+$('fSearch').addEventListener('submit', async e => {
+  e.preventDefault();
+  const q = $('q').value.trim(), box = $('hits');
+  box.textContent = ''; box.style.display = 'none';
+  if (!q || !map) return;
+  try {
+    const r = await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(q));
+    const js = (await r.json()).slice(0, 6);
+    if (!js.length) { const p = document.createElement('div'); p.className = 'note'; p.style.padding = '8px 10px'; p.textContent = '見つかりませんでした。'; box.appendChild(p); }
+    js.forEach(f => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = f.properties.title;
+      b.onclick = () => { const [lon, lat] = f.geometry.coordinates; map.setView([lat, lon], 14); box.style.display = 'none'; showTab('map'); };
+      box.appendChild(b);
+    });
+    box.style.display = 'block';
+  } catch (err) { box.textContent = '検索できませんでした。'; box.style.display = 'block'; }
+});
+document.addEventListener('pointerdown', e => { if (!e.target.closest('form.search')) $('hits').style.display = 'none'; });
+
+/* 範囲の選択(マウスでも指でも) */
+let selMode = false, p0 = null, rect = null, bounds = null, P = null;
+const mc = map ? map.getContainer() : null;
+function setSel(on) {
+  selMode = on; mc.classList.toggle('selecting', on);
+  for (const h of ['dragging', 'touchZoom', 'doubleClickZoom', 'boxZoom']) on ? map[h].disable() : map[h].enable();
+  $('bSel').setAttribute('aria-pressed', on); $('bSel').textContent = on ? '選ぶのをやめる' : '範囲を選ぶ';
+  if (on) $('mSel').textContent = '地図を斜めになぞってください（指でもマウスでも）。';
+}
+if (map) {
+  $('bSel').onclick = () => setSel(!selMode);
+  mc.addEventListener('pointerdown', e => {
+    if (!selMode || e.target.closest('.leaflet-control')) return;
+    e.preventDefault(); e.stopPropagation(); try { mc.setPointerCapture(e.pointerId); } catch (err) {}
+    p0 = map.mouseEventToLatLng(e);
+  }, true);
+  mc.addEventListener('pointermove', e => {
+    if (!selMode || !p0) return;
+    e.preventDefault(); e.stopPropagation();
+    const b = L.latLngBounds(p0, map.mouseEventToLatLng(e));
+    if (rect) rect.setBounds(b); else rect = L.rectangle(b, { color: '#d0331a', weight: 2, fillOpacity: 0.08, interactive: false }).addTo(map);
+  }, true);
+  const up = e => {
+    if (!selMode || !p0) return;
+    e.stopPropagation();
+    const a = map.latLngToContainerPoint(p0), b = map.mouseEventToContainerPoint(e);
+    p0 = null;
+    if (Math.abs(a.x - b.x) < 8 || Math.abs(a.y - b.y) < 8) { if (rect) { rect.remove(); rect = null; } $('mSel').textContent = '範囲が小さすぎます。もう一度なぞってください。'; return; }
+    setSel(false); setBounds(rect.getBounds());
+  };
+  mc.addEventListener('pointerup', up, true);
+  mc.addEventListener('pointercancel', () => { p0 = null; }, true);
+}
+
+function planFor(b) {
+  const W = b.getWest(), E = b.getEast(), N = b.getNorth(), S = b.getSouth();
+  for (let z = 15; z >= 4; z--) {
+    const x0 = Math.floor(lon2px(W, z) / TS), x1 = Math.floor((lon2px(E, z) - 1e-6) / TS);
+    const y0 = Math.floor(lat2py(N, z) / TS), y1 = Math.floor((lat2py(S, z) - 1e-6) / TS);
+    const cnt = (x1 - x0 + 1) * (y1 - y0 + 1);
+    if (cnt <= MAXT) return { z, x0, x1, y0, y1, cnt, W, E, N, S };
+  }
+  return null;
+}
+const mPerPx = (lat, z) => 2 * Math.PI * 6378137 * Math.cos(lat * D2R) / W0(z);
+function setBounds(b) {
+  bounds = b; P = planFor(b);
+  const c = b.getCenter(), ew = b.getSouthWest().distanceTo(b.getSouthEast()) / 1000, ns = b.getSouthWest().distanceTo(b.getNorthWest()) / 1000;
+  const inJp = c.lat > 20 && c.lat < 46 && c.lng > 122 && c.lng < 154;
+  if (!P || !inJp) { $('mSel').innerHTML = '<span class="warn">この範囲では作れません（日本の陸地を含む範囲で、もう少し狭く）。</span>'; $('bBuild').disabled = true; return; }
+  const g = P.z === 15 ? '5m（無い所は10m）' : P.z === 14 ? '10m' : '約' + fmt(mPerPx(c.lat, P.z)) + 'm';
+  $('mSel').innerHTML = `東西 <b>${fmt(ew, ew < 10 ? 2 : 1)}km</b> × 南北 <b>${fmt(ns, ns < 10 ? 2 : 1)}km</b>　格子 <b>${g}</b>　タイル ${P.cnt}枚`;
+  $('bBuild').disabled = false;
+  if (!store.get('zoneFixed', false)) $('zone').value = nearestZone(c.lat, c.lng);
+}
+
+/* ---------- 標高タイル ---------- */
+const cv = document.createElement('canvas'); cv.width = cv.height = TS;
+const cx = cv.getContext('2d', { willReadFrequently: true });
+let fails = 0;
+async function fetchBitmap(url) {
+  const r = await fetch(url);
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+}
+async function fetchDem(url) {
+  try {
+    const bm = await fetchBitmap(url); if (!bm) return null;
+    cx.clearRect(0, 0, TS, TS); cx.drawImage(bm, 0, 0); bm.close && bm.close();
+    const d = cx.getImageData(0, 0, TS, TS).data, h = new Float32Array(TS * TS);
+    for (let i = 0; i < TS * TS; i++) {
+      const x = d[i * 4] * 65536 + d[i * 4 + 1] * 256 + d[i * 4 + 2];
+      h[i] = (d[i * 4 + 3] === 0 || x === 8388608) ? NaN : (x < 8388608 ? x * 0.01 : (x - 16777216) * 0.01);
+    }
+    return h;
+  } catch (e) { fails++; return null; }
+}
+async function pool(tasks, k, tick) {
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(k, tasks.length) }, async () => { while (i < tasks.length) { const t = tasks[i++]; await t(); tick(); } }));
+}
+function progress(t, f) { $('prog').style.display = 'block'; $('progT').textContent = t; $('progF').style.width = Math.round(f * 100) + '%'; }
+
+const SRCN = ['データなし', 'DEM5A', 'DEM5B', 'DEM5C', 'DEM10B', 'DEM10B（粗）'];
+let G = null; // 作った格子
+async function build() {
+  if (!P) return;
+  $('bBuild').disabled = true; fails = 0; showTab('view');
+  const z = P.z;
+  const px0 = Math.floor(lon2px(P.W, z)), px1 = Math.ceil(lon2px(P.E, z)), py0 = Math.floor(lat2py(P.N, z)), py1 = Math.ceil(lat2py(P.S, z));
+  const GW = px1 - px0, GH = py1 - py0, H = new Float32Array(GW * GH).fill(NaN), SRC = new Uint8Array(GW * GH);
+  const region = (tx, ty) => [Math.max(0, tx * TS - px0), Math.min(GW, tx * TS + TS - px0), Math.max(0, ty * TS - py0), Math.min(GH, ty * TS + TS - py0)];
+  const paste = (t, tx, ty, code) => {
+    const [i0, i1, j0, j1] = region(tx, ty), ox = tx * TS - px0, oy = ty * TS - py0;
+    let hole = false;
+    for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) {
+      const k = j * GW + i;
+      if (Number.isNaN(H[k])) { const v = t ? t[(j - oy) * TS + (i - ox)] : NaN; if (Number.isNaN(v)) hole = true; else { H[k] = v; SRC[k] = code; } }
+    }
+    return hole;
+  };
+  const tasks = [];
+  for (let ty = P.y0; ty <= P.y1; ty++) for (let tx = P.x0; tx <= P.x1; tx++) {
+    if (z === 15) tasks.push(async () => {
+      for (const [s, code] of [['dem5a_png', 1], ['dem5b_png', 2], ['dem5c_png', 3]]) {
+        const t = await fetchDem(`${GSI}${s}/15/${tx}/${ty}.png`);
+        if (!paste(t, tx, ty, code)) break;
+      }
+    });
+    else tasks.push(async () => { paste(await fetchDem(`${GSI}dem_png/${z}/${tx}/${ty}.png`), tx, ty, z === 14 ? 4 : 5); });
+  }
+  let done = 0;
+  progress('標高を取得中 0/' + tasks.length, 0);
+  await pool(tasks, 6, () => { done++; progress(`標高を取得中 ${done}/${tasks.length}`, done / tasks.length * (z === 15 ? 0.8 : 1)); });
+  if (z === 15) { // 5m の無い所を DEM10B(z14) で埋める
+    const need = new Map();
+    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) if (Number.isNaN(H[j * GW + i])) {
+      const gx = (px0 + i) >> 1, gy = (py0 + j) >> 1; need.set(((gx >> 8) * 100000) + (gy >> 8), [gx >> 8, gy >> 8]);
+    }
+    const t14 = new Map(), list = [...need.values()]; let d2 = 0;
+    await pool(list.map(([tx, ty]) => async () => { t14.set(tx + ',' + ty, await fetchDem(`${GSI}dem_png/14/${tx}/${ty}.png`)); }), 6,
+      () => { d2++; progress(`10m で穴埋め中 ${d2}/${list.length}`, 0.8 + 0.2 * d2 / list.length); });
+    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+      const k = j * GW + i; if (!Number.isNaN(H[k])) continue;
+      const gx = (px0 + i) >> 1, gy = (py0 + j) >> 1, t = t14.get((gx >> 8) + ',' + (gy >> 8));
+      const v = t ? t[(gy & 255) * TS + (gx & 255)] : NaN;
+      if (!Number.isNaN(v)) { H[k] = v; SRC[k] = 4; }
+    }
+  }
+  // 間引いた格子(表示用 MAXG 点以内、書き出し用 MAXX 点以内)
+  const sub = mxn => {
+    const s = Math.max(1, Math.ceil(Math.max(GW, GH) / mxn));
+    const nx = Math.max(2, Math.floor((GW - 1) / s) + 1), ny = Math.max(2, Math.floor((GH - 1) / s) + 1);
+    const ci = i => Math.min(GW - 1, i * s), cj = j => Math.min(GH - 1, j * s);
+    const lonCol = Float64Array.from({ length: nx }, (_, i) => px2lon(px0 + ci(i) + 0.5, z));
+    const latRow = Float64Array.from({ length: ny }, (_, j) => py2lat(py0 + cj(j) + 0.5, z));
+    return { s, nx, ny, ci, cj, lonCol, latRow };
+  };
+  const { s, nx, ny, ci, cj, lonCol, latRow } = sub(MAXG), E = sub(MAXX);
+  let mn = Infinity, mx = -Infinity, mnAt = null, mxAt = null; const cnt = [0, 0, 0, 0, 0, 0];
+  for (let k = 0; k < GW * GH; k++) { cnt[SRC[k]]++; const v = H[k]; if (Number.isNaN(v)) continue; if (v < mn) { mn = v; mnAt = k; } if (v > mx) { mx = v; mxAt = k; } }
+  if (mxAt == null) { mn = mx = 0; }
+  G = { z, px0, py0, GW, GH, H, SRC, s, nx, ny, ci, cj, lonCol, latRow, E, mn, mx, mnAt, mxAt, cnt,
+        midLat: (P.N + P.S) / 2, midLon: (P.W + P.E) / 2, mpp: mPerPx((P.N + P.S) / 2, z) };
+  progress('3Dを組み立て中', 1);
+  CN = null;
+  await new Promise(r => setTimeout(r, 30));
+  makeMesh(); showInfo();
+  $('prog').style.display = 'none'; $('bBuild').disabled = false;
+  for (const id of ['bDxf', 'bCsv', 'bCont']) $(id).disabled = false;
+  $('bCsvAll').disabled = GW * GH > CSV_MAX;
+  $('bCsvAll').title = GW * GH > CSV_MAX ? '点が多すぎるため、範囲を狭めてください' : '';
+}
+$('bBuild').onclick = () => build().catch(err => { $('prog').style.display = 'none'; $('bBuild').disabled = false; $('mSel').innerHTML = '<span class="warn">作れませんでした: ' + String(err.message || err).replace(/[&<>"']/g, '') + '</span>'; });
+
+/** 元の格子で (i,j) の標高。データなしは NaN */
+const hAt = (i, j) => G.H[j * G.GW + i];
+const latOfJ = j => py2lat(G.py0 + j + 0.5, G.z), lonOfI = i => px2lon(G.px0 + i + 0.5, G.z);
+
+/* ---------- 3D ---------- */
+let photoZ = null, R = null, scene, cam, ctl, sun, mesh = null, skirt = null, geo, matHyp = null, matPhoto = null, texFor = null, texN = null, texH = null, center = [0, 0], spanM = 1000;
+function init3d() {
+  if (R) return;
+  R = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  R.outputEncoding = THREE.sRGBEncoding;
+  R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  $('view').appendChild(R.domElement);
+  scene = new THREE.Scene();
+  cam = new THREE.PerspectiveCamera(40, 1, 1, 1e7);
+  ctl = new THREE.OrbitControls(cam, R.domElement);
+  ctl.enableDamping = true; ctl.dampingFactor = 0.12; ctl.maxPolarAngle = Math.PI * 0.495; ctl.screenSpacePanning = false;
+  scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x5c5246, 0.9));
+  sun = new THREE.DirectionalLight(0xfff1dc, 2.6); sun.castShadow = true;
+  const ms = LITE ? 2048 : 4096; sun.shadow.mapSize.set(ms, ms);
+  scene.add(sun, sun.target);
+  new ResizeObserver(resize3d).observe($('view'));
+  resize3d();
+  R.setAnimationLoop(() => { ctl.update(); R.render(scene, cam); });
+  R.domElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pick(e); });
+  R.domElement.addEventListener('click', pick);
+}
+function resize3d() {
+  if (!R) return; const v = $('view'), w = v.clientWidth, h = v.clientHeight; if (!w || !h) return;
+  R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
+}
+const RAMP = [[0, [72, 122, 84]], [0.18, [126, 160, 92]], [0.38, [196, 192, 120]], [0.58, [178, 140, 88]], [0.8, [128, 100, 84]], [1, [236, 232, 226]]];
+function ramp(t) {
+  t = Math.min(1, Math.max(0, t));
+  for (let k = 1; k < RAMP.length; k++) if (t <= RAMP[k][0]) {
+    const [a, ca] = RAMP[k - 1], [b, cb] = RAMP[k], u = (t - a) / (b - a);
+    return ca.map((c, m) => (c + (cb[m] - c) * u) / 255);
+  }
+  return RAMP[RAMP.length - 1][1].map(c => c / 255);
+}
+/** 間引く前の格子から、細かい陰影(物体空間の法線マップ)と段彩の画像を作る */
+function surfaceTex() {
+  if (texFor === G) return;
+  if (texN) { texN.dispose(); texH.dispose(); }
+  const cap = Math.min(R.capabilities.maxTextureSize, LITE ? 2048 : 4096);
+  const sc = Math.min(1, cap / Math.max(G.GW, G.GH)), TW = Math.max(2, Math.round(G.GW * sc)), TH = Math.max(2, Math.round(G.GH * sc));
+  const st = G.GW / TW, d = G.mpp * st, hT = new Float32Array(TW * TH), nan = new Uint8Array(TW * TH);
+  for (let y = 0; y < TH; y++) { const j = Math.min(G.GH - 1, Math.floor((y + 0.5) * G.GH / TH)); for (let x = 0; x < TW; x++) {
+    const v = G.H[j * G.GW + Math.min(G.GW - 1, Math.floor((x + 0.5) * st))]; if (v !== v) { nan[y * TW + x] = 1; hT[y * TW + x] = 0; } else hT[y * TW + x] = v; } }
+  const cN = document.createElement('canvas'), cH = document.createElement('canvas'); cN.width = cH.width = TW; cN.height = cH.height = TH;
+  const gN = cN.getContext('2d'), gH = cH.getContext('2d'), iN = gN.createImageData(TW, TH), iH = gH.createImageData(TW, TH);
+  const rg = G.mx - G.mn, sea = [158, 184, 204];
+  for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
+    const k = y * TW + x, xl = Math.max(0, x - 1), xr = Math.min(TW - 1, x + 1), yu = Math.max(0, y - 1), yd = Math.min(TH - 1, y + 1);
+    const hE = (hT[y * TW + xr] - hT[y * TW + xl]) / ((xr - xl) * d), hN = (hT[yu * TW + x] - hT[yd * TW + x]) / ((yd - yu) * d);
+    const L = Math.hypot(hE, 1, hN), p = k * 4;
+    iN.data[p] = (-hE / L * 0.5 + 0.5) * 255; iN.data[p + 1] = (1 / L * 0.5 + 0.5) * 255; iN.data[p + 2] = (hN / L * 0.5 + 0.5) * 255; iN.data[p + 3] = 255;
+    const c = nan[k] ? sea : ramp(rg > 0 ? (hT[k] - G.mn) / rg : 0.3).map(v => v * 255);
+    iH.data[p] = c[0]; iH.data[p + 1] = c[1]; iH.data[p + 2] = c[2]; iH.data[p + 3] = 255;
+  }
+  gN.putImageData(iN, 0, 0); gH.putImageData(iH, 0, 0);
+  texN = new THREE.CanvasTexture(cN); texH = new THREE.CanvasTexture(cH); texH.encoding = THREE.sRGBEncoding;
+  const an = R.capabilities.getMaxAnisotropy(); texN.anisotropy = texH.anisotropy = an;
+  texFor = G;
+  if (matHyp) { matHyp.dispose(); matHyp = null; }
+  if (matPhoto) { matPhoto.map.dispose(); matPhoto.dispose(); matPhoto = null; }
+}
+const stdMat = o => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.92, metalness: 0, side: THREE.DoubleSide,
+  polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, normalMap: texN, normalMapType: THREE.ObjectSpaceNormalMap }, o));
+/** 地形の周りの側面(台座) */
+function makeSkirt(pos, nx, ny) {
+  if (skirt) { scene.remove(skirt); skirt.geometry.dispose(); skirt.material.dispose(); }
+  const base = G.mn - Math.max(5, (G.mx - G.mn) * 0.08), ring = [];
+  for (let i = 0; i < nx; i++) ring.push(i);
+  for (let j = 1; j < ny; j++) ring.push(j * nx + nx - 1);
+  for (let i = nx - 2; i >= 0; i--) ring.push((ny - 1) * nx + i);
+  for (let j = ny - 2; j > 0; j--) ring.push(j * nx);
+  const m = ring.length, p = new Float32Array(m * 6), id = [];
+  ring.forEach((k, r) => { p[r * 6] = p[r * 6 + 3] = pos[k * 3]; p[r * 6 + 1] = pos[k * 3 + 1]; p[r * 6 + 4] = base; p[r * 6 + 2] = p[r * 6 + 5] = pos[k * 3 + 2]; });
+  for (let r = 0; r < m; r++) { const a = r * 2, c = ((r + 1) % m) * 2; id.push(a, a + 1, c, c, a + 1, c + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(id); g.computeVertexNormals();
+  skirt = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x8f816d, roughness: 1, metalness: 0, side: THREE.DoubleSide }));
+  skirt.receiveShadow = true; scene.add(skirt);
+}
+function setupSun() {
+  if (!sun || !G) return;
+  const e = +$('ex').value, mid = (G.mn + G.mx) / 2 * e, r = spanM * 0.75, dir = new THREE.Vector3(-0.55, 0.62, -0.56).normalize();
+  sun.target.position.set(0, mid, 0); sun.position.copy(dir.multiplyScalar(spanM * 2)).add(sun.target.position);
+  const sc = sun.shadow.camera; sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = spanM * 0.1; sc.far = spanM * 4 + (G.mx - G.mn) * e * 3; sc.updateProjectionMatrix();
+  sun.shadow.bias = -0.0003; sun.shadow.normalBias = 2 * r / sun.shadow.mapSize.x * 1.5;
+}
+function makeMesh() {
+  init3d(); surfaceTex();
+  const { nx, ny, ci, cj, lonCol, latRow } = G, zone = +$('zone').value;
+  center = bl2xy(G.midLat, G.midLon, zone);
+  const pos = new Float32Array(nx * ny * 3), uv = new Float32Array(nx * ny * 2);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const k = j * nx + i, [X, Y] = bl2xy(latRow[j], lonCol[i], zone), h0 = hAt(ci(i), cj(j)), h = Number.isNaN(h0) ? 0 : h0;
+    pos[k * 3] = Y - center[1]; pos[k * 3 + 1] = h; pos[k * 3 + 2] = -(X - center[0]);
+    uv[k * 2] = (ci(i) + 0.5) / G.GW; uv[k * 2 + 1] = 1 - (cj(j) + 0.5) / G.GH;
+  }
+  const idx = new Uint32Array((nx - 1) * (ny - 1) * 6); let q = 0;
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
+    idx[q++] = a; idx[q++] = c; idx[q++] = b; idx[q++] = b; idx[q++] = c; idx[q++] = d;
+  }
+  if (mesh) { scene.remove(mesh); geo.dispose(); }
+  geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  geo.computeVertexNormals(); geo.computeBoundingBox();
+  matHyp = matHyp || stdMat({ map: texH });
+  mesh = new THREE.Mesh(geo, $('skin').value === 'photo' && matPhoto ? matPhoto : matHyp);
+  mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh);
+  makeSkirt(pos, nx, ny);
+  const bb = geo.boundingBox; spanM = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z);
+  applyEx(); fit();
+  $('empty').style.display = 'none'; $('ctl').hidden = false;
+  if ($('skin').value === 'photo') loadPhoto();
+  setupInt(); drawContours();
+}
+function applyEx() {
+  if (!mesh) return; const e = +$('ex').value;
+  mesh.scale.y = e; if (skirt) skirt.scale.y = e; if (cGroup) cGroup.scale.y = e;
+  $('exv').textContent = e + '倍'; setupSun();
+}
+function fit() {
+  if (!mesh) return; resize3d(); const e = +$('ex').value, mid = (G.mn + G.mx) / 2 * e, sp = spanM * Math.max(1, 1 / cam.aspect);
+  cam.near = spanM / 5000; cam.far = spanM * 30; cam.updateProjectionMatrix();
+  ctl.target.set(0, mid, 0); cam.position.set(-sp * 0.3, mid + sp * 0.95, sp * 1.25); ctl.update();
+  const fc = new THREE.Color(getComputedStyle($('p3d')).backgroundColor).convertSRGBToLinear();
+  scene.fog = new THREE.Fog(fc, sp * 1.8, sp * 8);
+}
+$('ex').oninput = applyEx; $('bFit').onclick = fit;
+$('skin').onchange = () => { if (!mesh) return; const v = $('skin').value; if (v === 'photo') loadPhoto(); else if (v === 'hyp') mesh.material = matHyp; drawContours(); };
+$('cOn').onchange = () => { if (mesh) drawContours(); };
+$('cInt').onchange = () => { if (mesh) { $('cOn').checked = true; drawContours(); } };
+async function loadPhoto() {
+  if (matPhoto) { mesh.material = matPhoto; return; }
+  // 写真は標高より細かいズーム(最大3段・z18まで)。画像の大きさとタイル枚数の上限に収まる一番細かいもの
+  const cap = Math.min(R.capabilities.maxTextureSize, LITE ? 4096 : 8192), tmax = LITE ? 100 : 400;
+  const span = (z, a0, n) => { const d = 2 ** (z - G.z); return Math.floor((a0 + n) * d / TS - 1e-9) - Math.floor(a0 * d / TS) + 1; };
+  let z = G.z;
+  for (let t = Math.min(18, G.z + 3); t > G.z; t--) { const d = 2 ** (t - G.z); if (G.GW * d <= cap && G.GH * d <= cap && span(t, G.px0, G.GW) * span(t, G.py0, G.GH) <= tmax) { z = t; break; } }
+  const d = 2 ** (z - G.z), X0 = G.px0 * d, Y0 = G.py0 * d, W = G.GW * d, H = G.GH * d, sc = Math.min(1, cap / Math.max(W, H));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(W * sc)); c.height = Math.max(1, Math.round(H * sc));
+  const g = c.getContext('2d'); g.fillStyle = '#8a8f88'; g.fillRect(0, 0, c.width, c.height);
+  const tasks = []; let done = 0;
+  for (let ty = Math.floor(Y0 / TS); ty <= Math.floor((Y0 + H - 1) / TS); ty++) for (let tx = Math.floor(X0 / TS); tx <= Math.floor((X0 + W - 1) / TS); tx++) tasks.push(async () => {
+    try { const bm = await fetchBitmap(`${GSI}seamlessphoto/${z}/${tx}/${ty}.jpg`); if (bm) { g.drawImage(bm, (tx * TS - X0) * sc, (ty * TS - Y0) * sc, TS * sc, TS * sc); bm.close && bm.close(); } } catch (e) {}
+  });
+  photoZ = z;
+  progress('航空写真を取得中', 0);
+  await pool(tasks, 6, () => { done++; progress(`航空写真を取得中 ${done}/${tasks.length}`, done / tasks.length); });
+  $('prog').style.display = 'none';
+  const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = R.capabilities.getMaxAnisotropy();
+  matPhoto = stdMat({ map: tex });
+  if ($('skin').value === 'photo' && mesh) mesh.material = matPhoto;
+}
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(e) {
+  if (!mesh) return;
+  const r = R.domElement.getBoundingClientRect();
+  ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, cam);
+  const hit = ray.intersectObject(mesh)[0], ro = $('readout');
+  if (!hit) { ro.style.display = 'none'; return; }
+  const f = hit.face, p = mesh.worldToLocal(hit.point.clone()), pa = geo.attributes.position;
+  let best = f.a, bd = Infinity;
+  for (const v of [f.a, f.b, f.c]) { const d = (pa.getX(v) - p.x) ** 2 + (pa.getZ(v) - p.z) ** 2; if (d < bd) { bd = d; best = v; } }
+  const i = best % G.nx, j = Math.floor(best / G.nx), zone = +$('zone').value;
+  const h = hAt(G.ci(i), G.cj(j)), [X, Y] = bl2xy(G.latRow[j], G.lonCol[i], zone);
+  ro.textContent = (Number.isNaN(h) ? '標高 データなし' : '標高 ' + fmt(h, 2) + ' m') + `　X ${fmt(X, 1)}　Y ${fmt(Y, 1)}（第${ROMAN[zone]}系）`;
+  ro.style.display = 'block';
+}
+
+/* ---------- 等高線(マーチングスクエア。3D と同じ格子) ---------- */
+const CINT = [1, 2, 5, 10, 20, 50, 100, 200, 500];
+let cGroup = null, cAuto = 10, CN = null;
+const curInt = () => $('cInt').value === 'auto' ? cAuto : +$('cInt').value;
+const isIndex = (L, iv) => Math.abs(L / (5 * iv) - Math.round(L / (5 * iv))) < 1e-6;
+function setupInt() {
+  const r = G.mx - G.mn, sel = $('cInt'), keep = sel.value;
+  cAuto = CINT.find(i => r / i <= 40) || 500;
+  sel.textContent = '';
+  const o = document.createElement('option'); o.value = 'auto'; o.textContent = `自動（${cAuto}m）`; sel.appendChild(o);
+  for (const i of CINT) { const p = document.createElement('option'); p.value = i; p.textContent = i + 'm'; p.disabled = r / i > 150; sel.appendChild(p); }
+  sel.value = [...sel.options].some(p => p.value === keep && !p.disabled) ? keep : 'auto';
+}
+/** 格子の辺の番号: 頂点 k から右へ = k*2、下へ = k*2+1。高さ L の線分を辺の番号の組で返す(高さごと) */
+function contourAll(hg, nx, ny, lv) {
+  const segs = lv.map(() => []), n = lv.length, iv = lv.length > 1 ? lv[1] - lv[0] : 1;
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1, ha = hg[a], hb = hg[b], hc = hg[c], hd = hg[d];
+    if (ha !== ha || hb !== hb || hc !== hc || hd !== hd) continue; // データなしの升は引かない
+    const lo = Math.min(ha, hb, hc, hd), hi = Math.max(ha, hb, hc, hd);
+    let k = Math.max(0, Math.floor((lo - lv[0]) / iv));
+    while (k < n && lv[k] <= lo) k++;
+    const T = a * 2, R = b * 2 + 1, B = c * 2, Lf = a * 2 + 1;
+    for (; k < n && lv[k] <= hi; k++) {
+      const L = lv[k], m = (ha >= L ? 1 : 0) | (hb >= L ? 2 : 0) | (hd >= L ? 4 : 0) | (hc >= L ? 8 : 0), s = segs[k];
+      switch (m) {
+        case 1: case 14: s.push(Lf, T); break;
+        case 2: case 13: s.push(T, R); break;
+        case 3: case 12: s.push(Lf, R); break;
+        case 4: case 11: s.push(R, B); break;
+        case 6: case 9: s.push(T, B); break;
+        case 7: case 8: s.push(Lf, B); break;
+        case 5: case 10: { const up = (ha + hb + hc + hd) / 4 >= L; if ((m === 5) === up) s.push(Lf, B, T, R); else s.push(Lf, T, R, B); break; }
+      }
+    }
+  }
+  return segs;
+}
+function computeContours() {
+  const iv = curInt(), lv = [], { nx, ny, ci, cj } = G, hg = new Float32Array(nx * ny);
+  for (let L = Math.ceil(G.mn / iv) * iv; L <= G.mx; L += iv) lv.push(+L.toFixed(6));
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) hg[j * nx + i] = hAt(ci(i), cj(j));
+  CN = { iv, lv, hg, segs: contourAll(hg, nx, ny, lv) };
+}
+/** 線分を辺の番号でつないで線にする */
+function chain(s) {
+  const n = s.length / 2, adj = new Map(), used = new Uint8Array(n), lines = [];
+  for (let q = 0; q < n; q++) for (const e of [s[2 * q], s[2 * q + 1]]) { const l = adj.get(e); if (l) l.push(q); else adj.set(e, [q]); }
+  const next = (e) => { const l = adj.get(e); if (!l) return -1; for (const q of l) if (!used[q]) return q; return -1; };
+  for (let q0 = 0; q0 < n; q0++) {
+    if (used[q0]) continue; used[q0] = 1;
+    const fw = [s[2 * q0], s[2 * q0 + 1]], bw = [];
+    for (let q; (q = next(fw[fw.length - 1])) >= 0;) { used[q] = 1; fw.push(s[2 * q] === fw[fw.length - 1] ? s[2 * q + 1] : s[2 * q]); }
+    for (let q; (q = next(bw.length ? bw[bw.length - 1] : fw[0])) >= 0;) { used[q] = 1; const e = bw.length ? bw[bw.length - 1] : fw[0]; bw.push(s[2 * q] === e ? s[2 * q + 1] : s[2 * q]); }
+    const line = bw.reverse().concat(fw), closed = line.length > 3 && line[0] === line[line.length - 1];
+    if (closed) line.pop();
+    lines.push({ line, closed });
+  }
+  return lines;
+}
+function lineColors() {
+  const m = $('skin').value, th = document.documentElement.dataset.theme;
+  if (m === 'photo') return [0xffeccc, 0xffffff];
+  if (m === 'hyp') return [0x5a3a1c, 0x2b1606];
+  const dark = th === 'dark' || (th !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  return dark ? [0xc8925a, 0xffc27a] : [0x9a6332, 0x4e2608];
+}
+function drawContours() {
+  if (cGroup) { scene.remove(cGroup); cGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); cGroup = null; }
+  const only = $('skin').value === 'cont', on = only || $('cOn').checked;
+  mesh.visible = !only; if (skirt) skirt.visible = !only;
+  if (!on) { $('contInfo').textContent = ''; return; }
+  if (!CN || CN.iv !== curInt()) computeContours();
+  const pa = geo.attributes.position.array, nx = G.nx, hg = CN.hg, lift = only ? 0 : Math.max(0.3, (G.mx - G.mn) * 0.003), bufs = [[], []];
+  let nIdx = 0;
+  CN.lv.forEach((L, n) => {
+    const s = CN.segs[n], ix = isIndex(L, CN.iv) ? 1 : 0, b = bufs[ix];
+    if (ix && s.length) nIdx++;
+    for (let q = 0; q < s.length; q++) {
+      const e = s[q], k = e >> 1, k2 = (e & 1) ? k + nx : k + 1, t = (L - hg[k]) / (hg[k2] - hg[k]);
+      b.push(pa[k * 3] + t * (pa[k2 * 3] - pa[k * 3]), L + lift, pa[k * 3 + 2] + t * (pa[k2 * 3 + 2] - pa[k * 3 + 2]));
+    }
+  });
+  const col = lineColors(); cGroup = new THREE.Group();
+  bufs.forEach((b, x) => {
+    if (!b.length) return;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b, 3));
+    cGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: new THREE.Color(col[x]).convertSRGBToLinear(), toneMapped: false, transparent: x === 0, opacity: x === 1 ? 1 : only ? 0.75 : 0.4 })));
+  });
+  scene.add(cGroup); applyEx();
+  $('contInfo').textContent = `等高線: ${CN.iv}m 間隔（計曲線 ${CN.iv * 5}m）、${fmt(CN.lv[0] ?? 0)}〜${fmt(CN.lv[CN.lv.length - 1] ?? 0)}m の ${CN.lv.length} 段。`;
+}
+
+/* ---------- 情報 ---------- */
+function showInfo() {
+  const tot = G.GW * G.GH, pc = v => fmt(v / tot * 100, 1) + '%';
+  const used = [1, 2, 3, 4, 5].filter(c => G.cnt[c]).map(c => SRCN[c] + ' ' + pc(G.cnt[c])).join('、');
+  const at = k => k == null ? '' : `（${fmt(latOfJ(Math.floor(k / G.GW)), 5)}, ${fmt(lonOfI(k % G.GW), 5)}）`;
+  const rows = [
+    ['範囲', `北緯 ${fmt(P.S, 5)}〜${fmt(P.N, 5)}　東経 ${fmt(P.W, 5)}〜${fmt(P.E, 5)}`],
+    ['格子', `約 ${fmt(G.mpp, 1)} m（ズーム${G.z}）　${fmt(G.GW)} × ${fmt(G.GH)} 点`],
+    ['3D の形', G.s > 1 ? `${fmt(G.nx)} × ${fmt(G.ny)} 点（約 ${fmt(G.mpp * G.s, 1)} m 間隔。色と陰影は元の格子から）` : `${fmt(G.nx)} × ${fmt(G.ny)} 点（間引きなし）`],
+    ['DXF・CSV', G.E.s > 1 ? `${fmt(G.E.nx)} × ${fmt(G.E.ny)} 点（${G.E.s}点ごとに間引き、約 ${fmt(G.mpp * G.E.s, 1)} m 間隔）` : `${fmt(G.E.nx)} × ${fmt(G.E.ny)} 点（間引きなし）`],
+    ['最高', fmt(G.mx, 2) + ' m' + at(G.mxAt)],
+    ['最低', fmt(G.mn, 2) + ' m' + at(G.mnAt)],
+    ['使ったデータ', used || 'なし'],
+    ['データなし', G.cnt[0] ? pc(G.cnt[0]) + '（海など。3Dでは 0m とし、CSV には入れない）' : 'なし'],
+  ];
+  if (fails) rows.push(['取れなかった', `タイル ${fails} 枚（通信の失敗。作り直すと取れることがあります）`]);
+  const tb = $('info'); tb.textContent = '';
+  rows.forEach(([a, b]) => { const tr = tb.insertRow(), th = document.createElement('th'); th.textContent = a; tr.appendChild(th); const td = tr.insertCell(); td.textContent = b; if (a === '取れなかった') td.className = 'warn'; });
+}
+
+/* ---------- 書き出し ---------- */
+const zs = $('zone');
+for (let z = 1; z <= 19; z++) { const o = document.createElement('option'); o.value = z; o.textContent = `平面直角 第${ROMAN[z]}系（${z}系）`; zs.appendChild(o); }
+zs.value = store.get('zone', 9); $('unit').value = store.get('unit', 'm');
+zs.onchange = () => { store.set('zone', +zs.value); store.set('zoneFixed', true); if (G) { makeMesh(); } };
+$('unit').onchange = () => store.set('unit', $('unit').value);
+
+function dxfParts() {
+  const zone = +zs.value, f = $('unit').value === 'mm' ? 1000 : 1, dp = f === 1 ? 3 : 0, dz = f === 1 ? 2 : 0;
+  const { nx, ny, ci, cj, lonCol, latRow } = G.E;
+  const XY = new Float64Array(nx * ny * 2);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const [X, Y] = bl2xy(latRow[j], lonCol[i], zone); XY[(j * nx + i) * 2] = X; XY[(j * nx + i) * 2 + 1] = Y; }
+  const out = ['0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n'];
+  const L = 255; // 1枚の大きさ: 256×256点まで。縁を共有して区画に分ける
+  // メッシュの M 方向 = 南→北(行)、N 方向 = 西→東(列)
+  for (let j0 = 0; j0 < ny - 1; j0 += L) for (let i0 = 0; i0 < nx - 1; i0 += L) {
+    const j1 = Math.min(ny - 1, j0 + L), i1 = Math.min(nx - 1, i0 + L);
+    const a = [`0\nPOLYLINE\n8\nTERRAIN\n66\n1\n10\n0.0\n20\n0.0\n30\n0.0\n70\n16\n71\n${j1 - j0 + 1}\n72\n${i1 - i0 + 1}\n`];
+    for (let j = j1; j >= j0; j--) for (let i = i0; i <= i1; i++) {
+      const k = j * nx + i, h0 = hAt(ci(i), cj(j)), h = Number.isNaN(h0) ? 0 : h0;
+      a.push(`0\nVERTEX\n8\nTERRAIN\n10\n${(XY[k * 2 + 1] * f).toFixed(dp)}\n20\n${(XY[k * 2] * f).toFixed(dp)}\n30\n${(h * f).toFixed(dz)}\n70\n64\n`);
+    }
+    a.push('0\nSEQEND\n8\nTERRAIN\n');
+    out.push(a.join(''));
+  }
+  out.push('0\nENDSEC\n0\nEOF\n');
+  return out;
+}
+function csvParts(all) {
+  const zone = +zs.value, f = $('unit').value === 'mm' ? 1000 : 1, dp = f === 1 ? 3 : 0, dz = f === 1 ? 2 : 0;
+  const u = f === 1 ? 'm' : 'mm', out = ['﻿X(北)[' + u + '],Y(東)[' + u + '],Z(標高)[' + u + ']\r\n'];
+  const ni = all ? G.GW : G.E.nx, nj = all ? G.GH : G.E.ny, I = all ? (i => i) : G.E.ci, J = all ? (j => j) : G.E.cj;
+  const lonC = Float64Array.from({ length: ni }, (_, i) => lonOfI(I(i)));
+  for (let j = 0; j < nj; j++) {
+    const lat = latOfJ(J(j)), row = [];
+    for (let i = 0; i < ni; i++) {
+      const h = hAt(I(i), J(j)); if (Number.isNaN(h)) continue;
+      const [X, Y] = bl2xy(lat, lonC[i], zone);
+      row.push((X * f).toFixed(dp) + ',' + (Y * f).toFixed(dp) + ',' + (h * f).toFixed(dz) + '\r\n');
+    }
+    out.push(row.join(''));
+  }
+  return out;
+}
+function contourDxfParts() {
+  if (!CN || CN.iv !== curInt()) computeContours();
+  const zone = +zs.value, f = $('unit').value === 'mm' ? 1000 : 1, dp = f === 1 ? 3 : 0, dz = f === 1 ? 2 : 0;
+  const { nx, ny, lonCol, latRow } = G, hg = CN.hg, XY = new Float64Array(nx * ny * 2);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const [X, Y] = bl2xy(latRow[j], lonCol[i], zone); XY[(j * nx + i) * 2] = X; XY[(j * nx + i) * 2 + 1] = Y; }
+  const lay = [['CONT_MAIN', 8], ['CONT_INDEX', 30]];
+  const out = ['0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n2\n' +
+    lay.map(([n, c]) => `0\nLAYER\n2\n${n}\n70\n0\n62\n${c}\n6\nCONTINUOUS\n`).join('') + '0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n'];
+  CN.lv.forEach((L, n) => {
+    const ly = isIndex(L, CN.iv) ? 'CONT_INDEX' : 'CONT_MAIN', z = (L * f).toFixed(dz);
+    for (const { line, closed } of chain(CN.segs[n])) {
+      const a = [`0\nPOLYLINE\n8\n${ly}\n66\n1\n10\n0.0\n20\n0.0\n30\n${z}\n70\n${closed ? 9 : 8}\n`];
+      for (const e of line) {
+        const k = e >> 1, k2 = (e & 1) ? k + nx : k + 1, t = (L - hg[k]) / (hg[k2] - hg[k]);
+        const X = XY[k * 2] + t * (XY[k2 * 2] - XY[k * 2]), Y = XY[k * 2 + 1] + t * (XY[k2 * 2 + 1] - XY[k * 2 + 1]);
+        a.push(`0\nVERTEX\n8\n${ly}\n10\n${(Y * f).toFixed(dp)}\n20\n${(X * f).toFixed(dp)}\n30\n${z}\n70\n32\n`);
+      }
+      a.push(`0\nSEQEND\n8\n${ly}\n`); out.push(a.join(''));
+    }
+  });
+  out.push('0\nENDSEC\n0\nEOF\n');
+  return out;
+}
+function stamp() { const d = new Date(), p = v => String(v).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; }
+function save(name, parts, type) {
+  const b = new Blob(parts, { type }), a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  $('saved').textContent = `${name}（${fmt(b.size / 1024 / 1024, 1)} MB）を保存しました。`;
+}
+const busy = async (btn, fn) => { const t = btn.textContent; btn.disabled = true; btn.textContent = '作成中…'; await new Promise(r => setTimeout(r, 30)); try { fn(); } finally { btn.textContent = t; btn.disabled = false; } };
+$('bDxf').onclick = () => busy($('bDxf'), () => save(`地形_第${ROMAN[+zs.value]}系_${stamp()}.dxf`, dxfParts(), 'application/dxf'));
+$('bCsv').onclick = () => busy($('bCsv'), () => save(`地形点_第${ROMAN[+zs.value]}系_${stamp()}.csv`, csvParts(false), 'text/csv'));
+$('bCsvAll').onclick = () => busy($('bCsvAll'), () => save(`地形点_全点_第${ROMAN[+zs.value]}系_${stamp()}.csv`, csvParts(true), 'text/csv'));
+
+$('bCont').onclick = () => busy($('bCont'), () => save(`等高線_${curInt()}m_第${ROMAN[+zs.value]}系_${stamp()}.dxf`, contourDxfParts(), 'application/dxf'));
+
+/* 確かめ用の入口(画面からは使わない) */
+window.T3 = {
+  bl2xy, planFor, select(s, w, nn, e) { if (rect) rect.remove(); const b = L.latLngBounds([s, w], [nn, e]); rect = L.rectangle(b, { color: '#d0331a', weight: 2, fillOpacity: 0.08, interactive: false }).addTo(map); map.invalidateSize(); map.fitBounds(b); setBounds(b); },
+  build, dxfParts, csvParts, contourDxfParts, get CN() { return CN; }, get map() { return map; }, get G() { return G; }, get P() { return P; }, get fails() { return fails; },
+  elevAt(lat, lon) { const i = Math.floor(lon2px(lon, G.z)) - G.px0, j = Math.floor(lat2py(lat, G.z)) - G.py0; return (i < 0 || j < 0 || i >= G.GW || j >= G.GH) ? null : { h: hAt(i, j), src: SRCN[G.SRC[j * G.GW + i]] }; }
+};
+}
+</script>
+</body>
+</html>
