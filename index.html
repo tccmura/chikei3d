@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>地形3D</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -54,7 +54,7 @@ input[type=search],.ctl select,.row select{border:1px solid var(--btnBd)!importa
 .leaflet-control-layers-toggle,.leaflet-touch .leaflet-control-layers-toggle{width:38px!important;height:38px!important;background-size:20px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a949c' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 4L3 9l9 5 9-5z'/%3E%3Cpath d='M3 14l9 5 9-5'/%3E%3C/svg%3E")!important}
 .leaflet-control-layers-expanded{padding:8px 12px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#hits{position:absolute;top:44px;left:0;right:0;z-index:1200;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 20px #0003;display:none}
+#hits{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:1200;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 20px #0003;display:none}
 #hits button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;white-space:normal;box-shadow:none;background:var(--panel)}
 nav.tabs{display:none}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:minmax(0,1fr) auto;min-height:0}
@@ -95,9 +95,16 @@ td{font-variant-numeric:tabular-nums}
 .src a{color:var(--acc)}
 @media (prefers-reduced-motion:reduce){#prog .fill{transition:none}}
 @media (max-width:899px){
-  header{padding:6px 10px;gap:8px}
-  h1{font-size:17px}
-  form.search{max-width:none}
+  header{padding:8px 10px;gap:8px;flex-wrap:nowrap;padding-top:calc(8px + env(safe-area-inset-top))}
+  h1{font-size:15px;flex:none}
+  form.search{max-width:none;flex:1 1 auto;margin-left:0}
+  /* 押しやすく: 検索欄とボタンは高さ 44px */
+  input[type=search]{min-height:44px;padding:8px 12px}
+  form.search button{min-height:44px;padding:0 12px}
+  /* 下の操作: 説明を上の段、ボタン2つを横に並べて幅いっぱい・高さ 48px */
+  .bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+  .bar .msg{grid-column:1/-1;order:-1;font-size:13px}
+  .bar button{width:100%;min-height:48px;font-size:16px}
   nav.tabs{display:flex;border-bottom:1px solid var(--line);background:var(--panel)}
   nav.tabs button{flex:1;border:0;border-radius:0;border-bottom:3px solid transparent;background:none!important;min-height:44px;box-shadow:none!important;transform:none!important}
   nav.tabs button[aria-selected=true]{border-bottom-color:var(--acc);font-weight:700}
