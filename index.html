@@ -159,7 +159,7 @@ td{font-variant-numeric:tabular-nums}
     </div>
     <div class="ctl" id="ctl" hidden>
       <label>高さ <input type="range" id="ex" min="1" max="5" step="0.5" value="1"> <span id="exv">1倍</span></label>
-      <label>色 <select id="skin"><option value="hyp">標高の段彩</option><option value="photo">航空写真</option><option value="cont">等高線だけ</option></select></label>
+      <label>色 <select id="skin"><option value="hyp">標高の段彩</option><option value="slope">傾斜（赤）</option><option value="photo">航空写真</option><option value="cont">等高線だけ</option></select></label>
       <label><input type="checkbox" id="cOn"> 等高線</label>
       <label>間隔 <select id="cInt" aria-label="等高線の間隔"><option value="auto">自動</option></select></label>
       <button id="bFit"><svg class="ic"><use href="#i-fit"/></svg>全体を見る</button>
@@ -485,7 +485,7 @@ const hAt = (i, j) => G.H[j * G.GW + i];
 const latOfJ = j => py2lat(G.py0 + j + 0.5, G.z), lonOfI = i => px2lon(G.px0 + i + 0.5, G.z);
 
 /* ---------- 3D ---------- */
-let photoZ = null, R = null, scene, cam, ctl, sun, hemi, mesh = null, skirt = null, geo, matHyp = null, texFor = null, texN = null, texH = null, center = [0, 0], spanM = 1000;
+let photoZ = null, R = null, scene, cam, ctl, sun, hemi, mesh = null, skirt = null, geo, matHyp = null, matSlope = null, texFor = null, texN = null, texH = null, texS = null, center = [0, 0], spanM = 1000;
 function init3d() {
   if (R) return;
   R = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -524,14 +524,14 @@ function ramp(t) {
 /** 間引く前の格子から、細かい陰影(物体空間の法線マップ)と段彩の画像を作る */
 function surfaceTex() {
   if (texFor === G) return;
-  if (texN) { texN.dispose(); texH.dispose(); }
+  if (texN) { texN.dispose(); texH.dispose(); texS.dispose(); }
   const cap = Math.min(R.capabilities.maxTextureSize, LITE ? 2048 : 4096);
   const sc = Math.min(1, cap / Math.max(G.GW, G.GH)), TW = Math.max(2, Math.round(G.GW * sc)), TH = Math.max(2, Math.round(G.GH * sc));
   const st = G.GW / TW, d = G.mpp * st, hT = new Float32Array(TW * TH), nan = new Uint8Array(TW * TH);
   for (let y = 0; y < TH; y++) { const j = Math.min(G.GH - 1, Math.floor((y + 0.5) * G.GH / TH)); for (let x = 0; x < TW; x++) {
     const v = G.H[j * G.GW + Math.min(G.GW - 1, Math.floor((x + 0.5) * st))]; if (v !== v) { nan[y * TW + x] = 1; hT[y * TW + x] = 0; } else hT[y * TW + x] = v; } }
-  const cN = document.createElement('canvas'), cH = document.createElement('canvas'); cN.width = cH.width = TW; cN.height = cH.height = TH;
-  const gN = cN.getContext('2d'), gH = cH.getContext('2d'), iN = gN.createImageData(TW, TH), iH = gH.createImageData(TW, TH);
+  const cN = document.createElement('canvas'), cH = document.createElement('canvas'), cS = document.createElement('canvas'); cN.width = cH.width = cS.width = TW; cN.height = cH.height = cS.height = TH;
+  const gN = cN.getContext('2d'), gH = cH.getContext('2d'), gS = cS.getContext('2d'), iN = gN.createImageData(TW, TH), iH = gH.createImageData(TW, TH), iS = gS.createImageData(TW, TH);
   const rg = G.mx - G.mn, sea = [158, 184, 204];
   for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
     const k = y * TW + x, xl = Math.max(0, x - 1), xr = Math.min(TW - 1, x + 1), yu = Math.max(0, y - 1), yd = Math.min(TH - 1, y + 1);
@@ -540,13 +540,32 @@ function surfaceTex() {
     iN.data[p] = (-hE / L * 0.5 + 0.5) * 255; iN.data[p + 1] = (1 / L * 0.5 + 0.5) * 255; iN.data[p + 2] = (hN / L * 0.5 + 0.5) * 255; iN.data[p + 3] = 255;
     const c = nan[k] ? sea : ramp(rg > 0 ? (hT[k] - G.mn) / rg : 0.3).map(v => v * 255);
     iH.data[p] = c[0]; iH.data[p + 1] = c[1]; iH.data[p + 2] = c[2]; iH.data[p + 3] = 255;
+    const s = nan[k] ? sea : slopeRed(Math.atan(Math.hypot(hE, hN)) / D2R);
+    iS.data[p] = s[0]; iS.data[p + 1] = s[1]; iS.data[p + 2] = s[2]; iS.data[p + 3] = 255;
   }
-  gN.putImageData(iN, 0, 0); gH.putImageData(iH, 0, 0);
+  gN.putImageData(iN, 0, 0); gH.putImageData(iH, 0, 0); gS.putImageData(iS, 0, 0);
   texN = new THREE.CanvasTexture(cN); texH = new THREE.CanvasTexture(cH); texH.encoding = THREE.sRGBEncoding;
-  const an = R.capabilities.getMaxAnisotropy(); texN.anisotropy = texH.anisotropy = an;
+  texS = new THREE.CanvasTexture(cS); texS.encoding = THREE.sRGBEncoding;
+  const an = R.capabilities.getMaxAnisotropy(); texN.anisotropy = texH.anisotropy = texS.anisotropy = an;
   texFor = G;
   if (matHyp) { matHyp.dispose(); matHyp = null; }
+  if (matSlope) { matSlope.dispose(); matSlope = null; }
   for (const k of Object.keys(skinMats)) { skinMats[k].map.dispose(); skinMats[k].dispose(); delete skinMats[k]; }
+}
+/** 傾斜(度)の赤: 平らは白、急なほど濃い赤。45度以上は同じ色 */
+const SRAMP = [[0, [252, 248, 244]], [0.2, [246, 206, 186]], [0.45, [228, 128, 98]], [0.7, [196, 52, 36]], [1, [122, 14, 12]]];
+function slopeRed(deg) {
+  const t = Math.min(1, deg / 45);
+  for (let k = 1; k < SRAMP.length; k++) if (t <= SRAMP[k][0]) {
+    const [a, ca] = SRAMP[k - 1], [b, cb] = SRAMP[k], u = (t - a) / (b - a);
+    return ca.map((c, m) => c + (cb[m] - c) * u);
+  }
+  return SRAMP[SRAMP.length - 1][1];
+}
+/** 自前で作る色(段彩・傾斜)の質感 */
+function baseMat(v) {
+  if (v === 'slope') return matSlope || (matSlope = stdMat({ map: texS }));
+  return matHyp || (matHyp = stdMat({ map: texH }));
 }
 const stdMat = o => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.92, metalness: 0, side: THREE.DoubleSide,
   polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, normalMap: texN, normalMapType: THREE.ObjectSpaceNormalMap }, o));
@@ -593,8 +612,7 @@ function makeMesh() {
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   geo.setIndex(new THREE.BufferAttribute(idx, 1));
   geo.computeVertexNormals(); geo.computeBoundingBox();
-  matHyp = matHyp || stdMat({ map: texH });
-  mesh = new THREE.Mesh(geo, skinMats[$('skin').value] || matHyp);
+  mesh = new THREE.Mesh(geo, skinMats[$('skin').value] || baseMat($('skin').value));
   mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh);
   makeSkirt(pos, nx, ny);
   const bb = geo.boundingBox; spanM = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z);
@@ -621,7 +639,7 @@ function fit() {
   scene.fog = new THREE.Fog(fc, sp * 1.8, sp * 8);
 }
 $('ex').oninput = applyEx; $('bFit').onclick = fit;
-$('skin').onchange = () => { if (!mesh) return; applyLight(); const v = $('skin').value; if (SKINS[v]) loadSkin(v); else if (v === 'hyp') mesh.material = matHyp; drawContours(); };
+$('skin').onchange = () => { if (!mesh) return; applyLight(); const v = $('skin').value; if (SKINS[v]) loadSkin(v); else if (v === 'hyp' || v === 'slope') mesh.material = baseMat(v); drawContours(); };
 $('cOn').onchange = () => { if (mesh) drawContours(); };
 $('cInt').onchange = () => { if (mesh) { $('cOn').checked = true; drawContours(); } };
 /* 3D に貼る画像タイル。ズームは標高より最大3段細かく(各タイルの上限まで) */
@@ -734,6 +752,7 @@ function lineColors() {
   const m = $('skin').value, th = document.documentElement.dataset.theme;
   if (m === 'photo') return [0xffeccc, 0xffffff];
   if (m === 'hyp') return [0x4a2a14, 0x1e0c04];
+  if (m === 'slope') return [0x5a3a30, 0x2a120c];
   const dark = th === 'dark' || (th !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
   return dark ? [0xc8925a, 0xffc27a] : [0x9a6332, 0x4e2608];
 }
