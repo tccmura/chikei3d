@@ -53,6 +53,19 @@ input[type=search],.ctl select,.row select{border:1px solid var(--btnBd)!importa
 .leaflet-control-layers,.leaflet-touch .leaflet-control-layers{background:var(--btn)!important;color:var(--ink);border:1px solid var(--btnBd)!important;border-radius:10px!important;box-shadow:inset 0 1px 0 var(--btnHi),0 1px 0 var(--btnLo),0 2px 8px #00000033!important}
 .leaflet-control-layers-toggle,.leaflet-touch .leaflet-control-layers-toggle{width:38px!important;height:38px!important;background-size:20px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a949c' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 4L3 9l9 5 9-5z'/%3E%3Cpath d='M3 14l9 5 9-5'/%3E%3C/svg%3E")!important}
 .leaflet-control-layers-expanded{padding:8px 12px}
+/* 方位の印と断面のグラフ */
+.compass{position:absolute;right:12px;bottom:12px;width:52px;height:52px;min-height:0;padding:0;border-radius:50%;z-index:2}
+.compass svg{width:42px;height:42px}
+#sect{position:absolute;left:10px;right:10px;bottom:10px;height:172px;display:flex;flex-direction:column;gap:2px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:10px;padding:6px 10px 4px;font-size:13px;z-index:2}
+#sect[hidden]{display:none}
+#sect .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#sect .hd .sp{flex:1}
+#sect .hd button{min-height:30px;padding:0 10px;font-size:13px}
+#sect .hd #sectInfo,#sect .hd #sectHover{color:var(--sub);font-variant-numeric:tabular-nums}
+#sectSvg{flex:1;width:100%;min-height:0;touch-action:none;color:var(--ink)}
+#sectSvg .ax{fill:var(--sub);font-size:11px}
+#sectSvg .gl{stroke:var(--line)}
+#p3d.cut .compass,#p3d.cut #readout{bottom:194px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #hits{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:1200;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 20px #0003;display:none}
 #hits button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;white-space:normal;box-shadow:none;background:var(--panel)}
@@ -125,6 +138,8 @@ td{font-variant-numeric:tabular-nums}
   <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.5"/></symbol>
   <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 7.6L20 18M8.6 16.4L20 6"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
 </svg>
 <header>
   <h1>地形3D</h1>
@@ -163,6 +178,14 @@ td{font-variant-numeric:tabular-nums}
       <label><input type="checkbox" id="cOn"> 等高線</label>
       <label>間隔 <select id="cInt" aria-label="等高線の間隔"><option value="auto">自動</option></select></label>
       <button id="bFit"><svg class="ic"><use href="#i-fit"/></svg>全体を見る</button>
+      <button id="bCut" aria-pressed="false"><svg class="ic"><use href="#i-cut"/></svg>断面</button>
+    </div>
+    <button id="compass" class="compass" hidden title="方位（押すと北を上にします）" aria-label="方位。押すと北を上にします"><svg viewBox="-20 -20 40 40" aria-hidden="true"><g id="compN"><path d="M0 -14 L4.5 0 L-4.5 0Z" fill="#d0331a"/><path d="M0 14 L4.5 0 L-4.5 0Z" fill="currentColor" opacity=".5"/><text x="0" y="-15.5" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor">N</text></g></svg></button>
+    <div id="sect" hidden>
+      <div class="hd"><b>断面</b><span id="sectInfo"></span><span class="sp"></span><span id="sectHover"></span>
+        <button id="bFlip" title="切った反対側を残す"><svg class="ic"><use href="#i-flip"/></svg>反対側</button>
+        <button id="bCutOff" title="断面をやめる"><svg class="ic"><use href="#i-x"/></svg>解除</button></div>
+      <svg id="sectSvg" aria-label="断面のグラフ（横は距離、縦は標高）"></svg>
     </div>
     <div id="readout"></div>
     <div id="prog"><div id="progT">準備中</div><div class="track"><div class="fill" id="progF"></div></div></div>
@@ -279,6 +302,7 @@ if (map) {
     navigator.geolocation.getCurrentPosition(p => {
       a.classList.remove('busy');
       const ll = [p.coords.latitude, p.coords.longitude], acc = Math.round(p.coords.accuracy);
+      hereLL = { lat: ll[0], lon: ll[1], acc }; updatePin();
       if (here) here.forEach(o => o.remove());
       here = [L.circle(ll, { radius: acc, color: '#1a73e8', weight: 1, fillOpacity: 0.12, interactive: false }).addTo(map),
               L.circleMarker(ll, { radius: 7, color: '#fff', weight: 2, fillColor: '#1a73e8', fillOpacity: 1, interactive: false }).addTo(map)];
@@ -321,7 +345,7 @@ function setSel(on) {
   if (on) $('mSel').textContent = '地図を斜めになぞってください（指でもマウスでも）。';
 }
 if (map) {
-  $('bSel').onclick = () => setSel(!selMode);
+  $('bSel').onclick = () => { if (cutMode) setCutMode(false); setSel(!selMode); };
   mc.addEventListener('pointerdown', e => {
     if (!selMode || e.target.closest('.leaflet-control')) return;
     e.preventDefault(); e.stopPropagation(); try { mc.setPointerCapture(e.pointerId); } catch (err) {}
@@ -343,6 +367,36 @@ if (map) {
   };
   mc.addEventListener('pointerup', up, true);
   mc.addEventListener('pointercancel', () => { p0 = null; }, true);
+  // 断面の線: 範囲選択と同じく、地図をなぞって引く
+  let c0 = null, cTmp = null;
+  mc.addEventListener('pointerdown', e => {
+    if (!cutMode || e.target.closest('.leaflet-control')) return;
+    e.preventDefault(); e.stopPropagation(); try { mc.setPointerCapture(e.pointerId); } catch (err) {}
+    c0 = map.mouseEventToLatLng(e);
+  }, true);
+  mc.addEventListener('pointermove', e => {
+    if (!cutMode || !c0) return;
+    e.preventDefault(); e.stopPropagation();
+    const ll = [c0, map.mouseEventToLatLng(e)];
+    if (cTmp) cTmp.setLatLngs(ll); else cTmp = L.polyline(ll, { color: '#d0331a', weight: 4, interactive: false }).addTo(map);
+  }, true);
+  mc.addEventListener('pointerup', e => {
+    if (!cutMode || !c0) return;
+    e.stopPropagation();
+    const a = c0, b = map.mouseEventToLatLng(e); c0 = null; if (cTmp) { cTmp.remove(); cTmp = null; }
+    if (map.latLngToContainerPoint(a).distanceTo(map.latLngToContainerPoint(b)) < 10) { $('mSel').textContent = '線が短すぎます。もう一度なぞってください。'; return; }
+    setCutMode(false);
+    if (setCut(a, b)) { $('mSel').textContent = '断面を作りました。地図の赤い線（破線は延ばした所）で切っています。'; showTab('view'); }
+  }, true);
+  mc.addEventListener('pointercancel', () => { c0 = null; if (cTmp) { cTmp.remove(); cTmp = null; } }, true);
+}
+let cutMode = false;
+function setCutMode(on) {
+  if (on && selMode) setSel(false);
+  cutMode = on; mc.classList.toggle('selecting', on);
+  for (const h of ['dragging', 'touchZoom', 'doubleClickZoom', 'boxZoom']) on ? map[h].disable() : map[h].enable();
+  $('bCut').setAttribute('aria-pressed', on || !!CUT);
+  if (on) { showTab('map'); $('mSel').textContent = '切りたい所を、地図の上でなぞって線を引いてください。線は両側へ延ばして、範囲の端から端まで切ります。'; }
 }
 
 function planFor(b) {
@@ -472,7 +526,7 @@ async function build() {
   progress('3Dを組み立て中', 1);
   CN = null;
   await new Promise(r => setTimeout(r, 30));
-  makeMesh(); showInfo();
+  makeMesh(); showInfo(); autoLocate();
   $('prog').style.display = 'none'; $('bBuild').disabled = false;
   for (const id of ['bDxf', 'bCsv', 'bCont']) $(id).disabled = false;
   $('bCsvAll').disabled = GW * GH > CSV_MAX;
@@ -504,7 +558,9 @@ function init3d() {
   scene.add(sun, sun.target);
   new ResizeObserver(resize3d).observe($('view'));
   resize3d();
-  R.setAnimationLoop(() => { ctl.update(); R.render(scene, cam); });
+  R.localClippingEnabled = true;
+  R.setAnimationLoop(() => { ctl.update(); syncClip(); updateCompass(); R.render(scene, cam); });
+  $('compass').onclick = northUp;
   R.domElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pick(e); });
   R.domElement.addEventListener('click', pick);
 }
@@ -617,9 +673,11 @@ function makeMesh() {
   makeSkirt(pos, nx, ny);
   const bb = geo.boundingBox; spanM = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z);
   applyEx(); fit();
-  $('empty').style.display = 'none'; $('ctl').hidden = false;
+  $('empty').style.display = 'none'; $('ctl').hidden = false; $('compass').hidden = false;
   if (SKINS[$('skin').value]) loadSkin($('skin').value);
   setupInt(); drawContours();
+  updatePin();
+  if (CUT && CUT.forG === G) updateCut(); else removeCut();
 }
 /** 光の強さ。航空写真は影が写り込んでいるので、空からの光を強めて暗くなりすぎないようにする */
 function applyLight() {
@@ -629,6 +687,8 @@ function applyLight() {
 function applyEx() {
   if (!mesh) return; const e = +$('ex').value; applyLight();
   mesh.scale.y = e; if (skirt) skirt.scale.y = e; if (cGroup) cGroup.scale.y = e;
+  if (pin) pin.position.y = pin.userData.h * e;
+  if (cutObj) cutObj.scale.y = e;
   $('exv').textContent = e + '倍'; setupSun();
 }
 function fit() {
@@ -642,6 +702,171 @@ $('ex').oninput = applyEx; $('bFit').onclick = fit;
 $('skin').onchange = () => { if (!mesh) return; applyLight(); const v = $('skin').value; if (SKINS[v]) loadSkin(v); else if (v === 'hyp' || v === 'slope') mesh.material = baseMat(v); drawContours(); };
 $('cOn').onchange = () => { if (mesh) drawContours(); };
 $('cInt').onchange = () => { if (mesh) { $('cOn').checked = true; drawContours(); } };
+
+/* ---------- 元の格子の標高を、画素の中心を整数とした座標 (fx, fy) で補間して読む ---------- */
+function hBil(fx, fy) {
+  fx = Math.min(G.GW - 1, Math.max(0, fx)); fy = Math.min(G.GH - 1, Math.max(0, fy));
+  const i0 = Math.floor(fx), j0 = Math.floor(fy), i1 = Math.min(G.GW - 1, i0 + 1), j1 = Math.min(G.GH - 1, j0 + 1), u = fx - i0, v = fy - j0;
+  const a = hAt(i0, j0), b = hAt(i1, j0), c = hAt(i0, j1), d = hAt(i1, j1);
+  if (a !== a || b !== b || c !== c || d !== d) { const n = [a, b, c, d].filter(x => x === x); return n.length ? n.reduce((s, x) => s + x, 0) / n.length : 0; }
+  return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+}
+/** 緯度経度 → 3D の座標 (x, z)。X=北・Y=東の平面直角座標を、x=東、z=南 に置く */
+function toScene(lat, lon) { const [X, Y] = bl2xy(lat, lon, +$('zone').value); return [Y - center[1], -(X - center[0])]; }
+
+/* ---------- 現在地のピン ---------- */
+let hereLL = null, pin = null;
+function updatePin() {
+  if (pin) { scene.remove(pin); pin.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); pin = null; }
+  if (!mesh || !hereLL) return;
+  const fx = lon2px(hereLL.lon, G.z) - G.px0 - 0.5, fy = lat2py(hereLL.lat, G.z) - G.py0 - 0.5;
+  if (fx < -0.5 || fy < -0.5 || fx > G.GW - 0.5 || fy > G.GH - 0.5) return; // 範囲の外
+  const h = hBil(fx, fy), [x, z] = toScene(hereLL.lat, hereLL.lon), s = spanM;
+  const mat = new THREE.MeshStandardMaterial({ color: 0x1a73e8, emissive: 0x1a73e8, emissiveIntensity: 0.35, roughness: 0.5 });
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.0012, s * 0.0012, s * 0.05, 12), mat); stem.position.y = s * 0.025;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(s * 0.009, 24, 16), mat); head.position.y = s * 0.05;
+  const ring = new THREE.Mesh(new THREE.RingGeometry(s * 0.004, s * 0.007, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, depthTest: false }));
+  ring.rotation.x = -Math.PI / 2; ring.renderOrder = 2;
+  pin = new THREE.Group(); pin.add(stem, head, ring); pin.position.set(x, h * +$('ex').value, z);
+  pin.userData = { h, noClip: true }; pin.traverse(o => { o.userData.noClip = true; o.castShadow = o !== ring; });
+  scene.add(pin);
+}
+/** 位置情報の利用が許可済みなら、3D を作るたびに黙って現在地を取り直す(初回の許可は「現在地」ボタンで) */
+async function autoLocate() {
+  if (!navigator.geolocation || !navigator.permissions || !window.isSecureContext) return;
+  try {
+    const st = await navigator.permissions.query({ name: 'geolocation' }); if (st.state !== 'granted') return;
+    navigator.geolocation.getCurrentPosition(p => { hereLL = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy }; updatePin(); }, () => {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  } catch (e) {}
+}
+
+/* ---------- 方位の印: 北(3D の -z)が画面のどちらを向くか ---------- */
+const v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
+let compAng = null;
+function updateCompass() {
+  if (!mesh) return;
+  cam.updateMatrixWorld();
+  v1.copy(ctl.target).project(cam); v2.copy(ctl.target).add(new THREE.Vector3(0, 0, -spanM * 0.05)).project(cam);
+  const dx = (v2.x - v1.x) * cam.aspect, dy = v2.y - v1.y;
+  if (Math.hypot(dx, dy) < 1e-9) return;
+  const a = Math.atan2(dx, dy) * 180 / Math.PI;
+  if (compAng === null || Math.abs(a - compAng) > 0.2) { compAng = a; $('compN').setAttribute('transform', `rotate(${a.toFixed(1)})`); }
+}
+/** 北が上になるよう、真南から見る向きに回す(高さと距離は今のまま) */
+function northUp() {
+  if (!mesh) return;
+  const off = cam.position.clone().sub(ctl.target), sp = new THREE.Spherical().setFromVector3(off);
+  sp.theta = 0; off.setFromSpherical(sp); cam.position.copy(ctl.target).add(off); ctl.update();
+}
+
+/* ---------- 断面: 地図に引いた線で 3D を切る ---------- */
+let CUT = null, cutObj = null, cutMap = [];
+const NOCLIP = null;
+/** 毎フレーム: 地形・側面・等高線に切る面を当てる(ピンと断面そのものは除く) */
+function syncClip() {
+  const want = CUT ? CUT.planes : NOCLIP;
+  scene.traverse(o => {
+    if (!o.material || o.userData.noClip) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m.clippingPlanes !== want) { m.clippingPlanes = want; m.clipShadows = true; m.needsUpdate = true; }
+  });
+}
+/** 地図の2点 a, b を通る線を、地形の範囲の端から端まで延ばして切る。範囲にかからなければ false */
+function setCut(a, b) {
+  if (!G) return false;
+  const P = ll => [lon2px(ll.lng, G.z) - G.px0 - 0.5, lat2py(ll.lat, G.z) - G.py0 - 0.5];
+  const [ax, ay] = P(a), [bx, by] = P(b), dx = bx - ax, dy = by - ay;
+  // 線を延ばして格子の四角 [0,GW-1]×[0,GH-1] で切り取る
+  let t0 = -Infinity, t1 = Infinity;
+  for (const [p, d, lo, hi] of [[ax, dx, 0, G.GW - 1], [ay, dy, 0, G.GH - 1]]) {
+    if (Math.abs(d) < 1e-12) { if (p < lo || p > hi) return cutMiss(); continue; }
+    let u = (lo - p) / d, w = (hi - p) / d; if (u > w) [u, w] = [w, u];
+    t0 = Math.max(t0, u); t1 = Math.min(t1, w);
+  }
+  if (!(t1 > t0)) return cutMiss();
+  CUT = { a, b, ax, ay, dx, dy, t0, t1, flip: false, forG: G };
+  updateCut();
+  // 地図: 引いた線(実線)と、延ばした線(破線)
+  cutMap.forEach(o => o.remove());
+  const ll = t => L.latLng(py2lat(G.py0 + ay + dy * t + 0.5, G.z), px2lon(G.px0 + ax + dx * t + 0.5, G.z));
+  cutMap = [L.polyline([ll(t0), ll(t1)], { color: '#d0331a', weight: 2, dashArray: '6 6', interactive: false }).addTo(map),
+            L.polyline([a, b], { color: '#d0331a', weight: 4, interactive: false }).addTo(map)];
+  return true;
+}
+function cutMiss() { $('mSel').innerHTML = '<span class="warn">線が 3D を作った範囲にかかっていません。範囲の上に線を引いてください。</span>'; return false; }
+/** 断面の点を取り直し、切る面・断面の面・グラフを作り直す(高さの倍率・系を変えたときも) */
+function updateCut() {
+  if (!CUT || !mesh) return;
+  const { ax, ay, dx, dy, t0, t1 } = CUT, Lpx = Math.hypot(dx, dy) * (t1 - t0), n = Math.min(4000, Math.max(60, Math.ceil(Lpx)));
+  const pts = [];
+  for (let k = 0; k <= n; k++) {
+    const t = t0 + (t1 - t0) * k / n, fx = ax + dx * t, fy = ay + dy * t;
+    const [x, z] = toScene(py2lat(G.py0 + fy + 0.5, G.z), px2lon(G.px0 + fx + 0.5, G.z));
+    pts.push({ x, z, h: hBil(fx, fy), t });
+  }
+  // 端から端の直線に乗せ直し、距離(平面直角座標の m)を付ける
+  const p0 = pts[0], pn = pts[n], ux0 = pn.x - p0.x, uz0 = pn.z - p0.z, len = Math.hypot(ux0, uz0), ux = ux0 / len, uz = uz0 / len;
+  for (const p of pts) { const d = (p.x - p0.x) * ux + (p.z - p0.z) * uz; p.d = d; p.x = p0.x + ux * d; p.z = p0.z + uz * d; }
+  // 切る面: 線に直交する水平の向き。最初はカメラのいる側を消して、切り口が見えるようにする
+  let nx = -uz, nz = ux;
+  if (CUT.sign === undefined) CUT.sign = ((cam.position.x - p0.x) * nx + (cam.position.z - p0.z) * nz) > 0 ? -1 : 1;
+  const sg = CUT.sign * (CUT.flip ? -1 : 1); nx *= sg; nz *= sg;
+  const plane = new THREE.Plane(new THREE.Vector3(nx, 0, nz), -(nx * p0.x + nz * p0.z));
+  CUT.planes = [plane]; CUT.pts = pts; CUT.len = len;
+  // 地図で引いた線の両端が、断面のどの距離に当たるか
+  const dAt = t => pts[0].d + (t - t0) / (t1 - t0) * len; CUT.dA = dAt(0); CUT.dB = dAt(1);
+  // 断面の面(土の色)と、上の縁の線
+  if (cutObj) { scene.remove(cutObj); cutObj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+  const base = G.mn - Math.max(5, (G.mx - G.mn) * 0.08), eps = spanM * 2e-5, ox = -nx * eps, oz = -nz * eps;
+  const pv = new Float32Array((n + 1) * 6), lv = new Float32Array((n + 1) * 3), id = [];
+  pts.forEach((p, k) => { pv.set([p.x + ox, p.h, p.z + oz, p.x + ox, base, p.z + oz], k * 6); lv.set([p.x + ox * 2, p.h, p.z + oz * 2], k * 3); });
+  for (let k = 0; k < n; k++) { const a = k * 2; id.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pv, 3)); g.setIndex(id); g.computeVertexNormals();
+  const face = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xb08a68, emissive: 0x3a2818, roughness: 1, side: THREE.DoubleSide }));
+  const gl = new THREE.BufferGeometry(); gl.setAttribute('position', new THREE.BufferAttribute(lv, 3));
+  const edge = new THREE.Line(gl, new THREE.LineBasicMaterial({ color: 0x7a1e10, toneMapped: false }));
+  cutObj = new THREE.Group(); cutObj.add(face, edge); cutObj.traverse(o => { o.userData.noClip = true; }); face.receiveShadow = true;
+  cutObj.scale.y = +$('ex').value; scene.add(cutObj);
+  $('sect').hidden = false; $('p3d').classList.add('cut'); $('bCut').setAttribute('aria-pressed', 'true');
+  requestAnimationFrame(drawSect);
+}
+function removeCut() {
+  CUT = null;
+  if (cutObj && scene) { scene.remove(cutObj); cutObj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+  cutObj = null; cutMap.forEach(o => o.remove()); cutMap = [];
+  $('sect').hidden = true; $('p3d').classList.remove('cut'); $('bCut').setAttribute('aria-pressed', 'false');
+}
+/** きりのよい目盛りの間隔 */
+function niceStep(r, n) { const s = r / n, p = 10 ** Math.floor(Math.log10(s)), m = s / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+function drawSect() {
+  const sv = $('sectSvg'), W = sv.clientWidth, H = sv.clientHeight; if (!CUT || !W || !H) return;
+  const pts = CUT.pts, d0 = pts[0].d, d1 = pts[pts.length - 1].d; let lo = Infinity, hi = -Infinity, hiAt = 0;
+  for (const p of pts) { if (p.h < lo) lo = p.h; if (p.h > hi) { hi = p.h; hiAt = p.d; } }
+  const loR = lo, hiR = hi, pad = Math.max(1, (hi - lo) * 0.1); lo -= pad; hi += pad;
+  const ml = 46, mr = 8, mt = 4, mb = 16, X = d => ml + (d - d0) / (d1 - d0) * (W - ml - mr), Y = h => mt + (hi - h) / (hi - lo) * (H - mt - mb);
+  let s = '';
+  const sy = niceStep(hi - lo, 3); for (let v = Math.ceil(lo / sy) * sy; v <= hi; v += sy) s += `<line class="gl" x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${ml - 4}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  const sx = niceStep(d1 - d0, Math.max(2, Math.floor(W / 110))); for (let v = 0; v <= d1 - d0 + 1e-6; v += sx) s += `<line class="gl" x1="${X(d0 + v)}" x2="${X(d0 + v)}" y1="${mt}" y2="${H - mb}"/><text class="ax" x="${X(d0 + v)}" y="${H - 3}" text-anchor="middle">${fmt(v)}m</text>`;
+  for (const dd of [CUT.dA, CUT.dB]) s += `<line x1="${X(dd)}" x2="${X(dd)}" y1="${mt}" y2="${H - mb}" stroke="#d0331a" stroke-dasharray="4 3"/>`;
+  const step = Math.max(1, Math.floor(pts.length / (W * 2)));
+  let path = ''; for (let k = 0; k < pts.length; k += step) path += (path ? 'L' : 'M') + X(pts[k].d).toFixed(1) + ' ' + Y(pts[k].h).toFixed(1);
+  path += 'L' + X(d1).toFixed(1) + ' ' + Y(pts[pts.length - 1].h).toFixed(1);
+  s += `<path d="${path}L${X(d1)} ${H - mb}L${X(d0)} ${H - mb}Z" fill="#b08a68" fill-opacity=".35"/><path d="${path}" fill="none" stroke="#c0392b" stroke-width="1.6"/>`;
+  s += `<line id="sectCur" x1="0" x2="0" y1="${mt}" y2="${H - mb}" stroke="currentColor" stroke-width="1" visibility="hidden"/>`;
+  sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.innerHTML = s;
+  CUT.X = X; CUT.Xinv = x => d0 + (x - ml) / (W - ml - mr) * (d1 - d0);
+  $('sectInfo').textContent = `延長 ${fmt(d1 - d0)} m　最高 ${fmt(hiR, 1)} m　最低 ${fmt(loR, 1)} m`;
+}
+$('sectSvg').addEventListener('pointermove', e => {
+  if (!CUT || !CUT.Xinv) return; const r = $('sectSvg').getBoundingClientRect(), d = CUT.Xinv(e.clientX - r.left), pts = CUT.pts;
+  let k = Math.round((d - pts[0].d) / (pts[pts.length - 1].d - pts[0].d) * (pts.length - 1)); k = Math.max(0, Math.min(pts.length - 1, k));
+  const c = $('sectCur'); if (c) { c.setAttribute('x1', CUT.X(pts[k].d)); c.setAttribute('x2', CUT.X(pts[k].d)); c.setAttribute('visibility', 'visible'); }
+  $('sectHover').textContent = `距離 ${fmt(pts[k].d - pts[0].d, 1)} m　標高 ${fmt(pts[k].h, 2)} m`;
+});
+$('sectSvg').addEventListener('pointerleave', () => { const c = $('sectCur'); if (c) c.setAttribute('visibility', 'hidden'); $('sectHover').textContent = ''; });
+new ResizeObserver(() => { if (CUT) drawSect(); }).observe($('sectSvg'));
+$('bFlip').onclick = () => { if (CUT) { CUT.flip = !CUT.flip; updateCut(); } };
+$('bCutOff').onclick = removeCut;
+$('bCut').onclick = () => { if (!mesh) return; if (CUT) { removeCut(); return; } setCutMode(true); };
 /* 3D に貼る画像タイル。ズームは標高より最大3段細かく(各タイルの上限まで) */
 const SKINS = { photo: { path: 'seamlessphoto', ext: 'jpg', maxZ: 18, name: '航空写真' } };
 const skinMats = {};
@@ -890,7 +1115,10 @@ $('bCont').onclick = () => busy($('bCont'), () => {
 /* 確かめ用の入口(画面からは使わない) */
 window.T3 = {
   bl2xy, planFor, select(s, w, nn, e) { if (rect) rect.remove(); const b = L.latLngBounds([s, w], [nn, e]); rect = L.rectangle(b, { color: '#d0331a', weight: 2, fillOpacity: 0.08, interactive: false }).addTo(map); map.invalidateSize(); map.fitBounds(b); setBounds(b); },
-  build, dxfParts, csvParts, contourDxfParts, get CN() { return CN; }, get three() { return { R, scene, cam, ctl, sun }; }, get map() { return map; }, get G() { return G; }, get P() { return P; }, get fails() { return fails; },
+  build, dxfParts, csvParts, contourDxfParts, get CN() { return CN; },
+  setHere(lat, lon) { hereLL = { lat, lon, acc: 5 }; updatePin(); }, get pin() { return pin; }, toScene, hBil,
+  cut(a, b) { return setCut(L.latLng(a), L.latLng(b)); }, get CUT() { return CUT; }, removeCut, northUp, get compAng() { updateCompass(); return compAng; },
+  cutLL(k) { const p = CUT.pts[k], fx = CUT.ax + CUT.dx * p.t, fy = CUT.ay + CUT.dy * p.t; return [py2lat(G.py0 + fy + 0.5, G.z), px2lon(G.px0 + fx + 0.5, G.z)]; }, get three() { return { R, scene, cam, ctl, sun }; }, get map() { return map; }, get G() { return G; }, get P() { return P; }, get fails() { return fails; },
   elevAt(lat, lon) { const i = Math.floor(lon2px(lon, G.z)) - G.px0, j = Math.floor(lat2py(lat, G.z)) - G.py0; return (i < 0 || j < 0 || i >= G.GW || j >= G.GH) ? null : { h: hAt(i, j), src: SRCN[G.SRC[j * G.GW + i]] }; }
 };
 }
