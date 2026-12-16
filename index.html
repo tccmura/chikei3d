@@ -162,7 +162,7 @@ td{font-variant-numeric:tabular-nums}
     <div id="map"></div>
     <div class="bar">
       <button id="bSel" aria-pressed="false"><span class="off"><svg class="ic"><use href="#i-sel"/></svg>範囲を選ぶ</span><span class="on"><svg class="ic"><use href="#i-x"/></svg>選ぶのをやめる</span></button>
-      <div class="msg" id="mSel">「範囲を選ぶ」を押して、地図を斜めになぞると四角い範囲になります。</div>
+      <div class="msg" id="mSel"></div>
       <button id="bBuild" class="pri" disabled><svg class="ic"><use href="#i-mtn"/></svg>3Dを作る</button>
     </div>
   </section>
@@ -350,12 +350,17 @@ function setSel(on) {
 }
 const SELST = { color: '#d0331a', weight: 2, fillOpacity: 0.08, interactive: false };
 const LASSO_C = '#7b3fd0', LASSOST = { color: LASSO_C, weight: 2, fillOpacity: 0.1, interactive: false }; // 囲みは紫(四角は赤)
-/** なぞった線が「囲んだ」か: 終わりが始まりの近くに戻ってきたら囲んだとみなす(斜めになぞったときは、終わりが一番遠い) */
+/** なぞった線が「囲み」か。斜めになぞると線はほぼまっすぐなので四角、始めと今を結ぶ線から大きく曲がって外れたら囲みとみなす */
 function isLasso(pts) {
-  if (pts.length < 8) return false;
-  const s = pts[0], e = pts[pts.length - 1]; let far = 0;
-  for (const p of pts) far = Math.max(far, p.distanceTo(s));
-  return far > 30 && e.distanceTo(s) < far * 0.4;
+  if (pts.length < 6) return false;
+  const s = pts[0], e = pts[pts.length - 1], cx = e.x - s.x, cy = e.y - s.y, ch = Math.hypot(cx, cy);
+  let far = 0, dev = 0;
+  for (const p of pts) {
+    far = Math.max(far, p.distanceTo(s));
+    dev = Math.max(dev, ch < 1 ? p.distanceTo(s) : Math.abs((p.x - s.x) * cy - (p.y - s.y) * cx) / ch);
+  }
+  if (far > 30 && ch < far * 0.4) return true;  // 始めた所の近くに戻ってきた
+  return dev > Math.max(20, ch * 0.18);           // まっすぐから大きく外れた
 }
 if (map) {
   $('bSel').onclick = () => { if (cutMode) setCutMode(false); setSel(!selMode); };
