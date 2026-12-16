@@ -185,6 +185,7 @@ td{font-variant-numeric:tabular-nums}
   <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
   <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 7.6L20 18M8.6 16.4L20 6"/></symbol>
+  <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 14a4 4 0 0 1-.6-8 5.5 5.5 0 0 1 10.6 1.5A3.3 3.3 0 0 1 17 14z"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/></symbol>
   <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
 </svg>
 <header>
@@ -221,11 +222,13 @@ td{font-variant-numeric:tabular-nums}
     <div class="ctl" id="ctl" hidden>
       <label>高さ <input type="range" id="ex" min="1" max="5" step="0.5" value="1"> <span id="exv">1倍</span></label>
       <span class="seg" id="skinSeg" role="group" aria-label="色"></span>
-      <label hidden>色 <select id="skin"><option value="hyp">標高の段彩</option><option value="slope">傾斜（赤）</option><option value="photo">航空写真</option><option value="cont">等高線だけ</option></select></label>
+      <label hidden>色 <select id="skin"><option value="hyp">標高の段彩</option><option value="slope">傾斜（赤）</option><option value="photo">航空写真</option><option value="cont">等高線だけ</option><option value="water">水の集まり</option></select></label>
       <label><input type="checkbox" id="cOn"> 等高線</label>
       <label>間隔 <select id="cInt" aria-label="等高線の間隔"><option value="auto">自動</option></select></label>
       <button id="bFit"><svg class="ic"><use href="#i-fit"/></svg>全体を見る</button>
       <button id="bCut" aria-pressed="false"><svg class="ic"><use href="#i-cut"/></svg>断面</button>
+      <button id="bRain" aria-pressed="false" title="雨を降らせる（もう一度押すと止める）"><svg class="ic"><use href="#i-rain"/></svg>雨</button>
+      <button id="bDry" hidden title="たまった水を消す"><svg class="ic"><use href="#i-x"/></svg>水を消す</button>
     </div>
     <button id="compass" class="compass" hidden title="方位（押すと北を上にします）" aria-label="方位。押すと北を上にします"><svg viewBox="-20 -20 40 40" aria-hidden="true"><g id="compN"><path d="M0 -14 L4.5 0 L-4.5 0Z" fill="#d0331a"/><path d="M0 14 L4.5 0 L-4.5 0Z" fill="currentColor" opacity=".5"/><text x="0" y="-15.5" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor">N</text></g></svg></button>
     <div id="sect" hidden>
@@ -253,6 +256,8 @@ td{font-variant-numeric:tabular-nums}
           <div class="sub">地表を押すと、その点の標高と座標が出ます。右下の方位の印を押すと北が上になります。「高さ」で起伏を強調できます。</div></li>
         <li><b>断面を見る</b>　「断面」を押して、3D の地表を2か所押すか、地図に線を引きます。
           <div class="sub">下のグラフをなぞると、3D の切り口にも同じ位置が黄色で出ます。グラフで斜面の上端と下端を順にタップすると、その間の勾配（1:n と %）が出ます。</div></li>
+        <li><b>水の流れを見る</b>　「雨」を押すと雨が降り、水が谷を流れてくぼ地にたまります（早送り）。もう一度押すと雨が止み、水は流れ続けます。「水を消す」で元に戻ります。
+          <div class="sub">色の「水」では、雨水が集まる谷筋を青い筋で、たまるくぼ地を水色で表示します。地表を押すと、水深や、そこへ集まる面積が出ます。地面の形だけで流れを決めた目安で、側溝・水路・管渠や、しみ込む量は入っていません。</div></li>
         <li><b>書き出す</b>　この画面の下の「書き出し」から、AutoCAD 用の DXF や点の一覧 CSV を保存します。</li>
       </ol>
     </details>
@@ -763,7 +768,7 @@ function init3d() {
   new ResizeObserver(resize3d).observe($('view'));
   resize3d();
   R.localClippingEnabled = true;
-  R.setAnimationLoop(() => { ctl.update(); syncClip(); updateCompass(); R.render(scene, cam); });
+  R.setAnimationLoop(() => { ctl.update(); if (SIM) simStep(); syncClip(); updateCompass(); R.render(scene, cam); });
   $('compass').onclick = northUp;
   R.domElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pick(e); });
   R.domElement.addEventListener('click', pick);
@@ -828,6 +833,7 @@ function slopeRed(deg) {
 /** 自前で作る色(段彩・傾斜)の質感 */
 function baseMat(v) {
   if (v === 'slope') return matSlope || (matSlope = stdMat({ map: texS }));
+  if (v === 'water') return waterMat();
   return matHyp || (matHyp = stdMat({ map: texH }));
 }
 const stdMat = o => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.92, metalness: 0, side: THREE.DoubleSide,
@@ -904,6 +910,7 @@ function makeMesh() {
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   geo.setIndex(new THREE.BufferAttribute(idx, 1));
   geo.computeVertexNormals(); geo.computeBoundingBox();
+  simStop(true);
   mesh = new THREE.Mesh(geo, skinMats[$('skin').value] || baseMat($('skin').value));
   mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh);
   makeSkirt(pos, nx, ny);
@@ -938,7 +945,7 @@ function fit() {
 }
 $('ex').oninput = applyEx; $('bFit').onclick = fit;
 { // 色の切り替えボタン: 隠した選択欄を動かす(処理は選択欄の onchange のまま)
-  const SH = { hyp: '段彩', slope: '傾斜', photo: '写真', cont: '等高線' }, seg = $('skinSeg'), sk = $('skin');
+  const SH = { hyp: '段彩', slope: '傾斜', photo: '写真', cont: '等高線', water: '水' }, seg = $('skinSeg'), sk = $('skin');
   const pill = document.createElement('span'); pill.className = 'pill'; seg.appendChild(pill);
   // 印を選んでいるボタンの下へ。jump=true は滑らせずに置く(初めて見えた時・幅が変わった時)
   const place = jump => { const b = seg.querySelector('button[aria-pressed=true]'); if (!b || !b.offsetWidth) return;
@@ -950,7 +957,11 @@ $('ex').oninput = applyEx; $('bFit').onclick = fit;
   mark();
   new ResizeObserver(() => place(true)).observe(seg);
 }
-$('skin').onchange = () => { if (!mesh) return; applyLight(); const v = $('skin').value; if (SKINS[v]) loadSkin(v); else if (v === 'hyp' || v === 'slope') mesh.material = baseMat(v); drawContours(); };
+$('skin').onchange = () => { if (!mesh) return; applyLight(); const v = $('skin').value; if (SKINS[v]) loadSkin(v); else if (v === 'hyp' || v === 'slope' || v === 'water') mesh.material = baseMat(v); drawContours(); };
+// 雨: 押すと降り始め、もう一度押すと止める(降っている粒は流れきるまで見える)
+$('bRain').onclick = () => { if (!mesh) return; buzz(8);
+  if (SIM && SIM.on) simStop(false); else if (SIM) { SIM.on = true; $('bRain').setAttribute('aria-pressed', 'true'); } else simStart(); };
+$('bDry').onclick = () => { buzz(8); simStop(true); };
 $('cOn').onchange = () => { if (mesh) drawContours(); };
 $('cInt').onchange = () => { if (mesh) { $('cOn').checked = true; drawContours(); } };
 
@@ -1067,7 +1078,7 @@ function cutSweep() {
     if (CUT !== C) return false; // 途中で解除・切り直し
     plane.constant = c0 + (c1 - c0) * e; C.sweep = e;
     solid.setLatLngs([C.a, L.latLng(C.a.lat + (C.b.lat - C.a.lat) * e, C.a.lng + (C.b.lng - C.a.lng) * e)]);
-    const r = document.getElementById('sweepR'); if (r) r.setAttribute('width', (C.sweepW || 0) * e);
+    const r = document.getElementById('sweepR'); if (r) r.setAttribute('width', Math.max(0, (C.sweepW || 0) * e)); // 欄が隠れている間は幅がマイナスになる
   }, () => {
     if (CUT !== C) return;
     plane.constant = c1; C.sweep = 1; if (cutObj) cutObj.visible = true; dashed.setStyle({ opacity: 1 }); drawSect(); buzz(10);
@@ -1093,9 +1104,19 @@ function updateCut() {
   if (CUT.sign === undefined) CUT.sign = ((cam.position.x - p0.x) * nx + (cam.position.z - p0.z) * nz) > 0 ? -1 : 1;
   const sg = CUT.sign * (CUT.flip ? -1 : 1); nx *= sg; nz *= sg;
   const plane = new THREE.Plane(new THREE.Vector3(nx, 0, nz), -(nx * p0.x + nz * p0.z));
-  CUT.planes = [plane]; CUT.pts = pts; CUT.len = len;
   // 地図で引いた線の両端が、断面のどの距離に当たるか
-  const dAt = t => pts[0].d + (t - t0) / (t1 - t0) * len; CUT.dA = dAt(0); CUT.dB = dAt(1);
+  const dAt = t => (t - t0) / (t1 - t0) * len; let dA = dAt(0), dB = dAt(1);
+  // グラフの左右を、切り口を見ている向き(消した側から、残した側を見る)の左右に合わせる。
+  // 押した順に関係なく、3D の画面で左に見える方がグラフの左になる。反対側にしたら入れ替わる
+  const rev = ux * -nz + uz * nx < 0;
+  if (rev) {
+    pts.reverse(); for (const p of pts) p.d = len - p.d; dA = len - dA; dB = len - dB;
+  }
+  if (CUT.rev !== undefined && CUT.rev !== rev) { // 向きが変わったら、勾配の区間と黄色い線の位置も付け替える
+    if (slopeSel) { slopeSel.a = n - slopeSel.a; if (slopeSel.b != null) slopeSel.b = n - slopeSel.b; }
+    if (CUT.markK != null) CUT.markK = n - CUT.markK;
+  }
+  CUT.rev = rev; CUT.planes = [plane]; CUT.pts = pts; CUT.len = len; CUT.dA = dA; CUT.dB = dB;
   // 断面の面(土の色)と、上の縁の線
   if (cutObj) { scene.remove(cutObj); cutObj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
   const base = G.mn - Math.max(5, (G.mx - G.mn) * 0.08), eps = spanM * 2e-5, ox = -nx * eps, oz = -nz * eps;
@@ -1139,7 +1160,7 @@ function drawSect() {
   pts.forEach((p, k) => { if (p.in) { if (!cur) runs.push(cur = []); if (k % step === 0 || k === pts.length - 1 || !pts[k + 1] || !pts[k + 1].in || !pts[k - 1] || !pts[k - 1].in) cur.push(p); } else cur = null; });
   // 切った直後は、線と塗りを左から右へ描いていく(cutSweep が sweepR の幅を伸ばす)
   const sw = CUT.sweep == null ? 1 : CUT.sweep; CUT.sweepW = W;
-  if (sw < 1) s += `<clipPath id="sweepC"><rect id="sweepR" x="0" y="0" width="${W * sw}" height="${H}"/></clipPath>`;
+  if (sw < 1) s += `<clipPath id="sweepC"><rect id="sweepR" x="0" y="0" width="${Math.max(0, W * sw)}" height="${H}"/></clipPath>`;
   s += sw < 1 ? '<g clip-path="url(#sweepC)">' : '<g>';
   for (const r of runs) {
     if (r.length < 2) continue;
@@ -1384,8 +1405,200 @@ function pick(e) {
   for (const v of [f.a, f.b, f.c]) { const d = (pa.getX(v) - p.x) ** 2 + (pa.getZ(v) - p.z) ** 2; if (d < bd) { bd = d; best = v; } }
   const i = best % G.nx, j = Math.floor(best / G.nx), zone = +$('zone').value;
   const h = hAt(G.ci(i), G.cj(j)), [X, Y] = bl2xy(G.latRow[j], G.lonCol[i], zone);
-  ro.textContent = (Number.isNaN(h) ? '標高 データなし' : '標高 ' + fmt(h, 2) + ' m') + `　X ${fmt(X, 1)}　Y ${fmt(Y, 1)}（第${ROMAN[zone]}系）`;
+  let wt = ''; const sd = simDepth(i, j);
+  if (sd != null && sd >= 0.01) wt = `　水深 ${fmt(sd, 2)} m`;
+  else if ($('skin').value === 'water') { const w = waterAt(i, j); if (w) wt = `　集まる面積 ${w.acc >= 1e4 ? fmt(w.acc / 1e4, 2) + ' ha' : fmt(w.acc, 0) + ' m²'}` + (w.dep >= POND ? `　たまる深さ ${fmt(w.dep, 1)} m` : ''); }
+  ro.textContent = (Number.isNaN(h) ? '標高 データなし' : '標高 ' + fmt(h, 2) + ' m') + wt + `　X ${fmt(X, 1)}　Y ${fmt(Y, 1)}（第${ROMAN[zone]}系）`;
   ro.style.display = 'block';
+}
+
+/* ---------- 水の集まり(雨がどこへ流れて集まるか)と、雨粒 ---------- */
+// 計算の格子: 元の格子を長い辺 1024 点(スマホ 640 点)以内に間引く。
+// 外周(格子の端・形の外・データなしの隣)から、低い順に内側へ広げていく(くぼ地は水面の高さまで埋めて越える)。
+// 広げた元が「流れる先」、逆順に足していくと「集まる面積」、埋めた高さ−地面が「たまる深さ」になる
+let WF = null, matWater = null, texW = null;
+const POND = 0.3; // これより深いくぼ地を「たまる所」とみなす(m)
+function waterFlow() {
+  if (WF && WF.G === G) return WF;
+  const mxn = LITE ? 640 : 1024, st = Math.max(1, Math.ceil(Math.max(G.GW, G.GH) / mxn));
+  const W = Math.ceil(G.GW / st), Hh = Math.ceil(G.GH / st), N = W * Hh, d = G.mpp * st, area = d * d;
+  const h = new Float32Array(N), ok = new Uint8Array(N);
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+    const i = Math.min(G.GW - 1, x * st + (st >> 1)), j = Math.min(G.GH - 1, y * st + (st >> 1)), v = G.H[j * G.GW + i], k = y * W + x;
+    if (pIn(i, j) && v === v) { ok[k] = 1; h[k] = v; }
+  }
+  // 低い順に取り出す箱(同じ高さなら先に入れた順。平らな所は出口から順に広がる)
+  const heap = new Int32Array(N), key = new Float32Array(N), seq = new Int32Array(N); let hn = 0, sc = 0;
+  const less = (a, b) => key[a] < key[b] || (key[a] === key[b] && seq[a] < seq[b]);
+  const push = k => { seq[k] = sc++; let i = hn++; while (i > 0) { const p = (i - 1) >> 1; if (!less(k, heap[p])) break; heap[i] = heap[p]; i = p; } heap[i] = k; };
+  const pop = () => {
+    const top = heap[0], last = heap[--hn]; let i = 0;
+    for (;;) { const l = 2 * i + 1, r = l + 1; let m = last, mi = -1; if (l < hn && less(heap[l], m)) { m = heap[l]; mi = l; } if (r < hn && less(heap[r], m)) { m = heap[r]; mi = r; } if (mi < 0) break; heap[i] = m; i = mi; }
+    if (hn) heap[i] = last; return top;
+  };
+  const DX = [1, 1, 0, -1, -1, -1, 0, 1], DY = [0, 1, 1, 1, 0, -1, -1, -1];
+  const fill = new Float32Array(N), dir = new Int32Array(N).fill(-1), done = new Uint8Array(N), order = new Int32Array(N); let no = 0;
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+    const k = y * W + x; if (!ok[k]) continue;
+    let edge = x === 0 || y === 0 || x === W - 1 || y === Hh - 1;
+    for (let q = 0; !edge && q < 8; q++) if (!ok[(y + DY[q]) * W + x + DX[q]]) edge = true;
+    if (edge) { done[k] = 1; fill[k] = key[k] = h[k]; push(k); }
+  }
+  while (hn) {
+    const c = pop(); order[no++] = c; const cx = c % W, cy = (c - cx) / W;
+    for (let q = 0; q < 8; q++) {
+      const x = cx + DX[q], y = cy + DY[q]; if (x < 0 || y < 0 || x >= W || y >= Hh) continue;
+      const k = y * W + x; if (!ok[k] || done[k]) continue;
+      done[k] = 1; dir[k] = c; fill[k] = key[k] = Math.max(h[k], fill[c]); push(k);
+    }
+  }
+  const acc = new Float32Array(N), dep = new Float32Array(N); let amax = area;
+  for (let k = 0; k < N; k++) if (ok[k]) { acc[k] = area; dep[k] = fill[k] - h[k]; }
+  for (let q = no - 1; q >= 0; q--) { const c = order[q]; if (dir[c] >= 0) acc[dir[c]] += acc[c]; }
+  for (let k = 0; k < N; k++) if (acc[k] > amax) amax = acc[k];
+  // 3D の座標へ: 計算の格子(点の真ん中が整数)→ シーンの x, z。四隅から内挿する(範囲の中ではほぼ平行四辺形)
+  const S = (x, y) => toScene(py2lat(G.py0 + Math.min(G.GH - 1, y * st + (st >> 1)) + 0.5, G.z), px2lon(G.px0 + Math.min(G.GW - 1, x * st + (st >> 1)) + 0.5, G.z));
+  const c00 = S(0, 0), c10 = S(W - 1, 0), c01 = S(0, Hh - 1), c11 = S(W - 1, Hh - 1);
+  const toXZ = (fx, fy) => { const u = fx / Math.max(1, W - 1), v = fy / Math.max(1, Hh - 1);
+    return [(1 - u) * (1 - v) * c00[0] + u * (1 - v) * c10[0] + (1 - u) * v * c01[0] + u * v * c11[0], (1 - u) * (1 - v) * c00[1] + u * (1 - v) * c10[1] + (1 - u) * v * c01[1] + u * v * c11[1]]; };
+  return WF = { G, st, W, Hh, d, area, h, ok, dir, acc, dep, amax, order, no, toXZ, DX, DY };
+}
+/** 「水の集まり」の色: 薄い地形の上に、集まる量が多いほど太く濃い青の筋、くぼ地は深いほど濃い水色 */
+function waterMat() {
+  if (matWater && texW && texW.userData.G === G) return matWater;
+  const F = waterFlow(), { W, Hh, acc, dep, ok, amax, area, h } = F;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
+  const g2 = cv.getContext('2d'), im = g2.createImageData(W, Hh), px = im.data, rg = G.mx - G.mn;
+  for (let k = 0; k < W * Hh; k++) { // 下地: 段彩をうんと薄く
+    const c = ok[k] ? ramp(rg > 0 ? (h[k] - G.mn) / rg : 0.3) : [0.62, 0.72, 0.8], p = k * 4;
+    px[p] = (c[0] * 0.3 + 0.68) * 255; px[p + 1] = (c[1] * 0.3 + 0.67) * 255; px[p + 2] = (c[2] * 0.3 + 0.64) * 255; px[p + 3] = 255;
+  }
+  const put = (k, r, g, b, a) => { const p = k * 4; px[p] += (r - px[p]) * a; px[p + 1] += (g - px[p + 1]) * a; px[p + 2] += (b - px[p + 2]) * a; };
+  for (let k = 0; k < W * Hh; k++) if (ok[k] && dep[k] >= POND) { const t = Math.min(1, dep[k] / 2); put(k, 120 - 90 * t, 196 - 96 * t, 240 - 40 * t, 0.6 + 0.3 * t); }
+  // A0: これより広い面積から集まる所を筋にする
+  const A0 = Math.max(1500, area * 40), LA = Math.log(Math.max(amax, A0 * 1.01) / A0);
+  for (let k = 0; k < W * Hh; k++) {
+    if (!ok[k] || acc[k] < A0) continue;
+    const t = Math.min(1, Math.log(acc[k] / A0) / LA), a = 0.5 + 0.5 * t, x = k % W, y = (k - x) / W;
+    put(k, 24, 100, 210, a);
+    if (t > 0.4) for (let q = 0; q < 8; q++) { const xx = x + F.DX[q], yy = y + F.DY[q]; if (xx >= 0 && yy >= 0 && xx < W && yy < Hh && ok[yy * W + xx]) put(yy * W + xx, 24, 100, 210, a * 0.55); }
+  }
+  g2.putImageData(im, 0, 0);
+  if (texW) texW.dispose(); if (matWater) matWater.dispose();
+  texW = new THREE.CanvasTexture(cv); texW.encoding = THREE.sRGBEncoding; texW.anisotropy = R.capabilities.getMaxAnisotropy(); texW.userData.G = G;
+  return matWater = stdMat({ map: texW });
+}
+/** 3D の格子の点 (i,j) の、集まる面積とたまる深さ */
+function waterAt(i, j) {
+  if (!WF || WF.G !== G) return null; const F = WF, k = Math.min(F.Hh - 1, Math.floor(G.cj(j) / F.st)) * F.W + Math.min(F.W - 1, Math.floor(G.ci(i) / F.st));
+  return F.ok[k] ? { acc: F.acc[k], dep: F.dep[k] } : null;
+}
+
+// 雨(水の深さの計算): 格子ごとに水の深さを持ち、雨で増やし、水面の高低差で隣へ流す(仮想パイプ法)。
+// 範囲の外(格子の端・形の外・データなし)へ流れた水は出ていく。時間は早送り。
+// 地形の上に水の深さの画像を重ねて描く(浅いほど薄い水色、深いほど濃い青)。降る雨は線で見せる
+let SIM = null;
+const SIM_RAIN = 0.0002; // 雨の強さ(計算の中の m/秒)。早送りで見えやすい強さにしてある
+function simStart() {
+  simStop(true);
+  const F = waterFlow(), mxn = LITE ? 160 : 256, B = Math.max(1, Math.ceil(Math.max(F.W, F.Hh) / mxn));
+  const W = Math.ceil(F.W / B), H = Math.ceil(F.Hh / B), N = W * H, l = F.d * B;
+  // 升の地面: 中の点の一番低い所(谷が粗い格子でふさがらないように)
+  const b = new Float32Array(N).fill(Infinity), ok = new Uint8Array(N);
+  for (let y = 0; y < F.Hh; y++) for (let x = 0; x < F.W; x++) {
+    const k = y * F.W + x; if (!F.ok[k]) continue; const c = ((y / B) | 0) * W + ((x / B) | 0);
+    ok[c] = 1; if (F.h[k] < b[c]) b[c] = F.h[k];
+  }
+  let nOk = 0; for (let c = 0; c < N; c++) if (ok[c]) nOk++; else b[c] = 0;
+  if (!nOk) return;
+  // 水の画像(地形と同じ面に重ねる)。行は上下を逆に入れる(画像の上が北)
+  const px = new Uint8Array(N * 4), tex = new THREE.DataTexture(px, W, H, THREE.RGBAFormat);
+  tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.encoding = THREE.sRGBEncoding;
+  const BG = B * F.st; tex.repeat.set(G.GW / (BG * W), G.GH / (BG * H)); tex.offset.set(0, 1 - G.GH / (BG * H));
+  tex.needsUpdate = true;
+  const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 0.25, metalness: 0, side: THREE.DoubleSide,
+    normalMap: texN, normalMapType: THREE.ObjectSpaceNormalMap, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  const over = new THREE.Mesh(geo, mat); over.scale.y = mesh.scale.y; over.renderOrder = 1; scene.add(over);
+  // 降る雨の線
+  const nR = LITE ? 500 : 1400, rp = new Float32Array(nR * 6), rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3));
+  const rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0x5b8fd6, transparent: true, opacity: 0.45, depthWrite: false }));
+  rain.frustumCulled = false; rain.userData.noClip = true; scene.add(rain);
+  const cells = []; for (let c = 0; c < N; c++) if (ok[c]) cells.push(c);
+  SIM = { F, B, W, H, N, l, b, ok, nOk, cells, d: new Float32Array(N), fR: new Float32Array(N), fL: new Float32Array(N), fU: new Float32Array(N), fD: new Float32Array(N),
+    px, tex, mat, over, rain, rp, nR, rx: new Float32Array(nR), rz: new Float32Array(nR), ry: new Float32Array(nR), rgnd: new Float32Array(nR), ralive: new Uint8Array(nR),
+    on: true, t: 0, fallen: 0, out: 0, frame: 0, last: performance.now(), dt: 0.3 * Math.sqrt(l / 9.81) };
+  for (let p = 0; p < nR; p++) simDrop(p, true);
+  $('bRain').setAttribute('aria-pressed', 'true'); $('bDry').hidden = false;
+}
+/** 雨の線を1本、空の上に置き直す */
+function simDrop(p, first) {
+  const S = SIM, c = S.cells[(Math.random() * S.cells.length) | 0], x = c % S.W, y = (c - x) / S.W, e = +$('ex').value;
+  const [sx, sz] = S.F.toXZ(x * S.B + (S.B - 1) / 2 + (Math.random() - 0.5) * S.B, y * S.B + (S.B - 1) / 2 + (Math.random() - 0.5) * S.B);
+  S.rx[p] = sx; S.rz[p] = sz; S.rgnd[p] = S.b[c] * e; S.ralive[p] = 1;
+  const top = G.mx * e + spanM * 0.25; S.ry[p] = first ? S.rgnd[p] + Math.random() * (top - S.rgnd[p]) : top + Math.random() * spanM * 0.05;
+}
+/** 雨を止める(水は流れ続ける)。clear なら水も消す */
+function simStop(clear) {
+  if (SIM) SIM.on = false;
+  $('bRain').setAttribute('aria-pressed', 'false');
+  if (!clear || !SIM) return;
+  const S = SIM; scene.remove(S.over, S.rain); S.mat.dispose(); S.tex.dispose(); S.rain.geometry.dispose(); S.rain.material.dispose();
+  SIM = null; $('bDry').hidden = true;
+}
+/** 計算を n 回進める */
+function simAdvance(n) {
+  const S = SIM, { W, H, N, l, b, ok, d, fR, fL, fU, fD } = S, dt = S.dt, A = l * l, k1 = dt * 9.81 * l, damp = 0.995, rain = S.on ? SIM_RAIN * dt : 0;
+  for (let it = 0; it < n; it++) {
+    if (rain) { for (let c = 0; c < N; c++) if (ok[c]) d[c] += rain; S.fallen += rain * A * S.nOk; }
+    // 隣への流れ(水面の高低差に比例して強まる)。範囲の外は地面と同じ高さの出口
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const c = y * W + x; if (!ok[c]) continue; const s = b[c] + d[c];
+      const sR = x + 1 < W && ok[c + 1] ? b[c + 1] + d[c + 1] : b[c], sL = x > 0 && ok[c - 1] ? b[c - 1] + d[c - 1] : b[c];
+      const sU = y > 0 && ok[c - W] ? b[c - W] + d[c - W] : b[c], sD = y + 1 < H && ok[c + W] ? b[c + W] + d[c + W] : b[c];
+      let r = Math.max(0, fR[c] * damp + k1 * (s - sR)), lf = Math.max(0, fL[c] * damp + k1 * (s - sL)), u = Math.max(0, fU[c] * damp + k1 * (s - sU)), dn = Math.max(0, fD[c] * damp + k1 * (s - sD));
+      const out = (r + lf + u + dn) * dt, have = d[c] * A;
+      if (out > have) { const q = out > 0 ? have / out : 0; r *= q; lf *= q; u *= q; dn *= q; }
+      fR[c] = r; fL[c] = lf; fU[c] = u; fD[c] = dn;
+    }
+    // 深さを入れ替える(入る − 出る)。外へ向かう流れは出ていった量に数える
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const c = y * W + x; if (!ok[c]) continue;
+      let inn = 0;
+      if (x > 0 && ok[c - 1]) inn += fR[c - 1]; else S.out += fL[c] * dt;
+      if (x + 1 < W && ok[c + 1]) inn += fL[c + 1]; else S.out += fR[c] * dt;
+      if (y > 0 && ok[c - W]) inn += fD[c - W]; else S.out += fU[c] * dt;
+      if (y + 1 < H && ok[c + W]) inn += fU[c + W]; else S.out += fD[c] * dt;
+      d[c] = Math.max(0, d[c] + (inn - fR[c] - fL[c] - fU[c] - fD[c]) * dt / A);
+    }
+    S.t += dt;
+  }
+}
+/** 1コマ分: 計算を進めて、水の画像と雨の線を描き直す */
+function simStep() {
+  const S = SIM, now = performance.now(), fdt = Math.min(0.05, (now - S.last) / 1000); S.last = now;
+  simAdvance(LITE ? 6 : 10);
+  const { W, H, d, ok, px } = S;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const c = y * W + x, p = ((H - 1 - y) * W + x) * 4, v = ok[c] ? d[c] : 0;
+    if (v < 0.003) { px[p + 3] = 0; continue; }
+    const t = Math.min(1, Math.max(0, Math.log10(v / 0.01) / 2.5)); // 1cm → 0、約3m → 1
+    px[p] = 80 - 66 * t; px[p + 1] = 165 - 110 * t; px[p + 2] = 235 - 80 * t;
+    px[p + 3] = v < 0.01 ? v / 0.01 * 160 : 160 + 80 * t;
+  }
+  S.tex.needsUpdate = true; S.over.scale.y = mesh.scale.y;
+  // 雨の線
+  const e = +$('ex').value, len = spanM * 0.02, sp = spanM * 0.5 * fdt, rp = S.rp; let alive = 0;
+  for (let p = 0; p < S.nR; p++) {
+    if (!S.ralive[p]) { if (S.on) simDrop(p); else { rp[p * 6 + 1] = rp[p * 6 + 4] = -1e9; continue; } }
+    S.ry[p] -= sp; if (S.ry[p] <= S.rgnd[p]) { S.ralive[p] = 0; rp[p * 6 + 1] = rp[p * 6 + 4] = -1e9; continue; }
+    alive++; const o = p * 6; rp[o] = rp[o + 3] = S.rx[p]; rp[o + 2] = rp[o + 5] = S.rz[p]; rp[o + 1] = S.ry[p]; rp[o + 4] = Math.max(S.rgnd[p], S.ry[p] - len);
+  }
+  S.rain.visible = alive > 0; S.rain.geometry.attributes.position.needsUpdate = true;
+}
+/** 3D の格子の点 (i,j) の水の深さ(雨を降らせているとき) */
+function simDepth(i, j) {
+  if (!SIM) return null; const S = SIM, x = Math.min(S.W - 1, Math.floor(G.ci(i) / S.F.st / S.B)), y = Math.min(S.H - 1, Math.floor(G.cj(j) / S.F.st / S.B));
+  return S.ok[y * S.W + x] ? S.d[y * S.W + x] : null;
 }
 
 /* ---------- 等高線(マーチングスクエア。3D と同じ格子) ---------- */
@@ -1619,7 +1832,7 @@ $('bCont').onclick = () => busy($('bCont'), () => {
 window.T3 = {
   bl2xy, planFor, select(s, w, nn, e) { if (rect) rect.remove(); const b = L.latLngBounds([s, w], [nn, e]); rect = L.rectangle(b, { color: '#d0331a', weight: 2, fillOpacity: 0.08, interactive: false }).addTo(map); map.invalidateSize(); map.fitBounds(b); setBounds(b); },
   build, dxfParts, csvParts, contourDxfParts, get CN() { return CN; },
-  hitTerrain, get mesh() { return mesh; }, pIn, vIn,
+  hitTerrain, get mesh() { return mesh; }, pIn, vIn, waterFlow, get SIM() { return SIM; }, simAdvance,
   selectPoly(lls) { if (rect) rect.remove(); rect = L.polygon(lls, LASSOST).addTo(map); const b = rect.getBounds(); map.invalidateSize(); map.fitBounds(b); setBounds(b, lls.map(p => [p[0], p[1]])); },
   get skirt() { return skirt; }, get slopeSel() { return slopeSel; }, slopeCalc,
   setHere(lat, lon) { hereLL = { lat, lon, acc: 5 }; updatePin(); }, get pin() { return pin; }, toScene, hBil,
