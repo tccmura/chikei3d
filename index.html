@@ -10,47 +10,51 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="地形3D">
-<meta name="theme-color" content="#1b2f3a">
+<meta name="theme-color" content="#ebebeb">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <style>
 /* VOICE: 現場の道具。静かで、数字がすぐ読める
-   IDEA: 地形図の余白に計算欄が付いた作業用紙
-   PICTURE: 地図と3D地形そのもの
-   COLOUR and TYPE: 紙の白と墨、強調は地理院地図の青1色。段彩は3Dの中だけ
+   COLOUR and TYPE: 業務ボードと同じ白とグレーだけ。いつも明るい表示。色は小さな札(範囲の形・格子・系・勾配)と、
+     地図・3D・グラフの上の線(範囲の赤・囲みの紫・断面の黄)だけに使う
    LAYOUT: PCは地図＋書き出し欄｜3D の2列。狭い画面は 地図・3D・書き出し をタブで切り替え */
-:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#14171a);--panel:light-dark(#ffffff,#1c2024);--ink:light-dark(#1b1f23,#e6e8ea);--sub:light-dark(#5d656d,#9aa3ab);--line:light-dark(#dcdfe2,#2e3439);--acc:light-dark(#1559b8,#6fa8ff);--accInk:#fff;--warn:light-dark(#a3330f,#ff9b78);--view:light-dark(#e9edf0,#0f1215)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fbfbfb;--panel:#ffffff;--bar:#ebebeb;--ink:#222222;--sub:#5f5f5f;--line:#d6d6d6;--acc:#3d3d3d;--accSoft:#e6e6e6;--accInk:#fff;--warn:#b23a3a;--view:#e4e4e4}
+/* 札: 業務ボードの業務名の札と同じ作り(色15%の塗り＋同じ色の濃い文字) */
+.tag{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;line-height:19px;font-weight:400;background:var(--bar);color:var(--sub);white-space:nowrap;vertical-align:1px}
+.tag[data-c]{background:color-mix(in srgb,var(--c) 15%,#fff);color:color-mix(in srgb,var(--c) 60%,#000)}
+.tag[data-c=red]{--c:#ef4444}.tag[data-c=green]{--c:#22c55e}.tag[data-c=blue]{--c:#3b82f6}.tag[data-c=amber]{--c:#f59e0b}.tag[data-c=purple]{--c:#a855f7}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "BIZ UDPGothic","Yu Gothic UI","Hiragino Sans","Meiryo",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh}
-header{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
-h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.02em}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--bar);flex-wrap:wrap}
+h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+h1 .mk{width:26px;height:26px;border-radius:6px;background:var(--acc);color:#fff;display:grid;place-items:center;flex:none}
+h1 .mk .ic{width:16px;height:16px}
 form.search{display:flex;gap:6px;margin-left:auto;flex:1 1 260px;max-width:420px;position:relative}
 input,select,button{font:inherit;font-size:16px}
 input[type=search]{flex:1;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:40px}
-/* ボタン: 上の縁を薄く光らせ、下に細い影を付けて押せそうに見せる。押すと沈む */
-:root{--btn:light-dark(#ffffff,#262c32);--btnH:light-dark(#f1f4f7,#2e353c);--btnBd:light-dark(#cbd2d9,#11151a);--btnHi:light-dark(#ffffff,#3b444c);--btnLo:light-dark(#c3cad1,#0a0c0e);--well:light-dark(#f3f5f7,#191d21);--pri:light-dark(#1f63c6,#2f6fd0);--priH:light-dark(#2a6fd4,#3b7bdc)}
-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 14px;border:1px solid var(--btnBd);border-radius:10px;background:var(--btn);color:var(--ink);cursor:pointer;white-space:nowrap;box-shadow:inset 0 1px 0 var(--btnHi),0 1px 0 var(--btnLo);transition:background-color .12s,transform .06s,box-shadow .06s}
-button:hover:not(:disabled){background:var(--btnH)}
-button:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 1px 3px var(--btnLo)}
-button.pri{background:var(--pri);border-color:color-mix(in srgb,var(--pri) 70%,#000);color:#fff;font-weight:700;box-shadow:inset 0 1px 0 #ffffff4d,0 1px 0 var(--btnLo)}
-button.pri:hover:not(:disabled){background:var(--priH)}
-button:disabled{opacity:.45;cursor:default;box-shadow:none}
-button[aria-pressed=true]{background:var(--well);color:var(--acc);border-color:var(--acc);box-shadow:inset 0 1px 3px var(--btnLo)}
+/* ボタン: 業務ボードと同じ平らな白に細いグレーの線。主なボタン(3Dを作る)だけ濃いグレー。押している間は薄いグレーに濃い線 */
+:root{--btn:#ffffff;--btnH:#f2f2f2;--btnBd:#d6d6d6;--btnLo:#00000014;--well:#ffffff;--pri:#3d3d3d;--priH:#555555}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 14px;border:1px solid var(--btnBd);border-radius:6px;background:var(--btn);color:var(--ink);cursor:pointer;white-space:nowrap;transition:background-color .12s,border-color .12s}
+button:hover:not(:disabled){background:var(--btnH);border-color:#bdbdbd}
+button:active:not(:disabled){background:var(--accSoft)}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
+button.pri:hover:not(:disabled){background:var(--priH);border-color:var(--priH)}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--accSoft);color:var(--ink);border-color:var(--acc);font-weight:700}
 #bSel[aria-pressed=true] .off,#bSel[aria-pressed=false] .on{display:none}
 #bSel span{display:inline-flex;align-items:center;gap:6px}
 .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-/* 入力欄・選択欄: 少しへこんだ見た目 */
-input[type=search],.ctl select,.row select{border:1px solid var(--btnBd)!important;border-radius:10px!important;background-color:var(--well)!important;box-shadow:inset 0 1px 2px color-mix(in srgb,var(--btnLo) 60%,transparent)}
+/* 入力欄・選択欄: 白に細いグレーの線 */
+input[type=search],.ctl select,.row select{border:1px solid var(--btnBd)!important;border-radius:6px!important;background-color:var(--well)!important}
 .ctl select,.row select{appearance:none;-webkit-appearance:none;padding-right:30px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a949c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:16px!important}
 /* 地図のボタン(＋−・現在地・地図の切替)も同じ見た目に */
-.leaflet-bar,.leaflet-touch .leaflet-bar{border:1px solid var(--btnBd)!important;border-radius:10px!important;overflow:hidden;box-shadow:0 1px 0 var(--btnLo),0 2px 8px #00000033!important}
-.leaflet-bar a,.leaflet-touch .leaflet-bar a{width:36px;height:36px;line-height:36px;background:var(--btn)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important;box-shadow:inset 0 1px 0 var(--btnHi)}
+.leaflet-bar,.leaflet-touch .leaflet-bar{border:1px solid var(--btnBd)!important;border-radius:6px!important;overflow:hidden;box-shadow:0 2px 6px #0000001f!important}
+.leaflet-bar a,.leaflet-touch .leaflet-bar a{width:36px;height:36px;line-height:36px;background:var(--btn)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important}
 .leaflet-bar a:last-child{border-bottom:0!important}
 .leaflet-bar a:hover{background:var(--btnH)!important}
-.leaflet-bar a:active{box-shadow:inset 0 1px 3px var(--btnLo)}
+.leaflet-bar a:active{background:var(--accSoft)!important}
 .leaflet-bar a.leaflet-disabled{color:var(--sub)!important;opacity:.6}
-.leaflet-control-layers,.leaflet-touch .leaflet-control-layers{background:var(--btn)!important;color:var(--ink);border:1px solid var(--btnBd)!important;border-radius:10px!important;box-shadow:inset 0 1px 0 var(--btnHi),0 1px 0 var(--btnLo),0 2px 8px #00000033!important}
+.leaflet-control-layers,.leaflet-touch .leaflet-control-layers{background:var(--btn)!important;color:var(--ink);border:1px solid var(--btnBd)!important;border-radius:6px!important;box-shadow:0 2px 6px #0000001f!important}
 .leaflet-control-layers-toggle,.leaflet-touch .leaflet-control-layers-toggle{width:38px!important;height:38px!important;background-size:20px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a949c' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 4L3 9l9 5 9-5z'/%3E%3Cpath d='M3 14l9 5 9-5'/%3E%3C/svg%3E")!important}
 .leaflet-control-layers-expanded{padding:8px 12px}
 /* 方位の印と断面のグラフ */
@@ -65,7 +69,7 @@ input[type=search],.ctl select,.row select{border:1px solid var(--btnBd)!importa
 #sect .gw{position:relative;flex:none;height:122px}
 #slopeInfo{font-size:13px;font-variant-numeric:tabular-nums;line-height:1.35}
 #slopeInfo[hidden]{display:none}
-#slopeInfo b{color:#e09a00}
+#slopeInfo .tag{font-size:13px}
 #sectSvg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;color:var(--ink)}
 #sectHover{position:absolute;right:10px;top:2px;pointer-events:none;color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--panel) 85%,transparent);border-radius:4px;padding:0 4px}
 #sectHover:empty{display:none}
@@ -95,6 +99,12 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gr
 .empty svg{width:min(260px,60%);height:auto;display:block;margin:0 auto 10px}
 .ctl{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;max-width:calc(100% - 20px)}
 .ctl label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.ctl label[hidden]{display:none}
+/* 色の切り替え: 業務ボードと同じ一続きのボタン */
+.seg{display:inline-flex;border:1px solid var(--btnBd);border-radius:7px;overflow:hidden;background:var(--btn)}
+.seg button{border:0;border-radius:0;min-height:36px;padding:0 11px;font-size:14px;color:var(--sub);background:transparent}
+.seg button+button{border-left:1px solid var(--btnBd)}
+.seg button[aria-pressed=true]{background:var(--accSoft);color:var(--ink);font-weight:700}
 .ctl input[type=range]{width:110px}
 .ctl select{min-height:36px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:2px 6px}
 #readout{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 92px);background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;font-variant-numeric:tabular-nums;display:none}
@@ -143,7 +153,10 @@ td{font-variant-numeric:tabular-nums}
   body[data-tab=map] #pMap{display:flex}
   body[data-tab=view] #p3d{display:block}
   body[data-tab=out] #pOut{display:block}
-  .ctl input[type=range]{width:90px}
+  .ctl input[type=range]{width:64px}
+  .ctl{gap:6px 8px}
+  .seg button{padding:0 8px}
+  h1 .mk{width:22px;height:22px}
 }
 </style>
 </head>
@@ -159,7 +172,7 @@ td{font-variant-numeric:tabular-nums}
   <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
 </svg>
 <header>
-  <h1>地形3D</h1>
+  <h1><span class="mk" aria-hidden="true"><svg class="ic"><use href="#i-mtn"/></svg></span>地形3D</h1>
   <form class="search" id="fSearch" role="search">
     <input type="search" id="q" placeholder="地名・住所で移動" aria-label="地名・住所">
     <button type="submit"><svg class="ic"><use href="#i-search"/></svg>移動</button>
@@ -191,7 +204,8 @@ td{font-variant-numeric:tabular-nums}
     </div>
     <div class="ctl" id="ctl" hidden>
       <label>高さ <input type="range" id="ex" min="1" max="5" step="0.5" value="1"> <span id="exv">1倍</span></label>
-      <label>色 <select id="skin"><option value="hyp">標高の段彩</option><option value="slope">傾斜（赤）</option><option value="photo">航空写真</option><option value="cont">等高線だけ</option></select></label>
+      <span class="seg" id="skinSeg" role="group" aria-label="色"></span>
+      <label hidden>色 <select id="skin"><option value="hyp">標高の段彩</option><option value="slope">傾斜（赤）</option><option value="photo">航空写真</option><option value="cont">等高線だけ</option></select></label>
       <label><input type="checkbox" id="cOn"> 等高線</label>
       <label>間隔 <select id="cInt" aria-label="等高線の間隔"><option value="auto">自動</option></select></label>
       <button id="bFit"><svg class="ic"><use href="#i-fit"/></svg>全体を見る</button>
@@ -231,7 +245,7 @@ td{font-variant-numeric:tabular-nums}
       <table><tbody id="info"><tr><td colspan="2" class="note">まだ作っていません。</td></tr></tbody></table>
     </div>
     <div class="sec">
-      <h2>書き出し</h2>
+      <h2>書き出し <span class="tag" data-c="blue" id="zoneTag"></span></h2>
       <div class="row">
         <select id="zone" aria-label="平面直角座標の系"></select>
         <select id="unit" aria-label="単位"><option value="m">単位 m</option><option value="mm">単位 mm</option></select>
@@ -537,13 +551,14 @@ function setBounds(b, poly = null) {
   const c = b.getCenter(), ew = b.getSouthWest().distanceTo(b.getSouthEast()) / 1000, ns = b.getSouthWest().distanceTo(b.getNorthWest()) / 1000;
   const inJp = c.lat > 20 && c.lat < 46 && c.lng > 122 && c.lng < 154;
   if (!P || !inJp) { $('mSel').innerHTML = '<span class="warn">この範囲では作れません（日本の陸地を含む範囲で、もう少し狭く）。</span>'; $('bBuild').disabled = true; return; }
-  const g = P.z === 17 ? '1m（無い所は5m・10m）' : P.z === 15 ? '5m（無い所は10m）' : P.z === 14 ? '10m' : '約' + fmt(mPerPx(c.lat, P.z)) + 'm';
+  const g = P.z === 17 ? '1m' : P.z === 15 ? '5m' : P.z === 14 ? '10m' : '約' + fmt(mPerPx(c.lat, P.z)) + 'm';
+  const gx = P.z === 17 ? '（無い所は5m・10m）' : P.z === 15 ? '（無い所は10m）' : '';
   const ar = poly ? polyKm2(poly) : 0;
-  $('mSel').innerHTML = (poly ? `囲んだ形 面積 <b>${ar < 1 ? fmt(ar * 100, 1) + 'ha' : fmt(ar, ar < 10 ? 2 : 1) + 'km²'}</b>（東西 ${fmt(ew, ew < 10 ? 2 : 1)}km × 南北 ${fmt(ns, ns < 10 ? 2 : 1)}km）`
-    : `東西 <b>${fmt(ew, ew < 10 ? 2 : 1)}km</b> × 南北 <b>${fmt(ns, ns < 10 ? 2 : 1)}km</b>`) + `　格子 <b>${g}</b>　タイル ${poly ? '最大 ' : ''}${P.cnt}枚`
+  $('mSel').innerHTML = (poly ? `<span class="tag" data-c="purple">囲んだ形</span> 面積 <b>${ar < 1 ? fmt(ar * 100, 1) + 'ha' : fmt(ar, ar < 10 ? 2 : 1) + 'km²'}</b>（東西 ${fmt(ew, ew < 10 ? 2 : 1)}km × 南北 ${fmt(ns, ns < 10 ? 2 : 1)}km）`
+    : `<span class="tag" data-c="red">四角</span> 東西 <b>${fmt(ew, ew < 10 ? 2 : 1)}km</b> × 南北 <b>${fmt(ns, ns < 10 ? 2 : 1)}km</b>`) + `　<span class="tag" data-c="green">${g} 格子</span>${gx}　タイル ${poly ? '最大 ' : ''}${P.cnt}枚`
     + (P.z === 17 ? '' : `<br><span class="note">1m の格子は ${KM1}km 四方までの範囲で使います</span>`);
   $('bBuild').disabled = false;
-  if (!store.get('zoneFixed', false)) $('zone').value = nearestZone(c.lat, c.lng);
+  if (!store.get('zoneFixed', false)) { $('zone').value = nearestZone(c.lat, c.lng); zoneTag(); }
 }
 
 /* ---------- 標高タイル ---------- */
@@ -882,6 +897,13 @@ function fit() {
   scene.fog = new THREE.Fog(fc, sp * 1.8, sp * 8);
 }
 $('ex').oninput = applyEx; $('bFit').onclick = fit;
+{ // 色の切り替えボタン: 隠した選択欄を動かす(処理は選択欄の onchange のまま)
+  const SH = { hyp: '段彩', slope: '傾斜', photo: '写真', cont: '等高線' }, seg = $('skinSeg'), sk = $('skin');
+  const mark = () => seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === sk.value));
+  for (const o of sk.options) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = o.value; b.textContent = SH[o.value] || o.textContent; b.title = o.textContent;
+    b.onclick = () => { if (sk.value === o.value) return; sk.value = o.value; mark(); sk.dispatchEvent(new Event('change')); }; seg.appendChild(b); }
+  mark();
+}
 $('skin').onchange = () => { if (!mesh) return; applyLight(); const v = $('skin').value; if (SKINS[v]) loadSkin(v); else if (v === 'hyp' || v === 'slope') mesh.material = baseMat(v); drawContours(); };
 $('cOn').onchange = () => { if (mesh) drawContours(); };
 $('cInt').onchange = () => { if (mesh) { $('cOn').checked = true; drawContours(); } };
@@ -1121,7 +1143,7 @@ function showSlope() {
     if (slopeSel.b == null) si.innerHTML = `上端 距離 ${fmt(A.d - P[0].d, 1)} m　標高 ${fmt(A.h, 2)} m`;
     else {
       const s = slopeCalc(slopeSel.a, slopeSel.b);
-      si.innerHTML = `水平距離 ${fmt(s.L, 1)} m　高低差 ${fmt(s.dh, 2)} m　平均 <b>${fmtSlope(s.avg)}</b>　最急 <b>${fmtSlope(s.max)}</b>`;
+      si.innerHTML = `水平距離 ${fmt(s.L, 1)} m　高低差 ${fmt(s.dh, 2)} m　<span class="tag" data-c="amber">平均 ${fmtSlope(s.avg)}</span> <span class="tag" data-c="red">最急 ${fmtSlope(s.max)}</span>`;
     }
     si.hidden = false;
   }
@@ -1322,12 +1344,11 @@ function chain(s) {
   return lines;
 }
 function lineColors() {
-  const m = $('skin').value, th = document.documentElement.dataset.theme;
+  const m = $('skin').value;
   if (m === 'photo') return [0xffeccc, 0xffffff];
   if (m === 'hyp') return [0x4a2a14, 0x1e0c04];
   if (m === 'slope') return [0x5a3a30, 0x2a120c];
-  const dark = th === 'dark' || (th !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-  return dark ? [0xc8925a, 0xffc27a] : [0x9a6332, 0x4e2608];
+  return [0x9a6332, 0x4e2608]; // いつも明るい表示なので、等高線だけの時は茶色
 }
 function drawContours() {
   if (cGroup) { scene.remove(cGroup); cGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); cGroup = null; }
@@ -1384,7 +1405,9 @@ function showInfo() {
 const zs = $('zone');
 for (let z = 1; z <= 19; z++) { const o = document.createElement('option'); o.value = z; o.textContent = `平面直角 第${ROMAN[z]}系（${z}系）`; zs.appendChild(o); }
 zs.value = store.get('zone', 9); $('unit').value = store.get('unit', 'm');
-zs.onchange = () => { store.set('zone', +zs.value); store.set('zoneFixed', true); if (G) { makeMesh(); } };
+function zoneTag() { $('zoneTag').textContent = `第${ROMAN[+zs.value]}系`; }
+zoneTag();
+zs.onchange = () => { store.set('zone', +zs.value); store.set('zoneFixed', true); zoneTag(); if (G) { makeMesh(); } };
 $('unit').onchange = () => store.set('unit', $('unit').value);
 
 function dxfParts() {
