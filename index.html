@@ -255,7 +255,7 @@ td{font-variant-numeric:tabular-nums}
         <li><b>3D を見る</b>　ドラッグで回転、右ドラッグ（2本指）で移動、ホイール（指でつまむ）で拡大・縮小。
           <div class="sub">地表を押すと、その点の標高と座標が出ます。右下の方位の印を押すと北が上になります。「高さ」で起伏を強調できます。</div></li>
         <li><b>断面を見る</b>　「断面」を押して、3D の地表を2か所押すか、地図に線を引きます。
-          <div class="sub">下のグラフをなぞると、3D の切り口にも同じ位置が赤い線で出ます。グラフで斜面の上端と下端を順にタップすると、その間の勾配（1:n と %）が出ます。</div></li>
+          <div class="sub">下のグラフをなぞると、3D の切り口にも同じ位置が線で出ます。グラフで斜面の上端と下端を順にタップすると、その間の勾配（1:n と %）が出ます。</div></li>
         <li><b>水の流れを見る</b>　「雨」を押すと雨が降り、水が谷を流れてくぼ地にたまります（早送り）。もう一度押すと雨が止み、水は流れ続けます。「水を消す」で元に戻ります。
           <div class="sub">色の「水」では、雨水が集まる谷筋を青い筋で、たまるくぼ地を水色で表示します。地表を押すと、水深や、そこへ集まる面積が出ます。地面の形だけで流れを決めた目安で、側溝・水路・管渠や、しみ込む量は入っていません。</div></li>
         <li><b>書き出す</b>　この画面の下の「書き出し」から、AutoCAD 用の DXF や点の一覧 CSV を保存します。</li>
@@ -1182,7 +1182,7 @@ function drawSect() {
     }
     s += `<circle cx="${xa}" cy="${Y(A.h)}" r="4.5" fill="#ffb000" stroke="#5a3a00" stroke-width="1"/>`;
   }
-  s += `<line id="sectCur" x1="0" x2="0" y1="${mt}" y2="${H - mb}" stroke="#ffb000" stroke-width="2" visibility="hidden"/>`;
+  s += `<line id="sectCur" x1="0" x2="0" y1="${mt}" y2="${H - mb}" stroke="#ff8000" stroke-width="2" visibility="hidden"/>`;
   sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.innerHTML = s;
   CUT.X = X; CUT.Xinv = x => d0 + (x - ml) / (W - ml - mr) * (d1 - d0);
   if (sectMarkObj && CUT.markK != null) { const c = $('sectCur'), xk = X(pts[CUT.markK].d); c.setAttribute('x1', xk); c.setAttribute('x2', xk); c.setAttribute('visibility', 'visible'); } // 描き直しても合わせた位置を残す
@@ -1191,7 +1191,7 @@ function drawSect() {
 /** グラフで合わせた位置を、3D の切り口にも縦の線と点で示す。k<0 で消す */
 let sectMarkObj = null;
 const MARK_C = 0xffb000; // 勾配の区間(グラフの黄色い帯と同じ)
-const CUR_C = 0xc0392b;  // グラフで合わせた位置の線(グラフの断面線と同じ赤)
+const CUR_C = 0xff8000;  // グラフで合わせた位置の線(グラフの縦線 sectCur と同じ色。変えるときは両方)
 function sectMark(k) {
   if (sectMarkObj) { scene.remove(sectMarkObj); sectMarkObj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); sectMarkObj = null; }
   if (k < 0 || !CUT || !CUT.pts || !scene) return;
@@ -1199,7 +1199,7 @@ function sectMark(k) {
   const mid = new THREE.Vector3(p.x, (top + bot) / 2, p.z);
   const px = mid.distanceTo(cam.position) * Math.tan(cam.fov * Math.PI / 360) * 2 / Math.max(1, R.domElement.clientHeight); // 画面の 1px の長さ
   const off = px * 3, x = p.x + CUT.off[0] * off, z = p.z + CUT.off[1] * off;
-  const mat = () => new THREE.MeshBasicMaterial({ color: new THREE.Color(CUR_C).convertSRGBToLinear(), depthTest: false }); // 画面でグラフと同じ赤に見えるように
+  const mat = () => new THREE.MeshBasicMaterial({ color: new THREE.Color(CUR_C).convertSRGBToLinear(), depthTest: false }); // 画面でグラフと同じ色に見えるように(そのままだと薄く出る)
   const g = new THREE.Group(), h = Math.max(px, top - bot);
   const bar = new THREE.Mesh(new THREE.CylinderGeometry(px * 2, px * 2, h, 8), mat()); bar.position.set(x, bot + h / 2, z);
   g.add(bar);
