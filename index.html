@@ -66,6 +66,9 @@ input[type=search],.ctl select,.row select{border:1px solid var(--btnBd)!importa
 #sectSvg .ax{fill:var(--sub);font-size:11px}
 #sectSvg .gl{stroke:var(--line)}
 #p3d.cut .compass,#p3d.cut #readout{bottom:194px}
+#cutHint{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);max-width:calc(100% - 20px);background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid #d0331a;border-radius:8px;padding:6px 12px;font-size:14px;text-align:center;z-index:2;pointer-events:none}
+#cutHint[hidden]{display:none}
+#p3d.picking canvas{cursor:crosshair}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #hits{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:1200;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 20px #0003;display:none}
 #hits button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;white-space:normal;box-shadow:none;background:var(--panel)}
@@ -88,7 +91,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gr
 .ctl label{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .ctl input[type=range]{width:110px}
 .ctl select{min-height:36px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:2px 6px}
-#readout{position:absolute;left:10px;bottom:10px;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;font-variant-numeric:tabular-nums;display:none}
+#readout{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 92px);background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;font-variant-numeric:tabular-nums;display:none}
 #prog{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,80%);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:none;text-align:center}
 #prog .track{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}
 #prog .fill{height:100%;width:0;background:var(--acc);transition:width .15s}
@@ -188,6 +191,7 @@ td{font-variant-numeric:tabular-nums}
       <svg id="sectSvg" aria-label="断面のグラフ（横は距離、縦は標高）"></svg>
     </div>
     <div id="readout"></div>
+    <div id="cutHint" hidden></div>
     <div id="prog"><div id="progT">準備中</div><div class="track"><div class="fill" id="progF"></div></div></div>
   </section>
 
@@ -342,31 +346,63 @@ function setSel(on) {
   selMode = on; mc.classList.toggle('selecting', on);
   for (const h of ['dragging', 'touchZoom', 'doubleClickZoom', 'boxZoom']) on ? map[h].disable() : map[h].enable();
   $('bSel').setAttribute('aria-pressed', on);
-  if (on) $('mSel').textContent = '地図を斜めになぞってください（指でもマウスでも）。';
+  if (on) $('mSel').textContent = '地図を斜めになぞると四角で、ぐるっと囲むとその形で選びます（指でもマウスでも）。';
+}
+const SELST = { color: '#d0331a', weight: 2, fillOpacity: 0.08, interactive: false };
+/** なぞった線が「囲んだ」か: 終わりが始まりの近くに戻ってきたら囲んだとみなす(斜めになぞったときは、終わりが一番遠い) */
+function isLasso(pts) {
+  if (pts.length < 8) return false;
+  const s = pts[0], e = pts[pts.length - 1]; let far = 0;
+  for (const p of pts) far = Math.max(far, p.distanceTo(s));
+  return far > 30 && e.distanceTo(s) < far * 0.4;
 }
 if (map) {
   $('bSel').onclick = () => { if (cutMode) setCutMode(false); setSel(!selMode); };
+  let trace = [], traceLine = null;
+  const clearTrace = () => { trace = []; if (traceLine) { traceLine.remove(); traceLine = null; } };
   mc.addEventListener('pointerdown', e => {
     if (!selMode || e.target.closest('.leaflet-control')) return;
     e.preventDefault(); e.stopPropagation(); try { mc.setPointerCapture(e.pointerId); } catch (err) {}
-    p0 = map.mouseEventToLatLng(e);
+    p0 = map.mouseEventToLatLng(e); clearTrace(); trace.push(map.mouseEventToContainerPoint(e));
+    if (rect) { rect.remove(); rect = null; }
   }, true);
   mc.addEventListener('pointermove', e => {
     if (!selMode || !p0) return;
     e.preventDefault(); e.stopPropagation();
-    const b = L.latLngBounds(p0, map.mouseEventToLatLng(e));
-    if (rect) rect.setBounds(b); else rect = L.rectangle(b, { color: '#d0331a', weight: 2, fillOpacity: 0.08, interactive: false }).addTo(map);
+    const cp = map.mouseEventToContainerPoint(e);
+    if (cp.distanceTo(trace[trace.length - 1]) >= 3) trace.push(cp);
+    const lls = trace.map(p => map.containerPointToLatLng(p));
+    if (traceLine) traceLine.setLatLngs(lls); else traceLine = L.polyline(lls, { color: '#d0331a', weight: 2, opacity: 0.6, dashArray: '4 4', interactive: false }).addTo(map);
+    if (isLasso(trace)) { // 囲んでいる: その形で見せる
+      if (rect && rect.setBounds) { rect.remove(); rect = null; }
+      if (rect) rect.setLatLngs(lls); else rect = L.polygon(lls, SELST).addTo(map);
+    } else {
+      if (rect && !rect.setBounds) { rect.remove(); rect = null; }
+      const b = L.latLngBounds(p0, map.mouseEventToLatLng(e));
+      if (rect) rect.setBounds(b); else rect = L.rectangle(b, SELST).addTo(map);
+    }
   }, true);
   const up = e => {
     if (!selMode || !p0) return;
     e.stopPropagation();
-    const a = map.latLngToContainerPoint(p0), b = map.mouseEventToContainerPoint(e);
+    const a = map.latLngToContainerPoint(p0), b = map.mouseEventToContainerPoint(e), llA = p0;
     p0 = null;
-    if (Math.abs(a.x - b.x) < 8 || Math.abs(a.y - b.y) < 8) { if (rect) { rect.remove(); rect = null; } $('mSel').textContent = '範囲が小さすぎます。もう一度なぞってください。'; return; }
-    setSel(false); setBounds(rect.getBounds());
+    if (trace.length && b.distanceTo(trace[trace.length - 1]) >= 1) trace.push(b);
+    const lasso = isLasso(trace), pts = lasso ? L.LineUtil.simplify(trace, 1.5) : null; clearTrace();
+    const bb = lasso ? L.bounds(pts) : L.bounds(a, b);
+    if (bb.max.x - bb.min.x < 8 || bb.max.y - bb.min.y < 8 || (lasso && pts.length < 3)) { if (rect) { rect.remove(); rect = null; } $('mSel').textContent = '範囲が小さすぎます。もう一度なぞってください。'; return; }
+    setSel(false);
+    if (lasso) {
+      const lls = pts.map(p => map.containerPointToLatLng(p));
+      if (rect) rect.remove(); rect = L.polygon(lls, SELST).addTo(map);
+      setBounds(rect.getBounds(), lls.map(p => [p.lat, p.lng]));
+    } else {
+      if (rect) rect.remove(); rect = L.rectangle(L.latLngBounds(llA, map.containerPointToLatLng(b)), SELST).addTo(map);
+      setBounds(rect.getBounds());
+    }
   };
   mc.addEventListener('pointerup', up, true);
-  mc.addEventListener('pointercancel', () => { p0 = null; }, true);
+  mc.addEventListener('pointercancel', () => { p0 = null; clearTrace(); }, true);
   // 断面の線: 範囲選択と同じく、地図をなぞって引く
   let c0 = null, cTmp = null;
   mc.addEventListener('pointerdown', e => {
@@ -396,7 +432,9 @@ function setCutMode(on) {
   cutMode = on; mc.classList.toggle('selecting', on);
   for (const h of ['dragging', 'touchZoom', 'doubleClickZoom', 'boxZoom']) on ? map[h].disable() : map[h].enable();
   $('bCut').setAttribute('aria-pressed', on || !!CUT);
-  if (on) { showTab('map'); $('mSel').textContent = '切りたい所を、地図の上でなぞって線を引いてください。線は両側へ延ばして、範囲の端から端まで切ります。'; }
+  $('p3d').classList.toggle('picking', on); cut3A = null; cut3Draw(null);
+  $('cutHint').hidden = !on; if (on) $('cutHint').textContent = '切る線の1点目を、3D の地表で押してください（地図に線を引いても切れます）';
+  if (on) $('mSel').textContent = '3D の地表を2か所押すか、地図の上でなぞって線を引いてください。線は両側へ延ばして、範囲の端から端まで切ります。';
 }
 
 function planFor(b) {
@@ -412,13 +450,21 @@ function planFor(b) {
   return null;
 }
 const mPerPx = (lat, z) => 2 * Math.PI * 6378137 * Math.cos(lat * D2R) / W0(z);
-function setBounds(b) {
-  bounds = b; P = planFor(b);
+/** 緯度経度の多角形の面積(km²)。範囲が狭いので、中心で平らに広げて測る */
+function polyKm2(poly) {
+  const lat0 = poly.reduce((s, p) => s + p[0], 0) / poly.length, ky = 111.32, kx = 111.32 * Math.cos(lat0 * D2R);
+  let a = 0; for (let k = 0; k < poly.length; k++) { const p = poly[k], q = poly[(k + 1) % poly.length]; a += p[1] * kx * q[0] * ky - q[1] * kx * p[0] * ky; }
+  return Math.abs(a) / 2;
+}
+function setBounds(b, poly = null) {
+  bounds = b; P = planFor(b); if (P) P.poly = poly;
   const c = b.getCenter(), ew = b.getSouthWest().distanceTo(b.getSouthEast()) / 1000, ns = b.getSouthWest().distanceTo(b.getNorthWest()) / 1000;
   const inJp = c.lat > 20 && c.lat < 46 && c.lng > 122 && c.lng < 154;
   if (!P || !inJp) { $('mSel').innerHTML = '<span class="warn">この範囲では作れません（日本の陸地を含む範囲で、もう少し狭く）。</span>'; $('bBuild').disabled = true; return; }
   const g = P.z === 17 ? '1m（無い所は5m・10m）' : P.z === 15 ? '5m（無い所は10m）' : P.z === 14 ? '10m' : '約' + fmt(mPerPx(c.lat, P.z)) + 'm';
-  $('mSel').innerHTML = `東西 <b>${fmt(ew, ew < 10 ? 2 : 1)}km</b> × 南北 <b>${fmt(ns, ns < 10 ? 2 : 1)}km</b>　格子 <b>${g}</b>　タイル ${P.cnt}枚`
+  const ar = poly ? polyKm2(poly) : 0;
+  $('mSel').innerHTML = (poly ? `囲んだ形 面積 <b>${ar < 1 ? fmt(ar * 100, 1) + 'ha' : fmt(ar, ar < 10 ? 2 : 1) + 'km²'}</b>（東西 ${fmt(ew, ew < 10 ? 2 : 1)}km × 南北 ${fmt(ns, ns < 10 ? 2 : 1)}km）`
+    : `東西 <b>${fmt(ew, ew < 10 ? 2 : 1)}km</b> × 南北 <b>${fmt(ns, ns < 10 ? 2 : 1)}km</b>`) + `　格子 <b>${g}</b>　タイル ${poly ? '最大 ' : ''}${P.cnt}枚`
     + (P.z === 17 ? '' : `<br><span class="note">1m の格子は ${KM1}km 四方までの範囲で使います</span>`);
   $('bBuild').disabled = false;
   if (!store.get('zoneFixed', false)) $('zone').value = nearestZone(c.lat, c.lng);
@@ -460,6 +506,11 @@ async function build() {
   const z = P.z;
   const px0 = Math.floor(lon2px(P.W, z)), px1 = Math.ceil(lon2px(P.E, z)), py0 = Math.floor(lat2py(P.N, z)), py1 = Math.ceil(lat2py(P.S, z));
   const GW = px1 - px0, GH = py1 - py0, H = new Float32Array(GW * GH).fill(NaN), SRC = new Uint8Array(GW * GH);
+  // 囲んだ形のときは、画素の中心が形の中にあるかの印(M)を先に作り、形にかからないタイルは取りに行かない
+  const M = P.poly ? polyMask(P.poly.map(([la, lo]) => [lon2px(lo, z) - px0, lat2py(la, z) - py0]), GW, GH) : null;
+  const inM = k => !M || M[k] === 1;
+  let tileUse = null;
+  if (M) { tileUse = new Set(); for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) if (M[j * GW + i]) tileUse.add(((px0 + i) >> 8) * 1e6 + ((py0 + j) >> 8)); }
   const region = (tx, ty) => [Math.max(0, tx * TS - px0), Math.min(GW, tx * TS + TS - px0), Math.max(0, ty * TS - py0), Math.min(GH, ty * TS + TS - py0)];
   const paste = (t, tx, ty, code) => {
     const [i0, i1, j0, j1] = region(tx, ty), ox = tx * TS - px0, oy = ty * TS - py0;
@@ -473,7 +524,7 @@ async function build() {
   /** 穴(NaN)だけを、粗いズーム zc のタイルで埋める。穴のあるタイルだけ取りに行く */
   const fill = async (path, zc, code, label, f0, f1) => {
     const sh = z - zc, need = new Map();
-    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) if (Number.isNaN(H[j * GW + i])) {
+    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) if (Number.isNaN(H[j * GW + i]) && inM(j * GW + i)) {
       const tx = (px0 + i) >> (sh + 8), ty = (py0 + j) >> (sh + 8); need.set(tx * 1e6 + ty, [tx, ty]);
     }
     if (!need.size) return;
@@ -481,7 +532,7 @@ async function build() {
     await pool(list.map(([tx, ty]) => async () => { tl.set(tx * 1e6 + ty, await fetchDem(`${GSI}${path}/${zc}/${tx}/${ty}.png`)); }), 6,
       () => { d2++; progress(`${label}で穴埋め中 ${d2}/${list.length}`, f0 + (f1 - f0) * d2 / list.length); });
     for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
-      const k = j * GW + i; if (!Number.isNaN(H[k])) continue;
+      const k = j * GW + i; if (!Number.isNaN(H[k]) || !inM(k)) continue;
       const gx = (px0 + i) >> sh, gy = (py0 + j) >> sh, t = tl.get((gx >> 8) * 1e6 + (gy >> 8));
       const v = t ? t[(gy & 255) * TS + (gx & 255)] : NaN;
       if (!Number.isNaN(v)) { H[k] = v; SRC[k] = code; }
@@ -489,6 +540,7 @@ async function build() {
   };
   const tasks = [];
   for (let ty = P.y0; ty <= P.y1; ty++) for (let tx = P.x0; tx <= P.x1; tx++) {
+    if (tileUse && !tileUse.has(tx * 1e6 + ty)) continue;
     if (z === 17) tasks.push(async () => { paste(await fetchDem(`${GSI}dem1a_png/17/${tx}/${ty}.png`), tx, ty, 6); });
     else if (z === 15) tasks.push(async () => {
       for (const [s, code] of [['dem5a_png', 1], ['dem5b_png', 2], ['dem5c_png', 3]]) {
@@ -519,9 +571,11 @@ async function build() {
   };
   const { s, nx, ny, ci, cj, lonCol, latRow } = sub(z === 17 ? MAXG1 : MAXG), E = sub(MAXX);
   let mn = Infinity, mx = -Infinity, mnAt = null, mxAt = null; const cnt = [0, 0, 0, 0, 0, 0, 0];
-  for (let k = 0; k < GW * GH; k++) { cnt[SRC[k]]++; const v = H[k]; if (Number.isNaN(v)) continue; if (v < mn) { mn = v; mnAt = k; } if (v > mx) { mx = v; mxAt = k; } }
+  if (M && !M.includes(1)) throw new Error('囲んだ形が小さすぎます。もう少し大きく囲んでください。');
+  let nIn = 0;
+  for (let k = 0; k < GW * GH; k++) { if (!inM(k)) continue; nIn++; cnt[SRC[k]]++; const v = H[k]; if (Number.isNaN(v)) continue; if (v < mn) { mn = v; mnAt = k; } if (v > mx) { mx = v; mxAt = k; } }
   if (mxAt == null) { mn = mx = 0; }
-  G = { z, px0, py0, GW, GH, H, SRC, s, nx, ny, ci, cj, lonCol, latRow, E, mn, mx, mnAt, mxAt, cnt,
+  G = { z, px0, py0, GW, GH, H, SRC, M, nIn, poly: P.poly, s, nx, ny, ci, cj, lonCol, latRow, E, mn, mx, mnAt, mxAt, cnt,
         midLat: (P.N + P.S) / 2, midLon: (P.W + P.E) / 2, mpp: mPerPx((P.N + P.S) / 2, z) };
   progress('3Dを組み立て中', 1);
   CN = null;
@@ -537,6 +591,29 @@ $('bBuild').onclick = () => build().catch(err => { $('prog').style.display = 'no
 /** 元の格子で (i,j) の標高。データなしは NaN */
 const hAt = (i, j) => G.H[j * G.GW + i];
 const latOfJ = j => py2lat(G.py0 + j + 0.5, G.z), lonOfI = i => px2lon(G.px0 + i + 0.5, G.z);
+/** 元の格子の画素 (i,j) が選んだ形の中か(四角で選んだときはいつも中) */
+const pIn = (i, j) => !G.M || G.M[j * G.GW + i] === 1;
+/** 間引いた格子 g(3D 用は G、書き出し用は G.E)の点 (i,j) が形の中か */
+const vIn = (g, i, j) => !G.M || G.M[g.cj(j) * G.GW + g.ci(i)] === 1;
+/** 多角形(画素の座標)の中にある画素に 1 を立てる。中は「偶奇」で決める(自分と交わる形でも破綻しない) */
+function polyMask(pts, W, H) {
+  const M = new Uint8Array(W * H), rows = Array.from({ length: H }, () => []);
+  for (let k = 0; k < pts.length; k++) {
+    const [x1, y1] = pts[k], [x2, y2] = pts[(k + 1) % pts.length]; if (y1 === y2) continue;
+    const ya = Math.min(y1, y2), yb = Math.max(y1, y2);
+    for (let j = Math.max(0, Math.ceil(ya - 0.5)); j <= Math.min(H - 1, Math.ceil(yb - 0.5) - 1); j++) {
+      const y = j + 0.5; rows[j].push(x1 + (y - y1) * (x2 - x1) / (y2 - y1));
+    }
+  }
+  rows.forEach((xs, j) => {
+    xs.sort((a, b) => a - b);
+    for (let q = 0; q + 1 < xs.length; q += 2) {
+      const i0 = Math.max(0, Math.ceil(xs[q] - 0.5)), i1 = Math.min(W - 1, Math.ceil(xs[q + 1] - 0.5) - 1);
+      if (i1 >= i0) M.fill(1, j * W + i0, j * W + i1 + 1);
+    }
+  });
+  return M;
+}
 
 /* ---------- 3D ---------- */
 let photoZ = null, R = null, scene, cam, ctl, sun, hemi, mesh = null, skirt = null, geo, matHyp = null, matSlope = null, texFor = null, texN = null, texH = null, texS = null, center = [0, 0], spanM = 1000;
@@ -563,6 +640,9 @@ function init3d() {
   $('compass').onclick = northUp;
   R.domElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pick(e); });
   R.domElement.addEventListener('click', pick);
+  R.domElement.addEventListener('pointerdown', e => { downXY = [e.clientX, e.clientY]; });
+  R.domElement.addEventListener('click', cutClick);
+  R.domElement.addEventListener('pointermove', e => { if (cutMode && cut3A && e.pointerType === 'mouse') { const h = hitTerrain(e); cut3Draw(h && h.p); } });
 }
 function resize3d() {
   if (!R) return; const v = $('view'), w = v.clientWidth, h = v.clientHeight; if (!w || !h) return;
@@ -629,6 +709,7 @@ const stdMat = o => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.
 function makeSkirt(pos, nx, ny) {
   if (skirt) { scene.remove(skirt); skirt.geometry.dispose(); skirt.material.dispose(); }
   const base = G.mn - Math.max(5, (G.mx - G.mn) * 0.08), ring = [];
+  if (G.M) return maskSkirt(pos, nx, ny, base);
   for (let i = 0; i < nx; i++) ring.push(i);
   for (let j = 1; j < ny; j++) ring.push(j * nx + nx - 1);
   for (let i = nx - 2; i >= 0; i--) ring.push((ny - 1) * nx + i);
@@ -637,6 +718,24 @@ function makeSkirt(pos, nx, ny) {
   ring.forEach((k, r) => { p[r * 6] = p[r * 6 + 3] = pos[k * 3]; p[r * 6 + 1] = pos[k * 3 + 1]; p[r * 6 + 4] = base; p[r * 6 + 2] = p[r * 6 + 5] = pos[k * 3 + 2]; });
   for (let r = 0; r < m; r++) { const a = r * 2, c = ((r + 1) % m) * 2; id.push(a, a + 1, c, c, a + 1, c + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(id); g.computeVertexNormals();
+  skirt = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x8f816d, roughness: 1, metalness: 0, side: THREE.DoubleSide }));
+  skirt.receiveShadow = true; scene.add(skirt);
+}
+/** 囲んだ形の側面: 面にした升と、面にしない升(または格子の外)の境の辺ごとに、縦の四角を立てる */
+function maskSkirt(pos, nx, ny, base) {
+  const C = G.cellIn, cw = nx - 1, ch = ny - 1, on = (i, j) => i >= 0 && j >= 0 && i < cw && j < ch && C[j * cw + i] === 1, p = [];
+  const wall = (ka, kb) => p.push(pos[ka * 3], pos[ka * 3 + 1], pos[ka * 3 + 2], pos[ka * 3], base, pos[ka * 3 + 2], pos[kb * 3], pos[kb * 3 + 1], pos[kb * 3 + 2], pos[kb * 3], base, pos[kb * 3 + 2]);
+  for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
+    if (!on(i, j)) continue;
+    const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
+    if (!on(i, j - 1)) wall(a, b);
+    if (!on(i, j + 1)) wall(c, d);
+    if (!on(i - 1, j)) wall(a, c);
+    if (!on(i + 1, j)) wall(b, d);
+  }
+  const n = p.length / 12, id = new Uint32Array(n * 6);
+  for (let r = 0; r < n; r++) { const a = r * 4; id.set([a, a + 1, a + 2, a + 2, a + 1, a + 3], r * 6); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(new THREE.BufferAttribute(id, 1)); g.computeVertexNormals();
   skirt = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x8f816d, roughness: 1, metalness: 0, side: THREE.DoubleSide }));
   skirt.receiveShadow = true; scene.add(skirt);
 }
@@ -653,15 +752,21 @@ function makeMesh() {
   center = bl2xy(G.midLat, G.midLon, zone);
   const pos = new Float32Array(nx * ny * 3), uv = new Float32Array(nx * ny * 2);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-    const k = j * nx + i, [X, Y] = bl2xy(latRow[j], lonCol[i], zone), h0 = hAt(ci(i), cj(j)), h = Number.isNaN(h0) ? 0 : h0;
+    const k = j * nx + i, [X, Y] = bl2xy(latRow[j], lonCol[i], zone), h0 = hAt(ci(i), cj(j)), h = Number.isNaN(h0) ? (vIn(G, i, j) ? 0 : G.mn) : h0;
     pos[k * 3] = Y - center[1]; pos[k * 3 + 1] = h; pos[k * 3 + 2] = -(X - center[0]);
     uv[k * 2] = (ci(i) + 0.5) / G.GW; uv[k * 2 + 1] = 1 - (cj(j) + 0.5) / G.GH;
   }
-  const idx = new Uint32Array((nx - 1) * (ny - 1) * 6); let q = 0;
+  // 升(4隅とも形の中)だけを面にする。四角で選んだときは全部
+  const cellIn = new Uint8Array((nx - 1) * (ny - 1));
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) cellIn[j * (nx - 1) + i] = vIn(G, i, j) && vIn(G, i + 1, j) && vIn(G, i, j + 1) && vIn(G, i + 1, j + 1) ? 1 : 0;
+  const nCell = cellIn.reduce((s, v) => s + v, 0);
+  const idx = new Uint32Array(nCell * 6); let q = 0;
   for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    if (!cellIn[j * (nx - 1) + i]) continue;
     const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
     idx[q++] = a; idx[q++] = c; idx[q++] = b; idx[q++] = b; idx[q++] = c; idx[q++] = d;
   }
+  G.cellIn = cellIn;
   if (mesh) { scene.remove(mesh); geo.dispose(); }
   geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -721,6 +826,7 @@ function updatePin() {
   if (!mesh || !hereLL) return;
   const fx = lon2px(hereLL.lon, G.z) - G.px0 - 0.5, fy = lat2py(hereLL.lat, G.z) - G.py0 - 0.5;
   if (fx < -0.5 || fy < -0.5 || fx > G.GW - 0.5 || fy > G.GH - 0.5) return; // 範囲の外
+  if (!pIn(Math.min(G.GW - 1, Math.max(0, Math.round(fx))), Math.min(G.GH - 1, Math.max(0, Math.round(fy))))) return; // 囲んだ形の外
   const h = hBil(fx, fy), [x, z] = toScene(hereLL.lat, hereLL.lon), s = spanM;
   const mat = new THREE.MeshStandardMaterial({ color: 0x1a73e8, emissive: 0x1a73e8, emissiveIntensity: 0.35, roughness: 0.5 });
   const stem = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.0012, s * 0.0012, s * 0.05, 12), mat); stem.position.y = s * 0.025;
@@ -783,6 +889,15 @@ function setCut(a, b) {
     t0 = Math.max(t0, u); t1 = Math.min(t1, w);
   }
   if (!(t1 > t0)) return cutMiss();
+  if (G.M) { // 囲んだ形のときは、形にかかる所だけにする
+    const m = Math.max(2, Math.ceil(Math.hypot(dx, dy) * (t1 - t0))); let f = null, l = null;
+    for (let k = 0; k <= m; k++) {
+      const t = t0 + (t1 - t0) * k / m, i = Math.min(G.GW - 1, Math.max(0, Math.round(ax + dx * t))), j = Math.min(G.GH - 1, Math.max(0, Math.round(ay + dy * t)));
+      if (pIn(i, j)) { if (f === null) f = t; l = t; }
+    }
+    if (f === null || !(l > f)) return cutMiss();
+    t0 = f; t1 = l;
+  }
   CUT = { a, b, ax, ay, dx, dy, t0, t1, flip: false, forG: G };
   updateCut();
   // 地図: 引いた線(実線)と、延ばした線(破線)
@@ -801,7 +916,8 @@ function updateCut() {
   for (let k = 0; k <= n; k++) {
     const t = t0 + (t1 - t0) * k / n, fx = ax + dx * t, fy = ay + dy * t;
     const [x, z] = toScene(py2lat(G.py0 + fy + 0.5, G.z), px2lon(G.px0 + fx + 0.5, G.z));
-    pts.push({ x, z, h: hBil(fx, fy), t });
+    const ins = pIn(Math.min(G.GW - 1, Math.max(0, Math.round(fx))), Math.min(G.GH - 1, Math.max(0, Math.round(fy))));
+    pts.push({ x, z, h: hBil(fx, fy), t, in: ins });
   }
   // 端から端の直線に乗せ直し、距離(平面直角座標の m)を付ける
   const p0 = pts[0], pn = pts[n], ux0 = pn.x - p0.x, uz0 = pn.z - p0.z, len = Math.hypot(ux0, uz0), ux = ux0 / len, uz = uz0 / len;
@@ -819,11 +935,12 @@ function updateCut() {
   const base = G.mn - Math.max(5, (G.mx - G.mn) * 0.08), eps = spanM * 2e-5, ox = -nx * eps, oz = -nz * eps;
   const pv = new Float32Array((n + 1) * 6), lv = new Float32Array((n + 1) * 3), id = [];
   pts.forEach((p, k) => { pv.set([p.x + ox, p.h, p.z + oz, p.x + ox, base, p.z + oz], k * 6); lv.set([p.x + ox * 2, p.h, p.z + oz * 2], k * 3); });
-  for (let k = 0; k < n; k++) { const a = k * 2; id.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); }
+  const lid = [];
+  for (let k = 0; k < n; k++) { if (!pts[k].in || !pts[k + 1].in) continue; const a = k * 2; id.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); lid.push(k, k + 1); } // 形の外は面を付けない
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pv, 3)); g.setIndex(id); g.computeVertexNormals();
   const face = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xb08a68, emissive: 0x3a2818, roughness: 1, side: THREE.DoubleSide }));
-  const gl = new THREE.BufferGeometry(); gl.setAttribute('position', new THREE.BufferAttribute(lv, 3));
-  const edge = new THREE.Line(gl, new THREE.LineBasicMaterial({ color: 0x7a1e10, toneMapped: false }));
+  const gl = new THREE.BufferGeometry(); gl.setAttribute('position', new THREE.BufferAttribute(lv, 3)); gl.setIndex(lid);
+  const edge = new THREE.LineSegments(gl, new THREE.LineBasicMaterial({ color: 0x7a1e10, toneMapped: false }));
   cutObj = new THREE.Group(); cutObj.add(face, edge); cutObj.traverse(o => { o.userData.noClip = true; }); face.receiveShadow = true;
   cutObj.scale.y = +$('ex').value; scene.add(cutObj);
   $('sect').hidden = false; $('p3d').classList.add('cut'); $('bCut').setAttribute('aria-pressed', 'true');
@@ -840,17 +957,22 @@ function niceStep(r, n) { const s = r / n, p = 10 ** Math.floor(Math.log10(s)), 
 function drawSect() {
   const sv = $('sectSvg'), W = sv.clientWidth, H = sv.clientHeight; if (!CUT || !W || !H) return;
   const pts = CUT.pts, d0 = pts[0].d, d1 = pts[pts.length - 1].d; let lo = Infinity, hi = -Infinity, hiAt = 0;
-  for (const p of pts) { if (p.h < lo) lo = p.h; if (p.h > hi) { hi = p.h; hiAt = p.d; } }
+  for (const p of pts) { if (!p.in) continue; if (p.h < lo) lo = p.h; if (p.h > hi) { hi = p.h; hiAt = p.d; } }
   const loR = lo, hiR = hi, pad = Math.max(1, (hi - lo) * 0.1); lo -= pad; hi += pad;
   const ml = 46, mr = 8, mt = 4, mb = 16, X = d => ml + (d - d0) / (d1 - d0) * (W - ml - mr), Y = h => mt + (hi - h) / (hi - lo) * (H - mt - mb);
   let s = '';
   const sy = niceStep(hi - lo, 3); for (let v = Math.ceil(lo / sy) * sy; v <= hi; v += sy) s += `<line class="gl" x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${ml - 4}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
   const sx = niceStep(d1 - d0, Math.max(2, Math.floor(W / 110))); for (let v = 0; v <= d1 - d0 + 1e-6; v += sx) s += `<line class="gl" x1="${X(d0 + v)}" x2="${X(d0 + v)}" y1="${mt}" y2="${H - mb}"/><text class="ax" x="${X(d0 + v)}" y="${H - 3}" text-anchor="middle">${fmt(v)}m</text>`;
-  for (const dd of [CUT.dA, CUT.dB]) s += `<line x1="${X(dd)}" x2="${X(dd)}" y1="${mt}" y2="${H - mb}" stroke="#d0331a" stroke-dasharray="4 3"/>`;
+  for (const dd of [CUT.dA, CUT.dB]) if (dd >= d0 && dd <= d1) s += `<line x1="${X(dd)}" x2="${X(dd)}" y1="${mt}" y2="${H - mb}" stroke="#d0331a" stroke-dasharray="4 3"/>`;
+  // 形の中の続きごとに線と塗りを描く(囲んだ形の外は空ける)
   const step = Math.max(1, Math.floor(pts.length / (W * 2)));
-  let path = ''; for (let k = 0; k < pts.length; k += step) path += (path ? 'L' : 'M') + X(pts[k].d).toFixed(1) + ' ' + Y(pts[k].h).toFixed(1);
-  path += 'L' + X(d1).toFixed(1) + ' ' + Y(pts[pts.length - 1].h).toFixed(1);
-  s += `<path d="${path}L${X(d1)} ${H - mb}L${X(d0)} ${H - mb}Z" fill="#b08a68" fill-opacity=".35"/><path d="${path}" fill="none" stroke="#c0392b" stroke-width="1.6"/>`;
+  let runs = [], cur = null;
+  pts.forEach((p, k) => { if (p.in) { if (!cur) runs.push(cur = []); if (k % step === 0 || k === pts.length - 1 || !pts[k + 1] || !pts[k + 1].in || !pts[k - 1] || !pts[k - 1].in) cur.push(p); } else cur = null; });
+  for (const r of runs) {
+    if (r.length < 2) continue;
+    const path = r.map((p, q) => (q ? 'L' : 'M') + X(p.d).toFixed(1) + ' ' + Y(p.h).toFixed(1)).join('');
+    s += `<path d="${path}L${X(r[r.length - 1].d).toFixed(1)} ${H - mb}L${X(r[0].d).toFixed(1)} ${H - mb}Z" fill="#b08a68" fill-opacity=".35"/><path d="${path}" fill="none" stroke="#c0392b" stroke-width="1.6"/>`;
+  }
   s += `<line id="sectCur" x1="0" x2="0" y1="${mt}" y2="${H - mb}" stroke="currentColor" stroke-width="1" visibility="hidden"/>`;
   sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.innerHTML = s;
   CUT.X = X; CUT.Xinv = x => d0 + (x - ml) / (W - ml - mr) * (d1 - d0);
@@ -860,13 +982,53 @@ $('sectSvg').addEventListener('pointermove', e => {
   if (!CUT || !CUT.Xinv) return; const r = $('sectSvg').getBoundingClientRect(), d = CUT.Xinv(e.clientX - r.left), pts = CUT.pts;
   let k = Math.round((d - pts[0].d) / (pts[pts.length - 1].d - pts[0].d) * (pts.length - 1)); k = Math.max(0, Math.min(pts.length - 1, k));
   const c = $('sectCur'); if (c) { c.setAttribute('x1', CUT.X(pts[k].d)); c.setAttribute('x2', CUT.X(pts[k].d)); c.setAttribute('visibility', 'visible'); }
-  $('sectHover').textContent = `距離 ${fmt(pts[k].d - pts[0].d, 1)} m　標高 ${fmt(pts[k].h, 2)} m`;
+  $('sectHover').textContent = `距離 ${fmt(pts[k].d - pts[0].d, 1)} m　` + (pts[k].in ? `標高 ${fmt(pts[k].h, 2)} m` : '範囲の外');
 });
 $('sectSvg').addEventListener('pointerleave', () => { const c = $('sectCur'); if (c) c.setAttribute('visibility', 'hidden'); $('sectHover').textContent = ''; });
 new ResizeObserver(() => { if (CUT) drawSect(); }).observe($('sectSvg'));
 $('bFlip').onclick = () => { if (CUT) { CUT.flip = !CUT.flip; updateCut(); } };
 $('bCutOff').onclick = removeCut;
-$('bCut').onclick = () => { if (!mesh) return; if (CUT) { removeCut(); return; } setCutMode(true); };
+$('bCut').onclick = () => { if (!mesh) return; if (cutMode) { setCutMode(false); return; } if (CUT) { removeCut(); return; } setCutMode(true); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && cutMode) setCutMode(false); });
+
+/* 3D の地表を2点押して切る(押す合間も回したり寄ったりできる) */
+let cut3A = null, cut3Obj = null, downXY = null;
+/** 押した所の地表 → 3D の点と緯度経度(地形に貼った uv から、元の格子の位置を戻す) */
+function hitTerrain(e) {
+  const r = R.domElement.getBoundingClientRect();
+  ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  cam.updateMatrixWorld(); mesh.updateMatrixWorld(); ray.setFromCamera(ndc, cam);
+  const h = ray.intersectObject(mesh)[0]; if (!h || !h.uv) return null;
+  return { p: h.point.clone(), ll: L.latLng(py2lat(G.py0 + (1 - h.uv.y) * G.GH, G.z), px2lon(G.px0 + h.uv.x * G.GW, G.z)) };
+}
+/** 1点目の印と、カーソルまでの仮の線 */
+function cut3Draw(b) {
+  if (cut3Obj) { scene.remove(cut3Obj); cut3Obj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); cut3Obj = null; }
+  if (!cut3A || !scene) return;
+  const s = spanM, g = new THREE.Group(), lift = new THREE.Vector3(0, s * 0.002, 0);
+  // 印の大きさは、カメラからの距離に合わせて画面上でほぼ一定にする
+  const px = p => p.distanceTo(cam.position) * Math.tan(cam.fov * Math.PI / 360) * 2 / Math.max(1, R.domElement.clientHeight);
+  const mat = () => new THREE.MeshBasicMaterial({ color: 0xff3b1f, depthTest: false, transparent: true, opacity: 0.95 });
+  const dot = p => { const m = new THREE.Mesh(new THREE.SphereGeometry(px(p) * 7, 20, 12), mat()); m.position.copy(p); m.renderOrder = 3; g.add(m); };
+  dot(cut3A.p);
+  if (b) {
+    dot(b);
+    const p = cut3A.p.clone().add(lift), q = b.clone().add(lift), len = p.distanceTo(q), r = px(p.clone().lerp(q, 0.5)) * 2;
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8), mat());
+    bar.position.copy(p).lerp(q, 0.5); bar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), q.clone().sub(p).normalize()); bar.renderOrder = 3; g.add(bar);
+  }
+  g.traverse(o => { o.userData.noClip = true; }); cut3Obj = g; scene.add(g);
+}
+function cutClick(e) {
+  if (!cutMode || !mesh) return;
+  if (downXY && Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) return; // 回した・動かしたときは押したことにしない
+  const h = hitTerrain(e);
+  if (!h) { $('cutHint').textContent = '地表の上を押してください'; return; }
+  if (!cut3A) { cut3A = h; cut3Draw(null); $('cutHint').textContent = '2点目を押してください（回したり寄ったりしてからでも押せます）'; return; }
+  if (h.ll.distanceTo(cut3A.ll) < spanM * 0.003) return; // 同じ所の押し直し
+  const a = cut3A.ll; setCutMode(false);
+  if (setCut(a, h.ll)) $('mSel').textContent = '断面を作りました。地図の赤い線（破線は延ばした所）で切っています。';
+}
 /* 3D に貼る画像タイル。ズームは標高より最大3段細かく(各タイルの上限まで) */
 const SKINS = { photo: { path: 'seamlessphoto', ext: 'jpg', maxZ: 18, name: '航空写真' } };
 const skinMats = {};
@@ -952,7 +1114,7 @@ function contourAll(hg, nx, ny, lv) {
 function contourSet(iv) {
   const lv = [], { nx, ny, ci, cj } = G, hg = new Float32Array(nx * ny);
   for (let L = Math.ceil(G.mn / iv) * iv; L <= G.mx; L += iv) lv.push(+L.toFixed(6));
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) hg[j * nx + i] = hAt(ci(i), cj(j));
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) hg[j * nx + i] = vIn(G, i, j) ? hAt(ci(i), cj(j)) : NaN; // 形の外は引かない
   return { iv, lv, hg, segs: contourAll(hg, nx, ny, lv) };
 }
 function computeContours() { CN = contourSet(curInt()); }
@@ -1009,11 +1171,12 @@ function drawContours() {
 
 /* ---------- 情報 ---------- */
 function showInfo() {
-  const tot = G.GW * G.GH, pc = v => fmt(v / tot * 100, 1) + '%';
+  const tot = G.nIn, pc = v => fmt(v / tot * 100, 1) + '%', km2 = G.nIn * G.mpp * G.mpp / 1e6;
   const used = [6, 1, 2, 3, 4, 5].filter(c => G.cnt[c]).map(c => SRCN[c] + ' ' + pc(G.cnt[c])).join('、');
   const at = k => k == null ? '' : `（${fmt(latOfJ(Math.floor(k / G.GW)), 5)}, ${fmt(lonOfI(k % G.GW), 5)}）`;
   const rows = [
-    ['範囲', `北緯 ${fmt(P.S, 5)}〜${fmt(P.N, 5)}　東経 ${fmt(P.W, 5)}〜${fmt(P.E, 5)}`],
+    ['範囲', (G.M ? `囲んだ形（面積 約 ${km2 < 1 ? fmt(km2 * 100, 1) + 'ha' : fmt(km2, 2) + 'km²'}）。3D・DXF・CSV・等高線は形の中だけ。囲む四角は ` : '')
+      + `北緯 ${fmt(P.S, 5)}〜${fmt(P.N, 5)}　東経 ${fmt(P.W, 5)}〜${fmt(P.E, 5)}`],
     ['格子', `約 ${fmt(G.mpp, 1)} m（ズーム${G.z}）　${fmt(G.GW)} × ${fmt(G.GH)} 点`],
     ['3D の形', G.s > 1 ? `${fmt(G.nx)} × ${fmt(G.ny)} 点（約 ${fmt(G.mpp * G.s, 1)} m 間隔。色と陰影は元の格子から）` : `${fmt(G.nx)} × ${fmt(G.ny)} 点（間引きなし）`],
     ['DXF・CSV', G.E.s > 1 ? `${fmt(G.E.nx)} × ${fmt(G.E.ny)} 点（${G.E.s}点ごとに間引き、約 ${fmt(G.mpp * G.E.s, 1)} m 間隔）` : `${fmt(G.E.nx)} × ${fmt(G.E.ny)} 点（間引きなし）`],
@@ -1041,6 +1204,25 @@ function dxfParts() {
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const [X, Y] = bl2xy(latRow[j], lonCol[i], zone); XY[(j * nx + i) * 2] = X; XY[(j * nx + i) * 2 + 1] = Y; }
   const out = ['0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n'];
   const L = 255; // 1枚の大きさ: 256×256点まで。縁を共有して区画に分ける
+  const vtx = (i, j) => { const k = j * nx + i, h0 = hAt(ci(i), cj(j)), h = Number.isNaN(h0) ? 0 : h0;
+    return `0\nVERTEX\n8\nTERRAIN\n10\n${(XY[k * 2 + 1] * f).toFixed(dp)}\n20\n${(XY[k * 2] * f).toFixed(dp)}\n30\n${(h * f).toFixed(dz)}\n70\n64\n`; };
+  if (G.M) {
+    // 囲んだ形: 1行ごとに、4隅とも形の中の升が続く所を 2×n のメッシュにする(南の行→北の行)
+    for (let j = 0; j < ny - 1; j++) {
+      let i = 0;
+      while (i < nx - 1) {
+        const cin = c => vIn(G.E, c, j) && vIn(G.E, c + 1, j) && vIn(G.E, c, j + 1) && vIn(G.E, c + 1, j + 1);
+        if (!cin(i)) { i++; continue; }
+        let e = i; while (e + 1 < nx - 1 && e + 1 - i < L && cin(e + 1)) e++;
+        const a = [`0\nPOLYLINE\n8\nTERRAIN\n66\n1\n10\n0.0\n20\n0.0\n30\n0.0\n70\n16\n71\n2\n72\n${e - i + 2}\n`];
+        for (const jj of [j + 1, j]) for (let c = i; c <= e + 1; c++) a.push(vtx(c, jj));
+        a.push('0\nSEQEND\n8\nTERRAIN\n'); out.push(a.join(''));
+        i = e + 1;
+      }
+    }
+    out.push('0\nENDSEC\n0\nEOF\n');
+    return out;
+  }
   // メッシュの M 方向 = 南→北(行)、N 方向 = 西→東(列)
   for (let j0 = 0; j0 < ny - 1; j0 += L) for (let i0 = 0; i0 < nx - 1; i0 += L) {
     const j1 = Math.min(ny - 1, j0 + L), i1 = Math.min(nx - 1, i0 + L);
@@ -1063,7 +1245,7 @@ function csvParts(all) {
   for (let j = 0; j < nj; j++) {
     const lat = latOfJ(J(j)), row = [];
     for (let i = 0; i < ni; i++) {
-      const h = hAt(I(i), J(j)); if (Number.isNaN(h)) continue;
+      const h = hAt(I(i), J(j)); if (Number.isNaN(h) || !pIn(I(i), J(j))) continue;
       const [X, Y] = bl2xy(lat, lonC[i], zone);
       row.push((X * f).toFixed(dp) + ',' + (Y * f).toFixed(dp) + ',' + (h * f).toFixed(dz) + '\r\n');
     }
@@ -1116,6 +1298,9 @@ $('bCont').onclick = () => busy($('bCont'), () => {
 window.T3 = {
   bl2xy, planFor, select(s, w, nn, e) { if (rect) rect.remove(); const b = L.latLngBounds([s, w], [nn, e]); rect = L.rectangle(b, { color: '#d0331a', weight: 2, fillOpacity: 0.08, interactive: false }).addTo(map); map.invalidateSize(); map.fitBounds(b); setBounds(b); },
   build, dxfParts, csvParts, contourDxfParts, get CN() { return CN; },
+  hitTerrain, get mesh() { return mesh; }, pIn, vIn,
+  selectPoly(lls) { if (rect) rect.remove(); rect = L.polygon(lls, SELST).addTo(map); const b = rect.getBounds(); map.invalidateSize(); map.fitBounds(b); setBounds(b, lls.map(p => [p[0], p[1]])); },
+  get skirt() { return skirt; },
   setHere(lat, lon) { hereLL = { lat, lon, acc: 5 }; updatePin(); }, get pin() { return pin; }, toScene, hBil,
   cut(a, b) { return setCut(L.latLng(a), L.latLng(b)); }, get CUT() { return CUT; }, removeCut, northUp, get compAng() { updateCompass(); return compAng; },
   cutLL(k) { const p = CUT.pts[k], fx = CUT.ax + CUT.dx * p.t, fy = CUT.ay + CUT.dy * p.t; return [py2lat(G.py0 + fy + 0.5, G.z), px2lon(G.px0 + fx + 0.5, G.z)]; }, get three() { return { R, scene, cam, ctl, sun }; }, get map() { return map; }, get G() { return G; }, get P() { return P; }, get fails() { return fails; },
