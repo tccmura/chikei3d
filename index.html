@@ -768,7 +768,7 @@ function init3d() {
   new ResizeObserver(resize3d).observe($('view'));
   resize3d();
   R.localClippingEnabled = true;
-  R.setAnimationLoop(() => { ctl.update(); if (SIM) simStep(); syncClip(); updateCompass(); R.render(scene, cam); });
+  R.setAnimationLoop(() => { ctl.update(); facePin(); if (SIM) simStep(); syncClip(); updateCompass(); R.render(scene, cam); });
   $('compass').onclick = northUp;
   R.domElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pick(e); });
   R.domElement.addEventListener('click', pick);
@@ -979,20 +979,37 @@ function toScene(lat, lon) { const [X, Y] = bl2xy(lat, lon, +$('zone').value); r
 /* ---------- 現在地のピン ---------- */
 let hereLL = null, pin = null;
 function updatePin() {
-  if (pin) { scene.remove(pin); pin.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); pin = null; }
+  if (pin) { scene.remove(pin); pin.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); pin = null; }
   if (!mesh || !hereLL) return;
   const fx = lon2px(hereLL.lon, G.z) - G.px0 - 0.5, fy = lat2py(hereLL.lat, G.z) - G.py0 - 0.5;
   if (fx < -0.5 || fy < -0.5 || fx > G.GW - 0.5 || fy > G.GH - 0.5) return; // 範囲の外
   if (!pIn(Math.min(G.GW - 1, Math.max(0, Math.round(fx))), Math.min(G.GH - 1, Math.max(0, Math.round(fy))))) return; // 囲んだ形の外
-  const h = hBil(fx, fy), [x, z] = toScene(hereLL.lat, hereLL.lon), s = spanM;
-  const mat = new THREE.MeshStandardMaterial({ color: 0x1a73e8, emissive: 0x1a73e8, emissiveIntensity: 0.35, roughness: 0.5 });
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.0012, s * 0.0012, s * 0.05, 12), mat); stem.position.y = s * 0.025;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(s * 0.009, 24, 16), mat); head.position.y = s * 0.05;
-  const ring = new THREE.Mesh(new THREE.RingGeometry(s * 0.004, s * 0.007, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, depthTest: false }));
-  ring.rotation.x = -Math.PI / 2; ring.renderOrder = 2;
-  pin = new THREE.Group(); pin.add(stem, head, ring); pin.position.set(x, h * +$('ex').value, z);
-  pin.userData = { h, noClip: true }; pin.traverse(o => { o.userData.noClip = true; o.castShadow = o !== ring; });
-  scene.add(pin);
+  const h = hBil(fx, fy), [x, z] = toScene(hereLL.lat, hereLL.lon), u = spanM * 0.055; // u = 人の高さ
+  // のっぺりした人: 下が広がった胴と丸い頭、黒い点の目だけ。色はどの地形の色の上でも見分けやすいマゼンタ
+  const pc = new THREE.Color(PIN_C).convertSRGBToLinear(); // 日陰でも沈まないよう、少し自分で光らせる
+  const mat = new THREE.MeshStandardMaterial({ color: pc, emissive: pc, emissiveIntensity: 0.35, roughness: 0.42, metalness: 0 });
+  const prof = [[0, 0], [0.25, 0], [0.265, 0.02], [0.25, 0.1], [0.215, 0.24], [0.165, 0.39], [0.115, 0.51], [0.06, 0.59], [0, 0.62]].map(([r, y]) => new THREE.Vector2(r * u, y * u));
+  const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 40), mat);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.2 * u, 40, 24), mat); head.position.y = 0.77 * u;
+  const eyeM = new THREE.MeshBasicMaterial({ color: 0x111111 }), eyes = [];
+  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.019 * u, 12, 8), eyeM); e.position.set(sx * 0.068 * u, 0.79 * u, 0.183 * u); eyes.push(e); }
+  // 足元の淡い影(白っぽい地面でも足元が分かるように)
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g2 = cv.getContext('2d'), rg = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
+  rg.addColorStop(0, 'rgba(0,0,0,.35)'); rg.addColorStop(0.6, 'rgba(0,0,0,.15)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g2.fillStyle = rg; g2.fillRect(0, 0, 64, 64);
+  const st = new THREE.CanvasTexture(cv), shade = new THREE.Mesh(new THREE.CircleGeometry(0.42 * u, 32), new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false }));
+  shade.rotation.x = -Math.PI / 2; shade.position.y = u * 0.01; shade.renderOrder = 2;
+  pin = new THREE.Group(); pin.add(shade, body, head, ...eyes); pin.position.set(x, h * +$('ex').value, z);
+  pin.userData = { h, u, noClip: true }; pin.traverse(o => { o.userData.noClip = true; o.castShadow = o === body || o === head; });
+  scene.add(pin); facePin();
+}
+const PIN_C = 0xe0218a;
+/** 人の顔を、縦の軸のまわりだけ回してカメラへ向ける */
+/** あわせて、引いて見たときも画面で小さくなりすぎない(高さ約 45px 以上)ように大きくする */
+function facePin() {
+  if (!pin || !cam) return; const p = pin.position;
+  pin.rotation.y = Math.atan2(cam.position.x - p.x, cam.position.z - p.z);
+  const px = cam.position.distanceTo(p) * Math.tan(cam.fov * Math.PI / 360) * 2 / Math.max(1, R.domElement.clientHeight); // 画面の 1px の長さ
+  pin.scale.setScalar(Math.max(1, 56 * px / pin.userData.u)); // 見下ろすと縮んで見えるので、少し大きめに取る
 }
 /** 位置情報の利用が許可済みなら、3D を作るたびに黙って現在地を取り直す(初回の許可は「現在地」ボタンで) */
 async function autoLocate() {
