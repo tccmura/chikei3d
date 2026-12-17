@@ -146,6 +146,8 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gr
 #arCross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;background:linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat;filter:drop-shadow(0 0 1.5px #000)}
 #arTop{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #arTop button{min-height:40px}
+#arLock{min-height:34px!important;padding:0 10px;font-size:13px}#arLock[aria-pressed=true]{background:#ff9f0a;border-color:#ff9f0a;color:#111;font-weight:700}
+#arTop button.arT{min-height:34px;padding:0 10px;font-size:13px;opacity:.95}#arTop button.arT[aria-pressed=false]{background:#0008;color:#fffc;border-color:#fff6;text-decoration:line-through}
 #arPos{margin-left:auto;color:#fff;font-size:13px;text-shadow:0 0 3px #000,0 0 3px #000}
 #arRead{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,20,20,.62);color:#fff;border-radius:8px;padding:6px 12px;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
 #arHint{position:absolute;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);max-width:calc(100% - 24px);background:rgba(20,20,20,.7);color:#fff;border-radius:8px;padding:7px 12px;font-size:14px;text-align:center;pointer-events:none}
@@ -351,6 +353,9 @@ td{font-variant-numeric:tabular-nums}
         <button id="arClose"><svg class="ic"><use href="#i-x"/></svg>閉じる</button>
         <button id="arTwo" aria-pressed="false" title="立っている所と、見えている目印1つで合わせ直す">位置補正</button>
         <button id="arReset">元に戻す</button>
+        <button id="arCon" class="arT" aria-pressed="true" title="等高線・稜線・流域・断面の線を出す／消す">等高線</button>
+        <button id="arRt" class="arT" aria-pressed="true" title="道筋を出す／消す">道筋</button>
+        <button id="arLock" aria-pressed="false" title="画面を触っても線が動かないようにする（ピンも立ちません）">画面ロック</button>
         <span id="arPos"></span>
       </div>
       <div id="arHint" hidden></div>
@@ -436,7 +441,7 @@ td{font-variant-numeric:tabular-nums}
         <li><b>ピンを立てる</b>　3D の地表か地図を2回続けて押すと、色付きのピンが立ちます（作った範囲の中だけ）。同じピンを2回押すと消えます。AR では光の柱で出て、山の陰の所も薄く見えます。AR の画面で景色を1回押すと、押した先の地面にピンが立ちます（何 m 先か出ます）。柱の足元を押すと消えます。
           <div class="sub">「ピンへの道筋」を押すと、今いる所（作った範囲の外なら最初のピン）からピンを全部回る道筋を、3D・地図・AR に出します。「出発を選ぶ」を押して 3D か地図を押すと、そこから出発にできます（電波のあるうちに道筋を作っておけます）。通る中で一番きつい勾配がなるべく緩くなる道を選び、その中で一番短い道にします。色は勾配（緑 10°未満・黄 〜20°・橙 〜30°・赤 30°以上）です。地面の形だけで決めるので、藪・川・崖の小さな段差・道や柵は入っていません。</div></li>
         <li><b>AR で景色に重ねる</b>（スマホ）　「AR」を押すと、カメラの景色に等高線（計曲線は黄色と標高の数字）・流域・谷筋・断面（地面の下は半透明の壁）を重ねます。中央の十字の先の標高と水平距離が下に出ます。
-          <div class="sub">ずれていたら画面をなぞって、水色の線（いる所から見た稜線）を実際の稜線に重ねます。2本指で大きさを合わせます。立っている所はふだん GPS で決まります。近くを合わせたいときは「位置補正」で、立っている所（GPS のままでも可）と、見えている目印1つを地図で押します。押した所に印が出るので、よければ「決定」を押します。作った範囲の外の地形は入りません。</div></li>
+          <div class="sub">ずれていたら画面をなぞって、水色の線（いる所から見た稜線）を実際の稜線に重ねます。2本指で大きさを合わせます。立っている所はふだん GPS で決まります。近くを合わせたいときは「位置補正」で、立っている所（GPS のままでも可）と、見えている目印1つを地図で押します。押した所に印が出るので、よければ「決定」を押します。作った範囲の外の地形は入りません。上の「等高線」「道筋」で線を出す・消すを切り替えられます（両方消すとピンだけ）。合わせたあとは「画面ロック」を押しておくと、うっかり画面に触っても線が動きません。</div></li>
         <li><b>次に開いたとき</b>　最後に作った地形は、この端末に残ります。次に開くと、ピン・道筋・流域・表示の設定もそのままで出ます（一度電波のある所で開いておけば、このページごと電波がなくても開けます。地図・航空写真・重ね図の絵は、電波がないと出ません）。「情報・書き出し」の「この地形を保存」を押すと、いくつでも残せて、一覧から開けます（名前は押して変えられます）。「送る」で、ほかの人に渡せます。<b>リンク</b>は、受け取った人が電波のある所で開くと同じ地形を作り、その人のスマホに保存します。<b>ファイル</b>は地形ごと入っていて、受け取った人は「送られてきたファイルから開く」で取り込みます（電波は要りません）。</li>
         <li><b>書き出す</b>　この画面の「書き出し」から、AutoCAD 用の DXF や点の一覧 CSV を保存します。</li>
       </ol>
@@ -545,7 +550,7 @@ if (map) {
     navigator.geolocation.getCurrentPosition(p => {
       a.classList.remove('busy');
       const ll = [p.coords.latitude, p.coords.longitude], acc = Math.round(p.coords.accuracy);
-      hereLL = { lat: ll[0], lon: ll[1], acc }; updatePin();
+      hereLL = { lat: ll[0], lon: ll[1], acc }; updatePin(); hereChanged();
       if (here) here.forEach(o => o.remove());
       here = [L.circle(ll, { radius: acc, color: '#1a73e8', weight: 1, fillOpacity: 0.12, interactive: false }).addTo(map),
               L.circleMarker(ll, { radius: 7, color: '#fff', weight: 2, fillColor: '#1a73e8', fillOpacity: 1, interactive: false }).addTo(map)];
@@ -1162,6 +1167,13 @@ function toScene(lat, lon) { const [X, Y] = bl2xy(lat, lon, +$('zone').value); r
 
 /* ---------- 現在地のピン ---------- */
 let hereLL = null, pin = null;
+/** 今いる所がわかった・変わった: 今いる所から出す道筋を引き直す(開き直した直後は GPS が間に合わず、最初のピンからや範囲の外になっていた) */
+function askHere() {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(p => { hereLL = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy }; updatePin(); hereChanged(); },
+    () => { if (ROUTE && ROUTE.waitHere) { ROUTE = { err: '今いる所がわかりませんでした。「出発を変える」で出発を決めてください' }; drawRoute(); } }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+}
+function hereChanged() { if (!ROUTE || START || !PINS.length || !mesh) return; if (ROUTE.err || !ROUTE.fromHere) routeRun(); }
 function updatePin() {
   if (pin) { scene.remove(pin); pin.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); pin = null; }
   if (!mesh || !hereLL) return;
@@ -1202,7 +1214,7 @@ async function autoLocate() {
   if (!navigator.geolocation || !navigator.permissions || !window.isSecureContext) return;
   try {
     const st = await navigator.permissions.query({ name: 'geolocation' }); if (st.state !== 'granted') return;
-    navigator.geolocation.getCurrentPosition(p => { hereLL = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy }; updatePin(); }, () => {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+    navigator.geolocation.getCurrentPosition(p => { hereLL = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy }; updatePin(); hereChanged(); }, () => {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   } catch (e) {}
 }
 
@@ -1337,7 +1349,7 @@ async function routeRun() {
   routeUI('busy'); await new Promise(r => setTimeout(r, 30)); if (tok !== routeTok) return;
   const R = routeGrid(), here = START && pinInModel(START.lat, START.lon) ? START : hereLL && pinInModel(hereLL.lat, hereLL.lon) ? hereLL : null;
   const pts = (here ? [{ lat: here.lat, lon: here.lon, here: true }] : []).concat(PINS.map(p => ({ lat: p.lat, lon: p.lon, color: p.color })));
-  if (pts.length < 2) { ROUTE = { err: '今いる所が作った範囲の外です。ピンを2本以上立てると、その間の道筋を出します' }; drawRoute(); return; }
+  if (pts.length < 2) { ROUTE = { err: START || hereLL ? '今いる所が作った範囲の外です。ピンを2本以上立てるか、「出発を変える」で出発を決めてください' : '今いる所を調べています（GPS がつかめたら道筋を出します）', waitHere: !START && !hereLL }; drawRoute(); if (ROUTE.waitHere) askHere(); return; }
   const cells = pts.map(p => rgCell(R, p.lat, p.lon)); if (cells.some(c => c < 0)) { ROUTE = { err: '道筋を出せない所にピンがあります' }; drawRoute(); return; }
   const n = pts.length, th = [...Array(n)].map(() => new Float64Array(n)), len = [...Array(n)].map(() => new Float64Array(n)), path = [...Array(n)].map(() => Array(n));
   for (let i = 0; i < n; i++) {
@@ -1426,7 +1438,7 @@ function routeUI(state) {
   const hd = document.createElement('div'); hd.className = 'rh';
   const t = document.createElement('b'); t.textContent = '道筋'; hd.appendChild(t);
   const sp = document.createElement('span'); sp.className = 'sub'; sp.textContent = ROUTE.err ? '' : ROUTE.from; hd.appendChild(sp);
-  if (!ROUTE.err) hd.appendChild(btn('出発を変える', () => { buzz(8); setStartPick(true); }, 'sm'));
+  hd.appendChild(btn('出発を変える', () => { buzz(8); setStartPick(true); }, 'sm'));
   const x = btn('', () => { routeTok++; ROUTE = null; drawRoute(); }, 'bx'); x.innerHTML = '<svg class="ic"><use href="#i-x"/></svg>'; x.title = '道筋を消す'; hd.appendChild(x); box.appendChild(hd);
   if (ROUTE.err) { const d = document.createElement('div'); d.className = 'warn'; d.textContent = ROUTE.err; box.appendChild(d); return; }
   const nr = document.createElement('div'); nr.className = 'nums';
@@ -1516,7 +1528,7 @@ function arPose() {
   arEul.set(s.b * RAD, (s.a + AR.decl) * RAD, -s.g * RAD, 'YXZ');
   arQT.setFromEuler(arEul).multiply(arQ1).multiply(arQ0.setFromAxisAngle(arZee, -arScreenAng() * RAD));
   arQT.premultiply(arQA.setFromAxisAngle(arYax, AR.yaw)).multiply(arQA.setFromAxisAngle(arXax, AR.pitch));
-  if (!AR.qOk) { arCam.quaternion.copy(arQT); AR.qOk = true; } else arCam.quaternion.slerp(arQT, 0.35); // 手ぶれをならす
+  if (!AR.qOk) { arCam.quaternion.copy(arQT); AR.qOk = true; } else arCam.quaternion.slerp(arQT, 0.6); // 手ぶれをならす(強くすると、振ったときに線が遅れてついてくる)
 }
 /** 画角: 映像は画面いっぱいに切り取って映す(object-fit: cover)ので、その切り取りに合わせる */
 function arResize() {
@@ -1606,13 +1618,15 @@ function arSky() {
     if (p && prev && Math.abs(p[3] - prev[3]) < 0.25 * Math.min(p[3], prev[3])) pos.push(prev[0], prev[1], prev[2], p[0], p[1], p[2]); // 別の尾根へ飛ぶ所はつながない
     prev = p;
   }
-  AR.sky = arSeg(pos, 0x22e6ff, 2.5, { depthTest: false }, arScene); if (AR.sky) AR.sky.renderOrder = 6;
+  AR.sky = arSeg(pos, 0x22e6ff, 2.5, { depthTest: false }, arScene); if (AR.sky) AR.sky.renderOrder = 6; arVis();
 }
 /** 立っている所を変える(GPS か、地図で指定) */
-async function arSetPos(lat, lon, acc, manual) {
+async function arSetPos(lat, lon, acc, manual, fromWatch) {
   const [x, z] = toScene(lat, lon), moved = AR.x == null ? Infinity : Math.hypot(x - AR.x, z - AR.z);
-  AR.x = x; AR.z = z; AR.lat = lat; AR.lon = lon;
   $('arPos').textContent = manual ? '位置: 地図で指定' : `GPS ±${Math.round(acc)}m`;
+  // GPS のふらつき(誤差の内の動き。3〜15m)では立っている所を動かさない。近くのピンや線が揺れて見えるのを防ぐ
+  if (fromWatch && AR.eye != null && moved < Math.max(3, Math.min(acc || 0, 15))) return;
+  AR.x = x; AR.z = z; AR.lat = lat; AR.lon = lon;
   if (moved < 0.5 && AR.eye != null) return;
   const tok = AR.posTok = (AR.posTok || 0) + 1, h = await arGroundAt(lat, lon);
   if (tok !== AR.posTok || !AR.on) return;
@@ -1672,28 +1686,36 @@ function arBuildPins() {
   // 道筋: 地面の上 0.5m、勾配の色。陰の所も薄く透かす
   if (ROUTE && ROUTE.P) { const P = ROUTE.P;
     for (let k = 1; k < P.length; k++) { const c = slopeCol(P[k].cd), a = P[k - 1], b = P[k], [ax, az] = toScene(a.lat, a.lon), [bx, bz] = toScene(b.lat, b.lon); AR.rt = AR.rt || {}; (AR.rt[c] = AR.rt[c] || []).push(ax, hBil(a.fx, a.fy) + 0.5, az, bx, hBil(b.fx, b.fy) + 0.5, bz); }
-    for (const [c, pos] of Object.entries(AR.rt || {})) { arSeg(pos, c, 6, {}, AR.pins); const o = arSeg(pos, c, 4, { depthTest: false, opacity: 0.35 }, AR.pins); if (o) o.renderOrder = 5; }
+    const rt = new THREE.Group(); rt.userData.route = true; AR.pins.add(rt);
+    for (const [c, pos] of Object.entries(AR.rt || {})) { arSeg(pos, c, 6, {}, rt); const o = arSeg(pos, c, 4, { depthTest: false, opacity: 0.35 }, rt); if (o) o.renderOrder = 5; }
     AR.rt = null; }
 }
 /** 柱をいつもこちらへ向け、遠くても細くなりすぎないようにする */
 function arPinsFrame() {
   if (!AR.pins) return; const c = arCam.position;
-  for (const one of AR.pins.children) {
-    // 遠いほど細く・小さく見せる(遠くても消えない太さは残す)。幅 2m+距離の1.2%: 20m で画面の約1割、1km で細い線
-    const d = Math.hypot(one.position.x - c.x, one.position.z - c.z), w = 2 + d * 0.012, H = Math.max(300, d * 0.3), ry = Math.atan2(c.x - one.position.x, c.z - one.position.z);
+  for (const one of AR.pins.children) { if (one.userData.route) continue;
+    // 遠いほど細く・小さく見せる(遠くても見失わない太さは残す)。幅 3m+距離の2.2%: 25m で約100px、150m で約30px、1km で約18px(本人「細すぎる」)
+    const d = Math.hypot(one.position.x - c.x, one.position.z - c.z), w = 3 + d * 0.022, H = Math.max(300, d * 0.3), ry = Math.atan2(c.x - one.position.x, c.z - one.position.z);
     const ds = Math.min(0.045, Math.max(0.014, 0.035 * Math.sqrt(150 / Math.max(d, 1))));
     for (const b of one.children) if (b.userData.beam) { b.scale.set(w, H, 1); b.rotation.y = ry; } else if (b.isSprite) b.scale.set(ds, ds, 1);
   }
 }
+/** 等高線・道筋の出す／消す(ピンはいつも出す) */
+function arVis() {
+  const c = store.get('arCon', true), r = store.get('arRt', true);
+  if (AR.lines) AR.lines.visible = c; if (AR.sky) AR.sky.visible = c;
+  if (AR.pins) for (const o of AR.pins.children) if (o.userData.route) o.visible = r;
+}
 function arFrame() {
-  arPose(); arPinsFrame();
+  arPose(); arPinsFrame(); arVis();
   const now = performance.now(); if (!AR.readT || now - AR.readT > 200) { AR.readT = now; arRead(); }
   R.render(arScene, arCam);
 }
 /* 指: 1本でなぞる=方位と上下、2本でつまむ=画角。2点で合わせる時は、短く押すと目印を拾う */
 function arTouchSetup() {
   const el = $('arTouch'), P = new Map(); let pinch = null, down = null;
-  el.addEventListener('pointerdown', e => { try { el.setPointerCapture(e.pointerId); } catch (x) {} P.set(e.pointerId, [e.clientX, e.clientY]); down = P.size === 1 ? [e.clientX, e.clientY, performance.now()] : null;
+  el.addEventListener('pointerdown', e => { if (store.get('arLock', false) && !AR.two) { arMsg('画面ロック中です。線を動かす・ピンを立てるときは「画面ロック」を外してください', 2500); return; } // 知らない間に触って合わせがずれるのを防ぐ
+    try { el.setPointerCapture(e.pointerId); } catch (x) {} P.set(e.pointerId, [e.clientX, e.clientY]); down = P.size === 1 ? [e.clientX, e.clientY, performance.now()] : null;
     if (P.size === 2) { const [a, b] = [...P.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: AR.zoom }; } });
   el.addEventListener('pointermove', e => {
     const q = P.get(e.pointerId); if (!q) return; const dx = e.clientX - q[0], dy = e.clientY - q[1]; P.set(e.pointerId, [e.clientX, e.clientY]);
@@ -1824,7 +1846,7 @@ async function arStart(test) {
   const v = $('arVid'); v.srcObject = stream; if (stream) { v.onloadedmetadata = arResize; v.play().catch(() => {}); }
   arResize();
   window.addEventListener('deviceorientationabsolute', arAbs); window.addEventListener('deviceorientation', arRel); window.addEventListener('resize', arResize);
-  if (!test && navigator.geolocation) AR.watch = navigator.geolocation.watchPosition(p => { AR.gps = p.coords; if (!AR.manual) arSetPos(p.coords.latitude, p.coords.longitude, p.coords.accuracy, false); },
+  if (!test && navigator.geolocation) AR.watch = navigator.geolocation.watchPosition(p => { AR.gps = p.coords; if (!AR.manual) arSetPos(p.coords.latitude, p.coords.longitude, p.coords.accuracy, false, true); },
     () => arMsg('現在地を取れませんでした。「位置補正」で立っている所を地図で押せます', 0), { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
   if (hereLL) arSetPos(hereLL.lat, hereLL.lon, hereLL.acc || 0, false);
   arMsg('ずれていたら、画面をなぞって水色の線を山の稜線に重ねます（2本指で大きさ）', 7000);
@@ -1846,6 +1868,12 @@ $('arClose').onclick = arStop;
 $('arReset').onclick = () => { AR.yaw = AR.pitch = 0; AR.zoom = 1; store.set('arZoom', 1); arResize(); AR.manual = false; arTwo(null);
   if (AR.gps) arSetPos(AR.gps.latitude, AR.gps.longitude, AR.gps.accuracy, false); arMsg('センサーと GPS の値に戻しました', 2500); };
 $('arTwo').onclick = () => arTwo(AR.two ? null : 'self');
+$('arLock').setAttribute('aria-pressed', String(store.get('arLock', false)));
+$('arLock').onclick = () => { const v = !store.get('arLock', false); store.set('arLock', v); $('arLock').setAttribute('aria-pressed', String(v)); buzz(8); arMsg(v ? '画面ロックしました。触っても線は動きません' : '画面ロックを外しました', 2000); };
+for (const [id, k] of [['arCon', 'arCon'], ['arRt', 'arRt']]) {
+  $(id).setAttribute('aria-pressed', String(store.get(k, true)));
+  $(id).onclick = () => { const v = !store.get(k, true); store.set(k, v); $(id).setAttribute('aria-pressed', String(v)); buzz(6); arVis(); };
+}
 // 位置補正の最初の段: 立っている所は GPS のままにして、目印の段へ
 $('arOk').onclick = arOk;
 $('arGpsKeep').onclick =() => { if (!AR.gps) return; AR.manual = false; arSetPos(AR.gps.latitude, AR.gps.longitude, AR.gps.accuracy, false); arTwo('cam'); };
@@ -3140,7 +3168,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 for (const id of ['skin', 'ex', 'cOn', 'cInt']) $(id).addEventListener('change', saveState);
 
 window.T3 = {
-  ar: { start: () => arStart(true), stop: arStop, feed(a, b, g) { AR.sens = { a, b, g }; }, pos: (lat, lon) => arSetPos(lat, lon, 0, true), get S() { return AR; }, cam: () => arCam,
+  ar: { start: () => arStart(true), stop: arStop, feed(a, b, g) { AR.sens = { a, b, g }; }, pos: (lat, lon) => arSetPos(lat, lon, 0, true), gps: (lat, lon, acc) => arSetPos(lat, lon, acc, false, true), get S() { return AR; }, cam: () => arCam,
     ground: (x, z) => arGround(x, z), tap: arTap, two: arTwo, ok: arOk, twoMap: (lat, lon) => arTwoMap({ lat, lng: lon }), get scene() { return arScene; } },
   bl2xy, planFor, select(s, w, nn, e) { if (rect) rect.remove(); const b = L.latLngBounds([s, w], [nn, e]); rect = L.rectangle(b, { color: '#d0331a', weight: 2, fillOpacity: 0.08, interactive: false }).addTo(map); map.invalidateSize(); map.fitBounds(b); setBounds(b); },
   build, dxfParts, csvParts, contourDxfParts, get CN() { return CN; }, get BASINS() { return BASINS; },
