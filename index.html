@@ -1229,8 +1229,8 @@ function pinInModel(lat, lon) {
   if (!pIn(Math.min(G.GW - 1, Math.max(0, Math.round(fx))), Math.min(G.GH - 1, Math.max(0, Math.round(fy))))) return null;
   return { fx, fy, h: hBil(fx, fy) };
 }
-const pinIcon = c => L.divIcon({ className: 'mapPin', iconSize: [26, 36], iconAnchor: [13, 35],
-  html: `<svg viewBox="0 0 26 36" width="26" height="36"><path d="M13 35S2 21 2 12.5a11 11 0 0 1 22 0C24 21 13 35 13 35z" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="13" cy="12.5" r="4.2" fill="#fff"/></svg>` });
+const pinIcon = c => (c = PIN_COLS.includes(c) ? c : PIN_COLS[0], L.divIcon({ className: 'mapPin', iconSize: [26, 36], iconAnchor: [13, 35],
+  html: `<svg viewBox="0 0 26 36" width="26" height="36"><path d="M13 35S2 21 2 12.5a11 11 0 0 1 22 0C24 21 13 35 13 35z" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="13" cy="12.5" r="4.2" fill="#fff"/></svg>` }));
 function addPin(lat, lon) {
   const used = PINS.map(p => p.color), color = PIN_COLS.find(c => !used.includes(c)) || PIN_COLS[PINS.length % PIN_COLS.length];
   PINS.push({ lat, lon, color }); buzz(10); drawPins(); if (ROUTE) routeRun();
@@ -3007,8 +3007,22 @@ function stateNow() {
 /** 変わるたびに少し待ってまとめて残す(次に開いたとき用) */
 function saveState() { if (restoring || !G) return; clearTimeout(stateT); stateT = setTimeout(saveStateNow, 400); }
 function saveStateNow() { if (restoring || !G) return; clearTimeout(stateT); IDB.put('state', stateNow()).catch(() => {}); }
+/** 外から来た状態(リンク・ファイル・保存)を確かめる: 色は決まった色だけ、位置は数字だけ通す */
+const isNum = v => typeof v === 'number' && isFinite(v);
+const okLL = p => p && isNum(p.lat) && isNum(p.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180;
+function cleanState(st) {
+  if (!st || typeof st !== 'object') return null;
+  const arr = v => Array.isArray(v) ? v : [], n3 = v => Array.isArray(v) && v.length === 3 && v.every(isNum);
+  const pins = arr(st.pins).filter(okLL).slice(0, 50).map((p, i) => ({ lat: p.lat, lon: p.lon, color: PIN_COLS.includes(p.color) ? p.color : PIN_COLS[i % PIN_COLS.length] }));
+  return { pins, start: okLL(st.start) ? { lat: st.start.lat, lon: st.start.lon } : null, route: !!st.route,
+    basins: arr(st.basins).filter(okLL).slice(0, 50).map(b => ({ lat: b.lat, lon: b.lon })),
+    skin: typeof st.skin === 'string' && /^\w+$/.test(st.skin) ? st.skin : null, ex: isNum(+st.ex) && st.ex !== '' && st.ex != null ? String(+st.ex) : null,
+    cOn: st.cOn == null ? null : !!st.cOn, cInt: typeof st.cInt === 'string' ? st.cInt : null,
+    cam: st.cam && n3(st.cam.p) && n3(st.cam.t) ? { p: st.cam.p, t: st.cam.t } : null, savedId: typeof st.savedId === 'string' ? st.savedId : null };
+}
 /** 地形と状態を開く(前回の続き・保存した地形) */
 async function openTerrain(D, st, msg) {
+  st = cleanState(st);
   restoring = true;
   try {
     if (AR.on) arStop(); if (cutMode) setCutMode(false); if (basinMode) setBasinMode(false); if (startPick) setStartPick(false);
@@ -3128,7 +3142,7 @@ async function openShared() {
   if (!navigator.onLine) { showTab('map'); pinHint('送られてきた地形を作るには電波が要ります。電波のある所でリンクを開き直してください'); return true; }
   const b = L.latLngBounds([d.bb.S, d.bb.W], [d.bb.N, d.bb.E]); if (rect) rect.remove();
   rect = d.poly ? L.polygon(d.poly, LASSOST).addTo(map) : L.rectangle(b, SELST).addTo(map); map.fitBounds(b); setBounds(b, d.poly);
-  const st = d.st || {}; restoring = true;
+  const st = cleanState(d.st) || cleanState({}); if (typeof d.n !== 'string') d.n = null; else d.n = d.n.slice(0, 60); restoring = true;
   try { PINS = st.pins || []; START = st.start || null; BASINS = []; ROUTE = null; CUR_SAVED = null;
     const g0 = G; await build(); if (G === g0) throw new Error('build'); await applyState(st); }
   catch (x) { restoring = false; pinHint('地形を作れませんでした。電波のある所でリンクを開き直してください'); return true; }
@@ -3156,8 +3170,8 @@ async function openFile(f) {
     if (hd.app !== 'chikei3d' || hd.v !== 1) throw 0;
     const T = Object.assign({}, hd.meta); for (const [k, [o, l]] of Object.entries(hd.at)) T[k] = buf.slice(base + o, base + o + l);
     if (!await unpackTerrain(T)) throw 0;
-    const id = 't' + Date.now().toString(36), e = { id, name: hd.name || f.name.replace(/\.chikei$/, ''), at: Date.now(), size: hd.size || sizeOf(T.bb), mpp: hd.mpp };
-    await IDB.put('sv:' + id, { terrain: T, state: hd.state || {} }); SAVED.unshift(e); await IDB.put('savedList', SAVED);
+    const id = 't' + Date.now().toString(36), e = { id, name: String(typeof hd.name === 'string' && hd.name ? hd.name : f.name.replace(/\.chikei$/, '')).slice(0, 60), at: Date.now(), size: typeof hd.size === 'string' ? hd.size.slice(0, 40) : sizeOf(T.bb), mpp: isNum(hd.mpp) ? hd.mpp : null };
+    await IDB.put('sv:' + id, { terrain: T, state: cleanState(hd.state) || cleanState({}) }); SAVED.unshift(e); await IDB.put('savedList', SAVED);
     await openSaved(id); pinHint(`「${e.name}」を開いて、このスマホに保存しました`);
   } catch (x) { pinHint('このファイルは開けませんでした（地形3D で送ったファイルを選んでください）'); }
 }
