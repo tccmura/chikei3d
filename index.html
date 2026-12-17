@@ -77,6 +77,8 @@ input[type=search],.ctl select,.row select{border:1px solid var(--btnBd)!importa
 #sectSvg .ax{fill:var(--sub);font-size:11px}
 #sectSvg .gl{stroke:var(--line)}
 #p3d.cut .compass,#p3d.cut #readout{bottom:var(--sectH,194px)}
+.compass.arBtn{bottom:74px;font-size:16px;font-weight:700;letter-spacing:.02em}
+#p3d.cut .compass.arBtn{bottom:calc(var(--sectH,194px) + 62px)}
 #cutHint{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);max-width:calc(100% - 20px);background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid #d0331a;border-radius:8px;padding:6px 12px;font-size:14px;text-align:center;z-index:2;pointer-events:none}
 #cutHint[hidden]{display:none}
 #basinBox{position:absolute;right:12px;bottom:128px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:8px;padding:2px 2px 2px 10px;font-size:14px;font-variant-numeric:tabular-nums;z-index:2}
@@ -120,6 +122,19 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gr
 @keyframes tagPop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
 .ctl input[type=range]{width:110px}
 .ctl select{min-height:36px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:2px 6px}
+#ar{position:fixed;inset:0;z-index:2000;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#ar[hidden]{display:none}
+#arVid,#arGL,#arGL canvas,#arTouch{position:absolute;inset:0;width:100%;height:100%}
+#arVid{object-fit:cover}
+#arCross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;background:linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat;filter:drop-shadow(0 0 1.5px #000)}
+#arTop{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#arTop button{min-height:40px}
+#arPos{margin-left:auto;color:#fff;font-size:13px;text-shadow:0 0 3px #000,0 0 3px #000}
+#arRead{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,20,20,.62);color:#fff;border-radius:8px;padding:6px 12px;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+#arHint{position:absolute;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);max-width:calc(100% - 24px);background:rgba(20,20,20,.7);color:#fff;border-radius:8px;padding:7px 12px;font-size:14px;text-align:center;pointer-events:none}
+#arMapBox{position:absolute;left:0;right:0;bottom:0;height:55%;border-top:2px solid #fff;background:#ddd}
+#arMapBox[hidden]{display:none}
+#arMap{position:absolute;inset:0}
 #readout{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 92px);background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;font-variant-numeric:tabular-nums;display:none}
 #prog{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,80%);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:none;text-align:center}
 #prog .track{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}
@@ -177,7 +192,7 @@ td{font-variant-numeric:tabular-nums}
   body[data-tab=out] #pOut{display:block}
   .ctl input[type=range]{width:64px}
   .ctl{gap:6px 8px}
-  .seg button{padding:0 8px}
+  .seg button{padding:0 6px}
   h1 .mk{width:22px;height:22px}
 }
 </style>
@@ -229,7 +244,7 @@ td{font-variant-numeric:tabular-nums}
     <div class="ctl" id="ctl" hidden>
       <label>高さ <input type="range" id="ex" min="1" max="5" step="0.5" value="1"> <span id="exv">1倍</span></label>
       <span class="seg" id="skinSeg" role="group" aria-label="色"></span>
-      <label hidden>色 <select id="skin"><option value="hyp">標高の段彩</option><option value="slope">傾斜（赤）</option><option value="photo">航空写真</option><option value="cont">等高線だけ</option><option value="water">水の集まり</option></select></label>
+      <label hidden>色 <select id="skin"><option value="hyp">標高の段彩</option><option value="slope">傾斜（赤）</option><option value="photo">航空写真</option><option value="ovl">地図で重ねた図（主題図・災害の区域）</option><option value="cont">等高線だけ</option><option value="water">水の集まり</option></select></label>
       <label><input type="checkbox" id="cOn"> 等高線</label>
       <label>間隔 <select id="cInt" aria-label="等高線の間隔"><option value="auto">自動</option></select></label>
       <button id="bFit"><svg class="ic"><use href="#i-fit"/></svg>全体を見る</button>
@@ -239,6 +254,7 @@ td{font-variant-numeric:tabular-nums}
       <button id="bDry" hidden title="たまった水を消す"><svg class="ic"><use href="#i-x"/></svg>水を消す</button>
     </div>
     <button id="compass" class="compass" hidden title="方位（押すと北を上にします）" aria-label="方位。押すと北を上にします"><svg viewBox="-20 -20 40 40" aria-hidden="true"><g id="compN"><path d="M0 -14 L4.5 0 L-4.5 0Z" fill="#d0331a"/><path d="M0 14 L4.5 0 L-4.5 0Z" fill="currentColor" opacity=".5"/><text x="0" y="-15.5" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor">N</text></g></svg></button>
+    <button id="bAR" class="compass arBtn" hidden title="カメラの景色に等高線などを重ねる" aria-label="AR（カメラの景色に重ねる）">AR</button>
     <div id="sect" hidden>
       <div class="hd"><b>断面</b><span id="sectInfo"></span><span class="sp"></span>
         <button id="bFlip" title="切った反対側を残す"><svg class="ic"><use href="#i-flip"/></svg>反対側</button>
@@ -249,6 +265,21 @@ td{font-variant-numeric:tabular-nums}
     <div id="readout"></div>
     <div id="cutHint" hidden></div>
     <div id="basinBox" hidden></div>
+    <div id="ar" hidden>
+      <video id="arVid" playsinline muted autoplay></video>
+      <div id="arGL"></div>
+      <div id="arTouch"></div>
+      <div id="arCross"></div>
+      <div id="arTop">
+        <button id="arClose"><svg class="ic"><use href="#i-x"/></svg>閉じる</button>
+        <button id="arTwo" aria-pressed="false">2点で合わせる</button>
+        <button id="arReset">元に戻す</button>
+        <span id="arPos"></span>
+      </div>
+      <div id="arHint" hidden></div>
+      <div id="arRead"></div>
+      <div id="arMapBox" hidden><div id="arMap"></div></div>
+    </div>
     <div id="prog"><div id="progT">準備中</div><div class="track"><div class="fill" id="progF"></div></div></div>
   </section>
 
@@ -263,12 +294,16 @@ td{font-variant-numeric:tabular-nums}
           <div class="sub">狭い範囲（パソコン 5km、スマホ 3km 四方まで）は 1m ごとの標高で作ります。広いほど粗くなります。</div></li>
         <li><b>3D を見る</b>　ドラッグで回転、右ドラッグ（2本指）で移動、ホイール（指でつまむ）で拡大・縮小。
           <div class="sub">地表を押すと、その点の標高と座標が出ます。右下の方位の印を押すと北が上になります。「高さ」で起伏を強調できます。</div></li>
+        <li><b>主題図・災害の区域を重ねる</b>　地図の右上の切り替えで、治水地形分類図・土地条件図・明治期の低湿地・活断層図・洪水浸水想定・土砂災害警戒区域を重ねます（いくつでも）。3D は色の「重ね図」で、同じ図を地形に貼ります。
+          <div class="sub">凡例: <a href="https://www.gsi.go.jp/bousaichiri/fc_index.html" target="_blank" rel="noopener">治水地形分類図</a>・<a href="https://maps.gsi.go.jp/legend/lcm25k_2012/lc_legend.pdf" target="_blank" rel="noopener">土地条件図</a>・<a href="https://maps.gsi.go.jp/legend/lw_legend.pdf" target="_blank" rel="noopener">明治期の低湿地</a>・<a href="https://www.gsi.go.jp/bousaichiri/afm.html" target="_blank" rel="noopener">活断層図</a>・<a href="https://disaportal.gsi.go.jp/hazardmapportal/hazardmap/copyright/img/shinsui_legend3.png" target="_blank" rel="noopener">洪水浸水想定</a>・<a href="https://disaportal.gsi.go.jp/hazardmapportal/hazardmap/copyright/img/dosha_keikai.png" target="_blank" rel="noopener">土砂災害警戒区域</a>。図が作られていない地域では何も出ません。</div></li>
         <li><b>断面を見る</b>　「断面」を押して、3D の地表を2か所押すか、地図に線を引きます。
           <div class="sub">下のグラフをなぞると、3D の切り口にも同じ位置が線で出ます。グラフで斜面の上端と下端を順にタップすると、その間の勾配（1:n と %）が出ます。</div></li>
         <li><b>水の流れを見る</b>　「雨」を押すと雨が降り、水が谷を流れてくぼ地にたまります（早送り）。もう一度押すと雨が止み、水は流れ続けます。「水を消す」で元に戻ります。
           <div class="sub">色の「水」では、雨水が集まる谷筋を青い筋で、たまるくぼ地を水色で表示します。地表を押すと、水深や、そこへ集まる面積が出ます。地面の形だけで流れを決めた目安で、側溝・水路・管渠や、しみ込む量は入っていません。</div></li>
         <li><b>流域を出す</b>　「流域」を押して、横断管の位置などを 3D の地表か地図で押すと、そこより上流で水が集まる範囲と面積が出ます。何か所でも出せます。出口の印の近く（15m 以内）をもう一度押すと消えます。
           <div class="sub">押した所は、近く（15m 以内）で一番水が集まる所に合わせます。法面や崖の途中など近くに谷が無いときは、そこから水が流れていく先の谷（100m 以内）に合わせます。地面の形だけで決めるので、側溝・管渠・盛土の下の横断管や、選んだ範囲の外の上流は入りません。書き出しの DXF に入れられます。</div></li>
+        <li><b>AR で景色に重ねる</b>（スマホ）　「AR」を押すと、カメラの景色に等高線（計曲線は黄色と標高の数字）・流域・谷筋・断面（地面の下は半透明の壁）を重ねます。中央の十字の先の標高と水平距離が下に出ます。
+          <div class="sub">ずれていたら画面をなぞって、水色の線（いる所から見た稜線）を実際の稜線に重ねます。2本指で大きさを合わせます。近くを合わせたいときは「2点で合わせる」で、立っている所と、見えている目印1つを地図で押します。作った範囲の外の地形は入りません。</div></li>
         <li><b>書き出す</b>　この画面の下の「書き出し」から、AutoCAD 用の DXF や点の一覧 CSV を保存します。</li>
       </ol>
     </details>
@@ -290,6 +325,7 @@ td{font-variant-numeric:tabular-nums}
         <button id="bCont" disabled><svg class="ic"><use href="#i-dl"/></svg>等高線 DXF</button>
       </div>
       <label class="note"><input type="checkbox" id="cBasin" checked disabled> 流域（境界・面積・谷筋）を DXF に入れる <span id="basinNote"></span></label>
+      <label class="note"><input type="checkbox" id="cLbl" checked disabled> 等高線 DXF の計曲線に標高の文字を入れる</label>
       <dl class="outs">
         <dt>DXF（AutoCAD）</dt>
         <dd>地形の面（ポリゴンメッシュ、画層 TERRAIN）。AutoCAD の X が東、Y が北、Z が標高です。点の間隔は上の「書き出しの点」のとおりです。</dd>
@@ -298,7 +334,7 @@ td{font-variant-numeric:tabular-nums}
         <dt>CSV（間引かない全点）</dt>
         <dd>元の細かさのすべての点です。範囲が広くて点が多すぎるときは押せません。</dd>
         <dt>等高線 DXF</dt>
-        <dd>1m ごとの等高線（3D ポリライン）。主曲線は画層 CONT_MAIN、5m ごとの計曲線は CONT_INDEX です。3D 画面の等高線の間隔の設定とは関係なく、いつも 1m ごとです。</dd>
+        <dd>1m ごとの等高線（3D ポリライン）。主曲線は画層 CONT_MAIN、5m ごとの計曲線は CONT_INDEX です。3D 画面の等高線の間隔の設定とは関係なく、いつも 1m ごとです。計曲線の標高の文字（高さ 2m、線に沿って約 200m ごと）は画層 CONT_TXT です。</dd>
         <dt>流域</dt>
         <dd>3D の「流域」で出した流域を、地形の DXF と等高線 DXF の両方に入れられます（入れるかは上のチェックで選びます）。境界は画層 RYUIKI、面積の文字（No.1 A=12.34ha）は RYUIKI_TXT、谷筋は TANISUJI で、どれも地面に沿う 3D ポリラインです。</dd>
       </dl>
@@ -321,6 +357,17 @@ const TS = 256, MAXT = LITE ? 100 : 256, MAXG = LITE ? 512 : 1024, MAXX = 512, C
 // 1m(ズーム17)を使う範囲の上限と、そのときの 3D の形の点数
 const KM1 = LITE ? 3 : 5, MAXT1 = LITE ? 240 : 600, MAXG1 = LITE ? 768 : 2048;
 const GSI = 'https://cyberjapandata.gsi.go.jp/xyz/';
+// 地図と 3D(色の「重ね図」)に重ねる図。上から順に重ねる。max はタイルのある一番細かいズーム
+const HZ = 'https://disaportaldata.gsi.go.jp/raster/';
+const OVL = [
+  { k: 'lcmfc2', name: '治水地形分類図', url: GSI + 'lcmfc2/{z}/{x}/{y}.png', max: 16, op: 0.7 },
+  { k: 'lcm', name: '土地条件図', url: GSI + 'lcm25k_2012/{z}/{x}/{y}.png', max: 16, op: 0.7 },
+  { k: 'swale', name: '明治期の低湿地', url: GSI + 'swale/{z}/{x}/{y}.png', max: 16, op: 0.7 },
+  { k: 'afm', name: '活断層図', url: GSI + 'afm/{z}/{x}/{y}.png', max: 16, op: 0.85 },
+  { k: 'flood', name: '洪水浸水想定（想定最大）', url: HZ + '01_flood_l2_shinsuishin_data/{z}/{x}/{y}.png', max: 17, op: 0.7, hz: 1 },
+  { k: 'kyu', name: '土砂災害警戒区域（急傾斜地）', url: HZ + '05_kyukeishakeikaikuiki/{z}/{x}/{y}.png', max: 17, op: 0.75, hz: 1 },
+  { k: 'dose', name: '土砂災害警戒区域（土石流）', url: HZ + '05_dosekiryukeikaikuiki/{z}/{x}/{y}.png', max: 17, op: 0.75, hz: 1 },
+  { k: 'jisu', name: '土砂災害警戒区域（地すべり）', url: HZ + '05_jisuberikeikaikuiki/{z}/{x}/{y}.png', max: 17, op: 0.75, hz: 1 }];
 const store = { get(k, d) { try { const v = localStorage.getItem('chikei3d.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
                 set(k, v) { try { localStorage.setItem('chikei3d.' + k, JSON.stringify(v)); } catch (e) {} } };
 const fmt = (v, d = 0) => v.toLocaleString('ja-JP', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -374,8 +421,12 @@ if (map) {
     '淡色地図': L.tileLayer(GSI + 'pale/{z}/{x}/{y}.png', { maxZoom: 18, attribution: att }),
     '航空写真': L.tileLayer(GSI + 'seamlessphoto/{z}/{x}/{y}.jpg', { maxZoom: 18, attribution: att }) };
   base[store.get('base', '標準地図')] ? base[store.get('base', '標準地図')].addTo(map) : base['標準地図'].addTo(map);
-  L.control.layers(base, null, { position: 'topright' }).addTo(map);
+  const attHz = att + '・<a href="https://disaportal.gsi.go.jp/" target="_blank" rel="noopener">ハザードマップポータルサイト</a>', ovl = {}, on0 = store.get('ovl', []);
+  for (const o of OVL) { o.layer = L.tileLayer(o.url, { maxNativeZoom: o.max, maxZoom: 18, opacity: o.op, attribution: o.hz ? attHz : att }); ovl[o.name] = o.layer; }
+  OVL.forEach(o => { if (on0.includes(o.k)) o.layer.addTo(map); });
+  L.control.layers(base, ovl, { position: 'topright' }).addTo(map);
   map.on('baselayerchange', e => store.set('base', e.name));
+  map.on('overlayadd overlayremove', () => { store.set('ovl', ovlOn().map(o => o.k)); ovlChanged(); });
   map.on('moveend', () => { const c = map.getCenter(); store.set('c', [c.lat, c.lng]); store.set('z', map.getZoom()); });
   new ResizeObserver(() => map.invalidateSize()).observe($('map'));
   // 現在地: 押すと地図をそこへ動かし、印と誤差の円を出す
@@ -729,7 +780,7 @@ async function build() {
   await new Promise(r => setTimeout(r, 30));
   makeMesh(); showInfo(); autoLocate(); buzz(15);
   $('prog').style.display = 'none'; $('bBuild').disabled = false;
-  for (const id of ['bDxf', 'bCsv', 'bCont']) $(id).disabled = false;
+  for (const id of ['bDxf', 'bCsv', 'bCont', 'cLbl']) $(id).disabled = false;
   $('bCsvAll').disabled = GW * GH > CSV_MAX;
   $('bCsvAll').title = GW * GH > CSV_MAX ? '点が多すぎるため、範囲を狭めてください' : '';
 }
@@ -783,7 +834,7 @@ function init3d() {
   new ResizeObserver(resize3d).observe($('view'));
   resize3d();
   R.localClippingEnabled = true;
-  R.setAnimationLoop(() => { ctl.update(); facePin(); if (SIM) simStep(); syncClip(); updateCompass(); R.render(scene, cam); });
+  R.setAnimationLoop(() => { if (AR.on) { arFrame(); return; } ctl.update();facePin(); if (SIM) simStep(); syncClip(); updateCompass(); R.render(scene, cam); });
   $('compass').onclick = northUp;
   R.domElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pick(e); });
   R.domElement.addEventListener('click', pick);
@@ -793,7 +844,7 @@ function init3d() {
   R.domElement.addEventListener('pointermove', e => { if (cutMode && cut3A && !cut3Busy && e.pointerType === 'mouse') { const h = hitTerrain(e, 30); cut3Draw(h && h.p); } });
 }
 function resize3d() {
-  if (!R) return; const v = $('view'), w = v.clientWidth, h = v.clientHeight; if (!w || !h) return;
+  if (!R || AR.on) return; const v = $('view'), w = v.clientWidth, h = v.clientHeight; if (!w || !h) return;
   R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
 }
 const RAMP = [[0, [56, 110, 72]], [0.16, [98, 146, 82]], [0.33, [160, 176, 98]], [0.5, [206, 186, 112]], [0.67, [184, 138, 86]], [0.84, [150, 118, 96]], [1, [196, 190, 184]]];
@@ -932,7 +983,7 @@ function makeMesh() {
   makeSkirt(pos, nx, ny);
   const bb = geo.boundingBox; spanM = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z);
   applyEx(); fit();
-  $('empty').style.display = 'none'; $('ctl').hidden = false; $('compass').hidden = false;
+  $('empty').style.display = 'none'; $('ctl').hidden = false; $('compass').hidden = false; $('bAR').hidden = !AR_OK;
   if (SKINS[$('skin').value]) loadSkin($('skin').value);
   setupInt(); drawContours();
   if (BASINS.length && BASINS[0].F.G !== G) BASINS = []; // 別の地形を作ったら流域は消す(系を変えただけなら残す)
@@ -964,7 +1015,7 @@ function fit() {
 }
 $('ex').oninput = applyEx; $('bFit').onclick = fit;
 { // 色の切り替えボタン: 隠した選択欄を動かす(処理は選択欄の onchange のまま)
-  const SH = { hyp: '段彩', slope: '傾斜', photo: '写真', cont: '等高線', water: '水' }, seg = $('skinSeg'), sk = $('skin');
+  const SH = { hyp: '段彩', slope: '傾斜', photo: '写真', ovl: '重ね図', cont: '等高線', water: '水' }, seg = $('skinSeg'), sk = $('skin');
   const pill = document.createElement('span'); pill.className = 'pill'; seg.appendChild(pill);
   // 印を選んでいるボタンの下へ。jump=true は滑らせずに置く(初めて見えた時・幅が変わった時)
   const place = jump => { const b = seg.querySelector('button[aria-pressed=true]'); if (!b || !b.offsetWidth) return;
@@ -1043,6 +1094,280 @@ async function autoLocate() {
     navigator.geolocation.getCurrentPosition(p => { hereLL = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy }; updatePin(); }, () => {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   } catch (e) {}
 }
+
+/* ---------- AR: カメラの景色に、等高線・流域・断面を重ねる ----------
+ * 位置は GPS(または地図で指定)、目の高さは地面＋1.5m、向きは方位センサー(北は偏角で真北に直す)。
+ * 地形は色を描かない遮蔽物にして、山の陰の線を隠す。ずれは指でなぞって直す(1本指=方位と上下、2本指=画角)。
+ * 2点で合わせる = 立っている所を地図で押す＋見えている目印を画面と地図の両方で押す(位置と方位が決まる) */
+const AR = { on: false, yaw: 0, pitch: 0, zoom: store.get('arZoom', 1), mats: [], tex: {} };
+const AR_EYE = 1.5, AR_FOV_LONG = 67, AR_R = LITE ? 2500 : 3000, RAD = Math.PI / 180; // 目の高さ・主カメラの長い辺の画角(26mm 相当)・等高線を出す半径
+let arScene = null, arCam = null, arMap = null;
+const loadJs = u => new Promise((ok, ng) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => ng(new Error(u)); document.head.appendChild(s); });
+/** 太い線の部品(AR のときだけ読む) */
+async function arLineLib() {
+  if (THREE.LineSegments2) return;
+  const b = 'https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/lines/';
+  for (const n of ['LineSegmentsGeometry', 'LineMaterial', 'LineSegments2']) await loadJs(b + n + '.js');
+}
+/** 磁北の偏角(西へ、度)。国土地理院 磁気図 2020.0 の近似式 */
+function magDecl(lat, lon) { const p = lat - 37, l = lon - 138; return (477.201 + 18.75 * p - 6.761 * l - 0.059 * p * p - 0.014 * p * l - 0.579 * l * l) / 60; }
+/** 3D の (x, z) → 元の格子の (fx, fy)。範囲の3隅から作る1次式(数 km の範囲なら誤差は 1m 未満) */
+function arAffine() {
+  const S = (fx, fy) => toScene(py2lat(G.py0 + fy + 0.5, G.z), px2lon(G.px0 + fx + 0.5, G.z));
+  const o = S(0, 0), a = S(G.GW - 1, 0), b = S(0, G.GH - 1);
+  const A = (a[0] - o[0]) / (G.GW - 1), C = (a[1] - o[1]) / (G.GW - 1), B = (b[0] - o[0]) / (G.GH - 1), D = (b[1] - o[1]) / (G.GH - 1), det = A * D - B * C;
+  return (x, z) => { const dx = x - o[0], dz = z - o[1]; return [(D * dx - B * dz) / det, (-C * dx + A * dz) / det]; };
+}
+/** 3D の (x, z) の地面の高さ。範囲・形の外は NaN */
+function arGround(x, z) {
+  const [fx, fy] = AR.toF(x, z); if (!(fx >= 0 && fy >= 0 && fx <= G.GW - 1 && fy <= G.GH - 1)) return NaN;
+  return pIn(Math.round(fx), Math.round(fy)) ? hBil(fx, fy) : NaN;
+}
+/** 立っている所の地面の高さ。範囲の外なら地理院の標高 API で */
+async function arGroundAt(lat, lon) {
+  const [x, z] = toScene(lat, lon), h = arGround(x, z); if (h === h) return h;
+  try { const r = await (await fetch(`https://cyberjapandata2.gsi.go.jp/general/dem/scripts/getelevation.php?lon=${lon}&lat=${lat}&outtype=JSON`)).json(); if (typeof r.elevation === 'number') return r.elevation; } catch (e) {}
+  return G.mn;
+}
+function arMsg(t, ms = 6000) { const h = $('arHint'); h.textContent = t; h.hidden = !t; clearTimeout(AR.msgT); if (t && ms) AR.msgT = setTimeout(() => { h.hidden = true; }, ms); }
+/** 3D の画面に一言(AR に入れなかった時) */
+function arFail(t) { const h = $('cutHint'); h.textContent = t; h.hidden = false; clearTimeout(AR.failT); AR.failT = setTimeout(() => { if (h.textContent === t) h.hidden = true; }, 7000); }
+/* 向き: three の DeviceOrientationControls と同じ式。alpha は北から左回り */
+const arZee = new THREE.Vector3(0, 0, 1), arYax = new THREE.Vector3(0, 1, 0), arXax = new THREE.Vector3(1, 0, 0);
+const arQ1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)), arQ0 = new THREE.Quaternion(), arQT = new THREE.Quaternion(), arQA = new THREE.Quaternion(), arEul = new THREE.Euler();
+const arScreenAng = () => (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+function arAbs(e) { if (e.alpha == null) return; AR.absSeen = true; AR.sens = { a: e.alpha, b: e.beta, g: e.gamma }; }
+function arRel(e) {
+  if (e.alpha == null) return;
+  if (e.webkitCompassHeading != null) { // iPhone: 相対の alpha を、方位計の値で北からの角度に直す(ならして使う)
+    const o = (e.alpha + e.webkitCompassHeading) * RAD, c = AR.offC;
+    AR.offC = c ? [c[0] * 0.95 + Math.cos(o) * 0.05, c[1] * 0.95 + Math.sin(o) * 0.05] : [Math.cos(o), Math.sin(o)];
+    AR.sens = { a: e.alpha - Math.atan2(AR.offC[1], AR.offC[0]) / RAD, b: e.beta, g: e.gamma };
+  } else if (!AR.absSeen) AR.sens = { a: e.alpha, b: e.beta, g: e.gamma }; // 北が分からない端末(指で合わせる)
+}
+function arPose() {
+  const s = AR.sens; if (!s) return;
+  arEul.set(s.b * RAD, (s.a + AR.decl) * RAD, -s.g * RAD, 'YXZ');
+  arQT.setFromEuler(arEul).multiply(arQ1).multiply(arQ0.setFromAxisAngle(arZee, -arScreenAng() * RAD));
+  arQT.premultiply(arQA.setFromAxisAngle(arYax, AR.yaw)).multiply(arQA.setFromAxisAngle(arXax, AR.pitch));
+  if (!AR.qOk) { arCam.quaternion.copy(arQT); AR.qOk = true; } else arCam.quaternion.slerp(arQT, 0.35); // 手ぶれをならす
+}
+/** 画角: 映像は画面いっぱいに切り取って映す(object-fit: cover)ので、その切り取りに合わせる */
+function arResize() {
+  const W = innerWidth, H = innerHeight, v = $('arVid'), vw = v.videoWidth, vh = v.videoHeight;
+  R.setSize(W, H); let vf;
+  if (vw && vh) { const f = Math.max(vw, vh) / 2 / Math.tan(AR_FOV_LONG * RAD / 2), s = Math.max(W / vw, H / vh); vf = 2 * Math.atan(H / 2 / (f * s)); }
+  else vf = 2 * Math.atan(Math.tan(AR_FOV_LONG * RAD / 2) * (H >= W ? 1 : H / W));
+  arCam.fov = 2 * Math.atan(Math.tan(vf / 2) / AR.zoom) / RAD; arCam.aspect = W / H; arCam.updateProjectionMatrix();
+  AR.mats.forEach(m => m.resolution.set(W, H));
+}
+/** 太い線(2点ずつの組) */
+function arSeg(pos, color, width, opt = {}, parent = AR.lines) {
+  if (!pos.length) return null;
+  const g = new THREE.LineSegmentsGeometry(); g.setPositions(pos);
+  const m = new THREE.LineMaterial(Object.assign({ color: new THREE.Color(color).convertSRGBToLinear(), linewidth: width, transparent: true, depthTest: true }, opt));
+  m.resolution.set(innerWidth, innerHeight); AR.mats.push(m);
+  const o = new THREE.LineSegments2(g, m); o.frustumCulled = false; parent.add(o); return o;
+}
+/** 計曲線の数字(白文字・黒縁)。画面の上でいつも同じ大きさ */
+function arLabel(t) {
+  if (!AR.tex[t]) {
+    const c = document.createElement('canvas'), g = c.getContext('2d'), fs = 40; g.font = `700 ${fs}px system-ui,sans-serif`;
+    c.width = Math.ceil(g.measureText(t).width) + 16; c.height = fs + 14; g.font = `700 ${fs}px system-ui,sans-serif`;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = 'rgba(0,0,0,.85)'; g.fillStyle = '#ffe14a';
+    g.strokeText(t, c.width / 2, c.height / 2); g.fillText(t, c.width / 2, c.height / 2);
+    const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; AR.tex[t] = { tx, r: c.width / c.height };
+  }
+  const { tx, r } = AR.tex[t], sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, sizeAttenuation: false, transparent: true, depthTest: true, toneMapped: false }));
+  sp.center.set(0.5, 0); sp.scale.set(0.04 * r, 0.04, 1); return sp;
+}
+function arDispose(o) { o.traverse(c => { if (c.geometry && c.geometry !== geo) c.geometry.dispose(); if (c.material) { const i = AR.mats.indexOf(c.material); if (i >= 0) AR.mats.splice(i, 1); c.material.dispose(); } }); }
+/** 重ねる線を作り直す(立っている所のまわり AR_R の等高線、流域・谷筋、断面) */
+function arBuildLines() {
+  if (AR.lines) { arScene.remove(AR.lines); arDispose(AR.lines); }
+  AR.lines = new THREE.Group(); arScene.add(AR.lines); AR.builtAt = [AR.x, AR.z];
+  // 等高線: 3D の画面と同じ間隔
+  if (!CN || CN.iv !== curInt()) computeContours();
+  const C = CN, pa = geo.attributes.position.array, nx = G.nx, hg = C.hg, R2 = AR_R * AR_R, main = [], idx = [];
+  const P = (e, L) => { const k = e >> 1, k2 = (e & 1) ? k + nx : k + 1, t = (L - hg[k]) / (hg[k2] - hg[k]); return [pa[k * 3] + t * (pa[k2 * 3] - pa[k * 3]), L, pa[k * 3 + 2] + t * (pa[k2 * 3 + 2] - pa[k * 3 + 2])]; };
+  const near = (p, r2) => (p[0] - AR.x) ** 2 + (p[2] - AR.z) ** 2 <= r2;
+  C.lv.forEach((L, n) => {
+    const s = C.segs[n], ix = isIndex(L, C.iv), b = ix ? idx : main;
+    for (let q = 0; q + 1 < s.length; q += 2) { const a = P(s[q], L), c = P(s[q + 1], L); if (near(a, R2)) b.push(a[0], a[1], a[2], c[0], c[1], c[2]); }
+    if (!ix) return;
+    // 計曲線の数字: 線に沿って 150m ごと、立っている所から 1.2km 以内
+    for (const { line } of chain(s)) {
+      let acc = 75, prev = null;
+      for (const e of line) { const p = P(e, L); if (prev) { acc += Math.hypot(p[0] - prev[0], p[2] - prev[2]); if (acc >= 150) { acc = 0; if (near(p, 1200 * 1200)) { const sp = arLabel(String(+L.toFixed(2))); sp.position.set(p[0], p[1] + 0.3, p[2]); AR.lines.add(sp); } } } prev = p; }
+    }
+  });
+  arSeg(main, 0xffffff, 1.4, { opacity: 0.7 }); arSeg(idx, 0xffd400, 3);
+  // 流域の境界と谷筋
+  if (BASINS.length) {
+    const F = BASINS[0].F, v = (fx, fy) => { const p = basinPt(F, fx, fy), [x, z] = toScene(p.lat, p.lon); return [x, p.h, z]; };
+    const vall = [];
+    for (const b of BASINS) {
+      const bd = [];
+      for (const r of b.rings) for (let k = 0; k < r.length; k++) { const a = v(...r[k]), c = v(...r[(k + 1) % r.length]); bd.push(...a, ...c); }
+      arSeg(bd, b.color, 4);
+      for (const l of b.valleys) for (let k = 0; k + 1 < l.length; k++) vall.push(...v(...l[k]), ...v(...l[k + 1]));
+    }
+    arSeg(vall, 0x39a0ff, 3);
+  }
+  // 断面: 地表の線と、地面の下の切り口(半透明の壁。地面を透かして見せる)
+  if (CUT && CUT.pts && CUT.forG === G) {
+    const pts = CUT.pts, ln = [], pv = [], id = [];
+    pts.forEach((p, k) => { pv.push(p.x, p.h, p.z, p.x, CUT.base, p.z); if (k && pts[k - 1].in && p.in) { ln.push(pts[k - 1].x, pts[k - 1].h, pts[k - 1].z, p.x, p.h, p.z); const a = (k - 1) * 2; id.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pv, 3)); g.setIndex(id);
+    const wall = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff8000).convertSRGBToLinear(), transparent: true, opacity: 0.28, depthTest: false, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+    wall.renderOrder = 4; AR.lines.add(wall);
+    const top = arSeg(ln, 0xff8000, 3.5, { depthTest: false }); if (top) top.renderOrder = 5; // 壁の縁も透かして見せる
+  }
+}
+/** 稜線(この位置から見た空との境)。合わせる目印。範囲の端が一番高く見える向きは描かない */
+function arSky() {
+  if (AR.sky) { arScene.remove(AR.sky); arDispose(AR.sky); AR.sky = null; }
+  const N = 720, ey = AR.eye, pos = [], maxR = spanM * 1.6; let prev = null;
+  for (let k = 0; k <= N; k++) {
+    const az = k / N * 2 * Math.PI, dx = Math.sin(az), dz = -Math.cos(az);
+    let best = -Infinity, bp = null, last = 0;
+    for (let t = 8; t < maxR; t += Math.max(2, t * 0.01)) {
+      const x = AR.x + dx * t, z = AR.z + dz * t, h = arGround(x, z);
+      if (h !== h) { if (last) break; continue; } // 範囲に入るまでは進む、出たら終わり
+      last = t; const s = (h - ey) / t; if (s > best) { best = s; bp = [x, h, z, t]; }
+    }
+    const p = bp && bp[3] < last - 30 ? bp : null;
+    if (p && prev && Math.abs(p[3] - prev[3]) < 0.25 * Math.min(p[3], prev[3])) pos.push(prev[0], prev[1], prev[2], p[0], p[1], p[2]); // 別の尾根へ飛ぶ所はつながない
+    prev = p;
+  }
+  AR.sky = arSeg(pos, 0x22e6ff, 2.5, { depthTest: false }, arScene); if (AR.sky) AR.sky.renderOrder = 6;
+}
+/** 立っている所を変える(GPS か、地図で指定) */
+async function arSetPos(lat, lon, acc, manual) {
+  const [x, z] = toScene(lat, lon), moved = AR.x == null ? Infinity : Math.hypot(x - AR.x, z - AR.z);
+  AR.x = x; AR.z = z; AR.lat = lat; AR.lon = lon;
+  $('arPos').textContent = manual ? '位置: 地図で指定' : `GPS ±${Math.round(acc)}m`;
+  if (moved < 0.5 && AR.eye != null) return;
+  const tok = AR.posTok = (AR.posTok || 0) + 1, h = await arGroundAt(lat, lon);
+  if (tok !== AR.posTok || !AR.on) return;
+  AR.eye = h + AR_EYE; arCam.position.set(x, AR.eye, z);
+  if (!AR.skyAt || Math.hypot(x - AR.skyAt[0], z - AR.skyAt[1]) > 5) { AR.skyAt = [x, z]; arSky(); }
+  if (!AR.builtAt || Math.hypot(x - AR.builtAt[0], z - AR.builtAt[1]) > 300) arBuildLines();
+  const [fx, fy] = AR.toF(x, z), far = Math.max(-fx, -fy, fx - (G.GW - 1), fy - (G.GH - 1), 0) * G.mpp;
+  if (far > 3000) arMsg('今いる所は、作った範囲から離れています（約 ' + fmt(far / 1000, 1) + ' km）');
+}
+/** 画面の中央の十字が指す地面の標高と、そこまでの水平距離 */
+function arRead() {
+  if (AR.eye == null) { $('arRead').textContent = '現在地を取得中…'; return; }
+  const o = arCam.position, d = new THREE.Vector3(0, 0, -1).applyQuaternion(arCam.quaternion), max = spanM * 1.6;
+  let t0 = 0, t = 0.5, hit = false;
+  for (; t < max; t0 = t, t += Math.max(0.5, t * 0.005)) { const h = arGround(o.x + d.x * t, o.z + d.z * t); if (h === h && o.y + d.y * t <= h) { hit = true; break; } }
+  if (!hit) { $('arRead').textContent = '十字の先に地面がありません'; return; }
+  for (let k = 0; k < 24; k++) { const m = (t0 + t) / 2, h = arGround(o.x + d.x * m, o.z + d.z * m); if (h === h && o.y + d.y * m <= h) t = m; else t0 = m; }
+  const h = arGround(o.x + d.x * t, o.z + d.z * t);
+  $('arRead').textContent = `標高 ${fmt(h, 1)} m　水平距離 ${fmt(t * Math.hypot(d.x, d.z), 0)} m`;
+}
+function arFrame() {
+  arPose();
+  const now = performance.now(); if (!AR.readT || now - AR.readT > 200) { AR.readT = now; arRead(); }
+  R.render(arScene, arCam);
+}
+/* 指: 1本でなぞる=方位と上下、2本でつまむ=画角。2点で合わせる時は、短く押すと目印を拾う */
+function arTouchSetup() {
+  const el = $('arTouch'), P = new Map(); let pinch = null, down = null;
+  el.addEventListener('pointerdown', e => { try { el.setPointerCapture(e.pointerId); } catch (x) {} P.set(e.pointerId, [e.clientX, e.clientY]); down = P.size === 1 ? [e.clientX, e.clientY, performance.now()] : null;
+    if (P.size === 2) { const [a, b] = [...P.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: AR.zoom }; } });
+  el.addEventListener('pointermove', e => {
+    const q = P.get(e.pointerId); if (!q) return; const dx = e.clientX - q[0], dy = e.clientY - q[1]; P.set(e.pointerId, [e.clientX, e.clientY]);
+    if (P.size === 1) {
+      const f = innerHeight / 2 / Math.tan(arCam.fov * RAD / 2); // 画面の中ほどで、線が指と同じだけ動く
+      AR.yaw += dx / f; AR.pitch += dy / f;
+    } else if (P.size === 2 && pinch) { const [a, b] = [...P.values()]; AR.zoom = Math.min(3, Math.max(0.5, pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d)); store.set('arZoom', AR.zoom); arResize(); }
+  });
+  const up = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId); if (P.size < 2) pinch = null;
+    if (down && P.size === 0 && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 10 && performance.now() - down[2] < 450) arTap(e.clientX, e.clientY); down = null; };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}
+/* 2点で合わせる: 立っている所(地図) → 目印(画面) → 同じ目印(地図) */
+function arTwo(step) {
+  AR.two = step; $('arTwo').setAttribute('aria-pressed', String(!!step));
+  const box = $('arMapBox');
+  if (step === 'self' || step === 'mark') {
+    box.hidden = false;
+    if (!arMap) {
+      arMap = L.map('arMap', { zoomSnap: 0.5, attributionControl: true });
+      L.tileLayer(GSI + 'seamlessphoto/{z}/{x}/{y}.jpg', { maxNativeZoom: 18, maxZoom: 20, attribution: att }).addTo(arMap);
+      arMap.on('click', e => arTwoMap(e.latlng));
+    }
+    arMap.invalidateSize(); if (step === 'self') arMap.setView([AR.lat ?? G.midLat, AR.lon ?? G.midLon], 18);
+    if (AR.gpsMk) { AR.gpsMk.remove(); AR.gpsMk = null; }
+    if (step === 'self' && AR.gps) AR.gpsMk = L.circleMarker([AR.gps.latitude, AR.gps.longitude], { radius: 6, color: '#fff', weight: 2, fillColor: '#2f6fd6', fillOpacity: 1, interactive: false }).addTo(arMap); // GPS の位置(目安)
+    arMsg(step === 'self' ? '立っている所を地図で押してください' : '同じ目印を地図で押してください', 0);
+  } else box.hidden = true;
+  if (step === 'cam') arMsg('見えている目印（電柱・建物の角など）を画面で押してください', 0);
+  if (!step) { arMsg(''); for (const k of ['selfMk', 'gpsMk']) if (AR[k]) { AR[k].remove(); AR[k] = null; } }
+}
+function arTwoMap(ll) {
+  if (AR.two === 'self') {
+    AR.manual = true; arSetPos(ll.lat, ll.lng, 0, true);
+    if (AR.selfMk) AR.selfMk.remove(); AR.selfMk = L.circleMarker(ll, { radius: 7, color: '#fff', weight: 2, fillColor: '#e0218a', fillOpacity: 1 }).addTo(arMap);
+    arTwo('cam');
+  } else if (AR.two === 'mark' && AR.markAz != null) {
+    const [x, z] = toScene(ll.lat, ll.lng), at = Math.atan2(x - AR.x, -(z - AR.z));
+    let d = AR.markAz - at; d = Math.atan2(Math.sin(d), Math.cos(d)); AR.yaw += d; // 目印が地図の向きに来るよう方位を回す
+    arTwo(null); arMsg('合わせました', 2500); buzz(10);
+  }
+}
+function arTap(cx, cy) {
+  if (AR.two !== 'cam') return;
+  const v = new THREE.Vector3(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1, 0.5).unproject(arCam).sub(arCam.position);
+  AR.markAz = Math.atan2(v.x, -v.z); buzz(8); arTwo('mark');
+}
+/** AR を始める。test=true はカメラ・センサーなしで(確かめ用) */
+async function arStart(test) {
+  if (AR.on || !mesh) return;
+  let stream = null;
+  if (!test) {
+    try { // iPhone: 向きのセンサーは、押した操作の中で許可を求める
+      if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function' && await DeviceOrientationEvent.requestPermission() !== 'granted') throw 0;
+    } catch (e) { arFail('向きのセンサーを使えませんでした。「モーションと画面の向き」へのアクセスを許可してください。'); return; }
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
+    catch (e) { arFail('カメラを使えませんでした。ブラウザの設定でカメラを許可してください。'); return; }
+  }
+  try { await arLineLib(); } catch (e) { if (stream) stream.getTracks().forEach(t => t.stop()); arFail('AR の部品を読み込めませんでした。ネットにつながっているか確かめてください。'); return; }
+  const box = $('ar'); if (box.parentNode !== document.body) document.body.appendChild(box);
+  Object.assign(AR, { on: true, test: !!test, stream, sens: null, qOk: false, absSeen: false, offC: null, x: null, z: null, eye: null, skyAt: null, builtAt: null, manual: false, two: null, yaw: 0, pitch: 0,
+    decl: magDecl(G.midLat, G.midLon), toF: arAffine(), parent: R.domElement.parentNode, next: R.domElement.nextSibling });
+  arScene = new THREE.Scene(); arCam = arCam || new THREE.PerspectiveCamera(60, 1, 1, 30000);
+  const occ = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 8 }));
+  occ.renderOrder = -1; arScene.add(occ);
+  box.hidden = false; $('arGL').appendChild(R.domElement);
+  const v = $('arVid'); v.srcObject = stream; if (stream) { v.onloadedmetadata = arResize; v.play().catch(() => {}); }
+  arResize();
+  window.addEventListener('deviceorientationabsolute', arAbs); window.addEventListener('deviceorientation', arRel); window.addEventListener('resize', arResize);
+  if (!test && navigator.geolocation) AR.watch = navigator.geolocation.watchPosition(p => { AR.gps = p.coords; if (!AR.manual) arSetPos(p.coords.latitude, p.coords.longitude, p.coords.accuracy, false); },
+    () => arMsg('現在地を取れませんでした。「2点で合わせる」で立っている所を地図で押せます', 0), { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
+  if (hereLL) arSetPos(hereLL.lat, hereLL.lon, hereLL.acc || 0, false);
+  arMsg('ずれていたら、画面をなぞって水色の線を山の稜線に重ねます（2本指で大きさ）', 7000);
+}
+function arStop() {
+  if (!AR.on) return; AR.on = false;
+  if (AR.stream) AR.stream.getTracks().forEach(t => t.stop()); $('arVid').srcObject = null;
+  if (AR.watch != null) navigator.geolocation.clearWatch(AR.watch); AR.watch = null;
+  window.removeEventListener('deviceorientationabsolute', arAbs); window.removeEventListener('deviceorientation', arRel); window.removeEventListener('resize', arResize);
+  arTwo(null); $('ar').hidden = true;
+  AR.parent.insertBefore(R.domElement, AR.next && AR.next.parentNode === AR.parent ? AR.next : null);
+  arDispose(arScene); arScene = null; AR.lines = AR.sky = null; AR.mats = [];
+  for (const k of Object.keys(AR.tex)) AR.tex[k].tx.dispose(); AR.tex = {};
+  resize3d();
+}
+const AR_OK = !!(LITE && navigator.mediaDevices && window.DeviceOrientationEvent); // スマホ・タブレットだけ(3D を作ったら出す)
+$('bAR').onclick = () => { if (!mesh) return; buzz(8); arStart(false); };
+$('arClose').onclick = arStop;
+$('arReset').onclick = () => { AR.yaw = AR.pitch = 0; AR.zoom = 1; store.set('arZoom', 1); arResize(); AR.manual = false; arTwo(null);
+  if (AR.gps) arSetPos(AR.gps.latitude, AR.gps.longitude, AR.gps.accuracy, false); arMsg('センサーと GPS の値に戻しました', 2500); };
+$('arTwo').onclick = () => arTwo(AR.two ? null : 'self');
+arTouchSetup();
 
 /* ---------- 方位の印: 北(3D の -z)が画面のどちらを向くか ---------- */
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
@@ -1410,30 +1735,51 @@ function cutClick(e) {
 }
 let cut3Busy = false;
 /* 3D に貼る画像タイル。ズームは標高より最大3段細かく(各タイルの上限まで) */
-const SKINS = { photo: { path: 'seamlessphoto', ext: 'jpg', maxZ: 18, name: '航空写真' } };
-const skinMats = {};
+// 重ね図 = 淡色地図の上に、地図で選んだ図を半透明で重ねる(下から順に描く)
+const SKINS = { photo: { name: '航空写真', layers: () => [{ url: GSI + 'seamlessphoto/{z}/{x}/{y}.jpg', max: 18, op: 1 }] },
+  ovl: { name: '重ね図', layers: () => [{ url: GSI + 'pale/{z}/{x}/{y}.png', max: 18, op: 1 }, ...ovlOn()] } };
+const skinMats = {}, skinTok = {};
+/** 地図で今重ねている図 */
+const ovlOn = () => OVL.filter(o => o.layer && map && map.hasLayer(o.layer));
+/** 重ねる図を変えたら、3D の重ね図を作り直す */
+function ovlChanged() { if (mesh && $('skin').value === 'ovl') loadSkin('ovl'); }
+let ovlHintT = 0;
 async function loadSkin(kind) {
-  const K = SKINS[kind];
-  if (skinMats[kind]) { mesh.material = skinMats[kind]; return; }
-  // 画像の大きさとタイル枚数の上限に収まる一番細かいズーム
-  const cap = Math.min(R.capabilities.maxTextureSize, LITE ? 4096 : 8192), tmax = LITE ? 100 : 400;
+  const K = SKINS[kind], Ls = K.layers(), sig = Ls.map(l => l.url).join('|'), tok = skinTok[kind] = (skinTok[kind] || 0) + 1;
+  if (kind === 'ovl' && Ls.length === 1) { // 何も重ねていない時は、どこで選ぶかを少しだけ出す
+    const h = $('cutHint'); if (h.hidden) { h.textContent = '重ねる図は、地図の右上の切り替えで選びます'; h.hidden = false; clearTimeout(ovlHintT); ovlHintT = setTimeout(() => { if (h.textContent.startsWith('重ねる図')) h.hidden = true; }, 4000); }
+  }
+  const old = skinMats[kind];
+  if (old && old.userData.sig === sig) { mesh.material = old; return; }
+  // 画像の大きさとタイル枚数の上限に収まる一番細かいズーム(図を重ねる時は1枚あたりの枚数を減らす)
+  const cap = Math.min(R.capabilities.maxTextureSize, LITE ? 4096 : 8192), tmax = Math.floor((LITE ? 100 : 400) / Math.min(Ls.length, 3));
+  K.maxZ = Math.min(...Ls.map(l => l.max));
   const span = (z, a0, n) => { const d = 2 ** (z - G.z); return Math.floor((a0 + n) * d / TS - 1e-9) - Math.floor(a0 * d / TS) + 1; };
   const lo = Math.min(K.maxZ, G.z); let z = lo;
   for (let t = Math.min(K.maxZ, G.z + 3); t > lo; t--) { const d = 2 ** (t - G.z); if (G.GW * d <= cap && G.GH * d <= cap && span(t, G.px0, G.GW) * span(t, G.py0, G.GH) <= tmax) { z = t; break; } }
   const d = 2 ** (z - G.z), X0 = G.px0 * d, Y0 = G.py0 * d, W = G.GW * d, H = G.GH * d, sc = Math.min(1, cap / Math.max(W, H));
   const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(W * sc)); c.height = Math.max(1, Math.round(H * sc));
   const g = c.getContext('2d'); g.fillStyle = '#8a8f88'; g.fillRect(0, 0, c.width, c.height);
-  const tasks = []; let done = 0;
-  for (let ty = Math.floor(Y0 / TS); ty <= Math.floor((Y0 + H - 1) / TS); ty++) for (let tx = Math.floor(X0 / TS); tx <= Math.floor((X0 + W - 1) / TS); tx++) tasks.push(async () => {
-    try { const bm = await fetchBitmap(`${GSI}${K.path}/${z}/${tx}/${ty}.${K.ext}`); if (bm) { g.drawImage(bm, (tx * TS - X0) * sc, (ty * TS - Y0) * sc, TS * sc, TS * sc); bm.close && bm.close(); } } catch (e) {}
-  });
-  photoZ = z;
+  const G0 = G, tiles = [];
+  for (let ty = Math.floor(Y0 / TS); ty <= Math.floor((Y0 + H - 1) / TS); ty++) for (let tx = Math.floor(X0 / TS); tx <= Math.floor((X0 + W - 1) / TS); tx++) tiles.push([tx, ty]);
+  if (kind === 'photo') photoZ = z;
+  const all = tiles.length * Ls.length; let done = 0;
   progress(K.name + 'を取得中', 0);
-  await pool(tasks, 6, () => { done++; progress(`${K.name}を取得中 ${done}/${tasks.length}`, done / tasks.length); });
+  for (const l of Ls) { // 図ごとに下から順に描く(タイルは並べて取る)
+    const bms = new Array(tiles.length);
+    await pool(tiles.map(([tx, ty], n) => async () => { try { bms[n] = await fetchBitmap(l.url.replace('{z}', z).replace('{x}', tx).replace('{y}', ty)); } catch (e) {} }), 6,
+      () => { done++; progress(`${K.name}を取得中 ${done}/${all}`, done / all); });
+    g.globalAlpha = l.op;
+    tiles.forEach(([tx, ty], n) => { const bm = bms[n]; if (bm) { g.drawImage(bm, (tx * TS - X0) * sc, (ty * TS - Y0) * sc, TS * sc, TS * sc); bm.close && bm.close(); } });
+    if (skinTok[kind] !== tok || G !== G0) break;
+  }
+  g.globalAlpha = 1;
+  if (skinTok[kind] !== tok || G !== G0) return; // 途中で図や地形が変わった(新しい方が描く)
   $('prog').style.display = 'none';
   const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = R.capabilities.getMaxAnisotropy();
-  skinMats[kind] = stdMat({ map: tex });
-  if ($('skin').value === kind && mesh) mesh.material = skinMats[kind];
+  if (old) { old.map.dispose(); old.dispose(); }
+  const m = skinMats[kind] = stdMat({ map: tex }); m.userData.sig = sig;
+  if ($('skin').value === kind && mesh) mesh.material = m;
 }
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function pick(e) {
@@ -2025,22 +2371,48 @@ function csvParts(all) {
   }
   return out;
 }
+/** 計曲線の標高の文字: 線に沿って 100m 目から 200m ごと(200m より短い線は中ほどに1つ、30m 未満は付けない)。
+ *  向きは前後 12m の点を結ぶ向き(1m 格子の細かい揺れを拾わない)で、逆さにならないようにする。P = [東, 北, 東, 北, …](m) */
+const LBL_H = 2, LBL_EVERY = 200;
+function contLabels(P, closed, L, f, dp, dz) {
+  const n = P.length / 2, m = closed ? n : n - 1, cum = [0];
+  for (let q = 0; q < m; q++) { const r = (q + 1) % n; cum.push(cum[q] + Math.hypot(P[r * 2] - P[q * 2], P[r * 2 + 1] - P[q * 2 + 1])); }
+  const S = cum[m]; if (S < 30) return '';
+  const at = s => { // 線の上の距離 s の点
+    if (closed) s = ((s % S) + S) % S; else s = Math.max(0, Math.min(S, s));
+    let lo = 0, hi = m; while (hi - lo > 1) { const md = (lo + hi) >> 1; if (cum[md] <= s) lo = md; else hi = md; }
+    const r = (lo + 1) % n, u = (s - cum[lo]) / ((cum[lo + 1] - cum[lo]) || 1);
+    return [P[lo * 2] + u * (P[r * 2] - P[lo * 2]), P[lo * 2 + 1] + u * (P[r * 2 + 1] - P[lo * 2 + 1])];
+  };
+  const ss = S < LBL_EVERY ? [S / 2] : []; for (let s = LBL_EVERY / 2; S >= LBL_EVERY && s < S - 20; s += LBL_EVERY) ss.push(s);
+  const t = String(+L.toFixed(2)), z = (L * f).toFixed(dz), h = (LBL_H * f).toFixed(dz);
+  return ss.map(s => {
+    const [e, nn] = at(s), a0 = at(s - 12), a1 = at(s + 12);
+    let ang = Math.atan2(a1[1] - a0[1], a1[0] - a0[0]) * 180 / Math.PI; if (ang > 90) ang -= 180; else if (ang <= -90) ang += 180;
+    const E = (e * f).toFixed(dp), N = (nn * f).toFixed(dp);
+    return `0\nTEXT\n8\nCONT_TXT\n10\n${E}\n20\n${N}\n30\n${z}\n40\n${h}\n1\n${t}\n50\n${ang.toFixed(2)}\n72\n1\n11\n${E}\n21\n${N}\n31\n${z}\n73\n2\n`;
+  }).join('');
+}
 function contourDxfParts(C = contourSet(DXF_IV)) {
   const CN = C;
   const zone = +zs.value, f = $('unit').value === 'mm' ? 1000 : 1, dp = f === 1 ? 3 : 0, dz = f === 1 ? 2 : 0;
   const { nx, ny, lonCol, latRow } = G, hg = CN.hg, XY = new Float64Array(nx * ny * 2);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const [X, Y] = bl2xy(latRow[j], lonCol[i], zone); XY[(j * nx + i) * 2] = X; XY[(j * nx + i) * 2 + 1] = Y; }
-  const out = [dxfHead([['CONT_MAIN', 8], ['CONT_INDEX', 30], ...(basinOn() ? BASIN_LAYERS : [])])];
+  const lbl = $('cLbl').checked;
+  const out = [dxfHead([['CONT_MAIN', 8], ['CONT_INDEX', 30], ...(lbl ? [['CONT_TXT', 30]] : []), ...(basinOn() ? BASIN_LAYERS : [])])];
   CN.lv.forEach((L, n) => {
-    const ly = isIndex(L, CN.iv) ? 'CONT_INDEX' : 'CONT_MAIN', z = (L * f).toFixed(dz);
+    const idx = isIndex(L, CN.iv), ly = idx ? 'CONT_INDEX' : 'CONT_MAIN', z = (L * f).toFixed(dz);
     for (const { line, closed } of chain(CN.segs[n])) {
-      const a = [`0\nPOLYLINE\n8\n${ly}\n66\n1\n10\n0.0\n20\n0.0\n30\n${z}\n70\n${closed ? 9 : 8}\n`];
+      const a = [`0\nPOLYLINE\n8\n${ly}\n66\n1\n10\n0.0\n20\n0.0\n30\n${z}\n70\n${closed ? 9 : 8}\n`], P = [];
       for (const e of line) {
         const k = e >> 1, k2 = (e & 1) ? k + nx : k + 1, t = (L - hg[k]) / (hg[k2] - hg[k]);
         const X = XY[k * 2] + t * (XY[k2 * 2] - XY[k * 2]), Y = XY[k * 2 + 1] + t * (XY[k2 * 2 + 1] - XY[k * 2 + 1]);
         a.push(`0\nVERTEX\n8\n${ly}\n10\n${(Y * f).toFixed(dp)}\n20\n${(X * f).toFixed(dp)}\n30\n${z}\n70\n32\n`);
+        P.push(Y, X);
       }
-      a.push(`0\nSEQEND\n8\n${ly}\n`); out.push(a.join(''));
+      a.push(`0\nSEQEND\n8\n${ly}\n`);
+      if (idx && lbl) a.push(contLabels(P, closed, L, f, dp, dz));
+      out.push(a.join(''));
     }
   });
   out.push(basinTail() + '0\nENDSEC\n0\nEOF\n');
@@ -2066,6 +2438,8 @@ $('bCont').onclick = () => busy($('bCont'), () => {
 
 /* 確かめ用の入口(画面からは使わない) */
 window.T3 = {
+  ar: { start: () => arStart(true), stop: arStop, feed(a, b, g) { AR.sens = { a, b, g }; }, pos: (lat, lon) => arSetPos(lat, lon, 0, true), get S() { return AR; }, cam: () => arCam,
+    ground: (x, z) => arGround(x, z), tap: arTap, two: arTwo, twoMap: (lat, lon) => arTwoMap({ lat, lng: lon }), get scene() { return arScene; } },
   bl2xy, planFor, select(s, w, nn, e) { if (rect) rect.remove(); const b = L.latLngBounds([s, w], [nn, e]); rect = L.rectangle(b, { color: '#d0331a', weight: 2, fillOpacity: 0.08, interactive: false }).addTo(map); map.invalidateSize(); map.fitBounds(b); setBounds(b); },
   build, dxfParts, csvParts, contourDxfParts, get CN() { return CN; }, get BASINS() { return BASINS; },
   hitTerrain, get mesh() { return mesh; }, pIn, vIn, waterFlow, get SIM() { return SIM; }, simAdvance,
