@@ -1801,7 +1801,7 @@ function arTwo(step) {
       arMap.on('click', e => arTwoMap(e.latlng));
     }
     arMap.invalidateSize();
-    if (step === 'self') { if (AR.view && AR.lat == null) { const c = arViewCenter(); arMap.setView([c.lat, c.lon], 16); } else arMap.setView([AR.lat ?? G.midLat, AR.lon ?? G.midLon], AR.view ? 17 : 18); }
+    if (step === 'self') { if (AR.view && AR.lat == null) arMap.fitBounds([[G.bb.S, G.bb.W], [G.bb.N, G.bb.E]], { padding: [16, 16] }); else arMap.setView([AR.lat ?? G.midLat, AR.lon ?? G.midLon], AR.view ? 17 : 18); } // ここから見る: 初めは作った範囲全体、選び直す時は今の立つ所のまわり
     if (AR.viewLy) { AR.viewLy.remove(); AR.viewLy = null; }
     if (AR.view && step === 'self') { // 作った範囲の枠とピン(立つ所を選ぶ目安)
       AR.viewLy = L.layerGroup().addTo(arMap);
@@ -1916,11 +1916,6 @@ function arGeoHere(force) {
   if (!store.get('arGeo', false) || AR.lat == null) return;
   const lat = AR.lat, lon = AR.lon;
   geoPoint(lat, lon).then(e => { const s = e ? e.sym : ''; if (!AR.on || (!force && s === AR.geoSym)) return; AR.geoSym = s; arMsg(`今いる所の地質: ${geoLong(e)}`, 5000); });
-}
-/** ここから見る: 地図の最初の中心(出発・ピン・今いる所・範囲の中心の順) */
-function arViewCenter() {
-  if (START) return START; if (PINS[0]) return PINS[0];
-  if (hereLL && pinInModel(hereLL.lat, hereLL.lon)) return hereLL; return { lat: G.midLat, lon: G.midLon };
 }
 /** ここから見る(指だけのとき): 最初のピンか範囲の中心の方を向く */
 function arAim() {
