@@ -46,8 +46,8 @@ button[aria-pressed=true]{background:var(--accSoft);color:var(--ink);border-colo
 #bSel span{display:inline-flex;align-items:center;gap:6px}
 .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* 入力欄・選択欄: 白に細いグレーの線 */
-input[type=search],.ctl select,.row select{border:1px solid var(--btnBd)!important;border-radius:6px!important;background-color:var(--well)!important}
-.ctl select,.row select{appearance:none;-webkit-appearance:none;padding-right:30px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a949c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:16px!important}
+input[type=search],.ctl select,.row select,.opt select{border:1px solid var(--btnBd)!important;border-radius:6px!important;background-color:var(--well)!important}
+.ctl select,.row select,.opt select{appearance:none;-webkit-appearance:none;padding-right:30px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a949c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:16px!important}
 /* 地図のボタン(＋−・現在地・地図の切替)も同じ見た目に */
 .leaflet-bar,.leaflet-touch .leaflet-bar{border:1px solid var(--btnBd)!important;border-radius:6px!important;overflow:hidden;box-shadow:0 2px 6px #0000001f!important}
 .leaflet-bar a,.leaflet-touch .leaflet-bar a{width:36px;height:36px;line-height:36px;background:var(--btn)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important}
@@ -94,7 +94,7 @@ input[type=search],.ctl select,.row select{border:1px solid var(--btnBd)!importa
 nav.tabs{display:none}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:minmax(0,1fr) auto;min-height:0}
 #pMap{grid-column:1;grid-row:1;display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
-#pOut{grid-column:1;grid-row:2;border-right:1px solid var(--line);border-top:1px solid var(--line);background:var(--panel);overflow:auto;max-height:36vh}
+#pOut{grid-column:1;grid-row:2;border-right:1px solid var(--line);border-top:1px solid var(--line);overflow:auto;max-height:36vh}
 #p3d{grid-column:2;grid-row:1/3;position:relative;background:var(--view);min-height:0}
 #map{flex:1;min-height:200px}
 #map.selecting,#map.selecting *{cursor:crosshair!important;touch-action:none!important}
@@ -135,13 +135,59 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gr
 #arMapBox{position:absolute;left:0;right:0;bottom:0;height:55%;border-top:2px solid #fff;background:#ddd}
 #arMapBox[hidden]{display:none}
 #arMap{position:absolute;inset:0}
-#arGpsKeep{position:absolute;right:10px;top:10px;z-index:1000;min-height:40px}
+#arMapBtns{position:absolute;right:10px;top:10px;z-index:1000;display:flex;gap:8px}
+#arMapBtns button{min-height:40px}
+#arOk{min-width:72px}
 #readout{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 92px);background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;font-variant-numeric:tabular-nums;display:none}
 #prog{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,80%);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:none;text-align:center}
 #prog .track{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}
 #prog .fill{height:100%;width:0;background:var(--acc);transition:width .3s ease-out}
 .sec{padding:12px 14px}
 .sec h2{font-size:15px;margin:0 0 8px}
+/* 情報・書き出し: 白いカードを縦に並べる */
+#pOut{background:var(--bg);padding:10px 10px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 10px}
+.card h2{font-size:15px;margin:0 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg)}
+.tile .k{font-size:12px;color:var(--sub)}
+.tile .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap}
+.tile .v small{font-size:13px;font-weight:400;margin-left:2px}
+.tile .s{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+#infoWarn:empty{display:none}
+#infoWarn{margin-top:8px;font-size:13px;color:var(--warn)}
+.more{margin-top:10px}
+.more summary{font-size:14px;color:var(--sub);cursor:pointer;padding:4px 0;list-style-position:inside}
+.more[open] summary{margin-bottom:4px}
+.more table{font-size:13px}
+.opt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.opt select{min-height:40px;border-radius:6px;padding:4px 8px;color:var(--ink)}
+.opt #zone{flex:1 1 200px}
+.ol{font-size:13px;color:var(--sub);flex:none}
+.opt .ol{width:3em}
+.opt + .note{margin:4px 0 0}
+.xlist{display:flex;flex-direction:column;margin:12px 0 0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+button.xrow{justify-content:flex-start;gap:12px;border:0;border-radius:0;border-bottom:1px solid var(--line);min-height:56px;padding:8px 14px;text-align:left;white-space:normal;box-shadow:none!important}
+button.xrow:last-child{border-bottom:0}
+button.xrow:active:not(:disabled){transform:none}
+button.xrow .ic{width:20px;height:20px;color:var(--sub)}
+button.xrow span{display:flex;flex-direction:column;line-height:1.35}
+button.xrow b{font-size:15px}
+button.xrow small{font-size:12px;color:var(--sub)}
+.saved:empty{display:none}
+.chk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:12px 0 0;font-size:14px}
+.chk .ol{width:100%}
+.chk label{display:inline-flex;align-items:center;gap:6px;min-height:32px}
+.chk input{width:18px;height:18px;margin:0}
+.chk .sub{font-size:12px;color:var(--sub)}
+#contInfo:empty{display:none}
+@media (min-width:900px){
+  .xlist{display:grid;grid-template-columns:1fr 1fr}
+  button.xrow:nth-child(odd){border-right:1px solid var(--line)}
+  button.xrow:nth-last-child(-n+2){border-bottom:0}
+}
+.card.how summary{font-size:15px}
+.card.how:not([open]){padding-top:10px;padding-bottom:10px}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{color:var(--sub);font-weight:400;width:7.5em;white-space:nowrap}
@@ -279,13 +325,59 @@ td{font-variant-numeric:tabular-nums}
       </div>
       <div id="arHint" hidden></div>
       <div id="arRead"></div>
-      <div id="arMapBox" hidden><div id="arMap"></div><button id="arGpsKeep" hidden>GPS のまま</button></div>
+      <div id="arMapBox" hidden><div id="arMap"></div><div id="arMapBtns"><button id="arGpsKeep" hidden>GPS のまま</button><button id="arOk" class="pri" hidden>決定</button></div></div>
     </div>
     <div id="prog"><div id="progT">準備中</div><div class="track"><div class="fill" id="progF"></div></div></div>
   </section>
 
   <section id="pOut" aria-label="情報・書き出し">
-    <details class="sec how">
+    <div class="card">
+      <h2>作った地形</h2>
+      <div id="infoTiles" class="tiles"><p class="note">まだ作っていません。</p></div>
+      <div id="infoWarn"></div>
+      <details class="more" id="infoMore" hidden>
+        <summary>詳しく</summary>
+        <table><tbody id="info"></tbody></table>
+      </details>
+    </div>
+    <div class="card">
+      <h2>書き出し</h2>
+      <div class="opt">
+        <span class="ol">座標</span>
+        <select id="zone" aria-label="平面直角座標の系"></select>
+        <select id="unit" aria-label="単位"><option value="m">m</option><option value="mm">mm</option></select>
+      </div>
+      <p class="note" id="zoneNote">平面直角座標。初めは範囲の中心に近い系です。<span id="zoneTag" hidden></span></p>
+      <div class="xlist">
+        <button id="bDxf" class="xrow" disabled><svg class="ic"><use href="#i-dl"/></svg><span><b>地形 DXF</b><small>地形の面（メッシュ）。AutoCAD 用</small></span></button>
+        <button id="bCont" class="xrow" disabled><svg class="ic"><use href="#i-dl"/></svg><span><b>等高線 DXF</b><small>1m ごとの等高線（3D ポリライン）</small></span></button>
+        <button id="bCsv" class="xrow" disabled><svg class="ic"><use href="#i-dl"/></svg><span><b>点の一覧 CSV</b><small>地形 DXF と同じ点の X（北）, Y（東）, Z</small></span></button>
+        <button id="bCsvAll" class="xrow" disabled><svg class="ic"><use href="#i-dl"/></svg><span><b>全点 CSV</b><small>間引かない元の細かさの点</small></span></button>
+      </div>
+      <p class="note saved" id="saved"></p>
+      <div class="chk">
+        <span class="ol">DXF に入れる</span>
+        <label><input type="checkbox" id="cBasin" checked disabled> 流域 <span id="basinNote" class="sub">（まだ出していません）</span></label>
+        <label><input type="checkbox" id="cLbl" checked disabled> 計曲線の標高の文字（等高線 DXF）</label>
+      </div>
+      <p class="note" id="contInfo"></p>
+      <details class="more">
+        <summary>書き出す中身（画層など）</summary>
+        <dl class="outs">
+          <dt>地形 DXF</dt>
+          <dd>地形の面（ポリゴンメッシュ、画層 TERRAIN）。AutoCAD の X が東、Y が北、Z が標高です。点の間隔は「作った地形」の「書き出しの点」のとおりです。</dd>
+          <dt>等高線 DXF</dt>
+          <dd>主曲線は画層 CONT_MAIN、5m ごとの計曲線は CONT_INDEX。3D 画面の等高線の間隔の設定とは関係なく、いつも 1m ごとです。計曲線の標高の文字（高さ 2m、線に沿って約 200m ごと）は画層 CONT_TXT です。</dd>
+          <dt>点の一覧 CSV・全点 CSV</dt>
+          <dd>「X（北）, Y（東）, Z（標高）」の順に並べた表です（測量の座標の並び）。標高のない点（海など）は入れません。全点 CSV は、点が多すぎるときは押せません。</dd>
+          <dt>流域</dt>
+          <dd>3D の「流域」で出した流域を、地形 DXF と等高線 DXF の両方に入れます。境界は画層 RYUIKI、面積の文字（No.1 A=12.34ha）は RYUIKI_TXT、谷筋は TANISUJI で、どれも地面に沿う 3D ポリラインです。</dd>
+          <dt>囲んで選んだとき</dt>
+          <dd>どれも囲んだ形の中だけを書き出します。</dd>
+        </dl>
+      </details>
+    </div>
+    <details class="card how">
       <summary>使い方</summary>
       <ol>
         <li><b>場所を探す</b>　上の欄に地名や住所を入れて「移動」。地図の左上の現在地ボタン（◎）で、今いる場所へ移動します。</li>
@@ -304,45 +396,10 @@ td{font-variant-numeric:tabular-nums}
         <li><b>流域を出す</b>　「流域」を押して、横断管の位置などを 3D の地表か地図で押すと、そこより上流で水が集まる範囲と面積が出ます。何か所でも出せます。出口の印の近く（15m 以内）をもう一度押すと消えます。
           <div class="sub">押した所は、近く（15m 以内）で一番水が集まる所に合わせます。法面や崖の途中など近くに谷が無いときは、そこから水が流れていく先の谷（100m 以内）に合わせます。地面の形だけで決めるので、側溝・管渠・盛土の下の横断管や、選んだ範囲の外の上流は入りません。書き出しの DXF に入れられます。</div></li>
         <li><b>AR で景色に重ねる</b>（スマホ）　「AR」を押すと、カメラの景色に等高線（計曲線は黄色と標高の数字）・流域・谷筋・断面（地面の下は半透明の壁）を重ねます。中央の十字の先の標高と水平距離が下に出ます。
-          <div class="sub">ずれていたら画面をなぞって、水色の線（いる所から見た稜線）を実際の稜線に重ねます。2本指で大きさを合わせます。立っている所はふだん GPS で決まります。近くを合わせたいときは「位置補正」で、立っている所（GPS のままでも可）と、見えている目印1つを地図で押します。作った範囲の外の地形は入りません。</div></li>
-        <li><b>書き出す</b>　この画面の下の「書き出し」から、AutoCAD 用の DXF や点の一覧 CSV を保存します。</li>
+          <div class="sub">ずれていたら画面をなぞって、水色の線（いる所から見た稜線）を実際の稜線に重ねます。2本指で大きさを合わせます。立っている所はふだん GPS で決まります。近くを合わせたいときは「位置補正」で、立っている所（GPS のままでも可）と、見えている目印1つを地図で押します。押した所に印が出るので、よければ「決定」を押します。作った範囲の外の地形は入りません。</div></li>
+        <li><b>書き出す</b>　この画面の「書き出し」から、AutoCAD 用の DXF や点の一覧 CSV を保存します。</li>
       </ol>
     </details>
-    <div class="sec">
-      <h2>作った地形</h2>
-      <table><tbody id="info"><tr><td colspan="2" class="note">まだ作っていません。</td></tr></tbody></table>
-    </div>
-    <div class="sec">
-      <h2>書き出し <span class="tag" data-c="blue" id="zoneTag"></span></h2>
-      <div class="row">
-        <select id="zone" aria-label="平面直角座標の系"></select>
-        <select id="unit" aria-label="単位"><option value="m">単位 m</option><option value="mm">単位 mm</option></select>
-      </div>
-      <p class="note" id="zoneNote">座標は平面直角座標で書き出します。系は都道府県ごとに決まっているので、使う系を選んでください（初めは範囲の中心に一番近い系になっています）。</p>
-      <div class="row">
-        <button id="bDxf" disabled><svg class="ic"><use href="#i-dl"/></svg>DXF（AutoCAD）</button>
-        <button id="bCsv" disabled><svg class="ic"><use href="#i-dl"/></svg>点の一覧 CSV</button>
-        <button id="bCsvAll" disabled><svg class="ic"><use href="#i-dl"/></svg>CSV（間引かない全点）</button>
-        <button id="bCont" disabled><svg class="ic"><use href="#i-dl"/></svg>等高線 DXF</button>
-      </div>
-      <label class="note"><input type="checkbox" id="cBasin" checked disabled> 流域（境界・面積・谷筋）を DXF に入れる <span id="basinNote"></span></label>
-      <label class="note"><input type="checkbox" id="cLbl" checked disabled> 等高線 DXF の計曲線に標高の文字を入れる</label>
-      <dl class="outs">
-        <dt>DXF（AutoCAD）</dt>
-        <dd>地形の面（ポリゴンメッシュ、画層 TERRAIN）。AutoCAD の X が東、Y が北、Z が標高です。点の間隔は上の「書き出しの点」のとおりです。</dd>
-        <dt>点の一覧 CSV</dt>
-        <dd>DXF と同じ点を「X（北）, Y（東）, Z（標高）」の順に並べた表です（測量の座標の並び）。標高のない点（海など）は入れません。</dd>
-        <dt>CSV（間引かない全点）</dt>
-        <dd>元の細かさのすべての点です。範囲が広くて点が多すぎるときは押せません。</dd>
-        <dt>等高線 DXF</dt>
-        <dd>1m ごとの等高線（3D ポリライン）。主曲線は画層 CONT_MAIN、5m ごとの計曲線は CONT_INDEX です。3D 画面の等高線の間隔の設定とは関係なく、いつも 1m ごとです。計曲線の標高の文字（高さ 2m、線に沿って約 200m ごと）は画層 CONT_TXT です。</dd>
-        <dt>流域</dt>
-        <dd>3D の「流域」で出した流域を、地形の DXF と等高線 DXF の両方に入れられます（入れるかは上のチェックで選びます）。境界は画層 RYUIKI、面積の文字（No.1 A=12.34ha）は RYUIKI_TXT、谷筋は TANISUJI で、どれも地面に沿う 3D ポリラインです。</dd>
-      </dl>
-      <p class="note">囲んで選んだときは、どれも囲んだ形の中だけを書き出します。</p>
-      <p class="note" id="contInfo"></p>
-      <p class="note" id="saved"></p>
-    </div>
     <div class="src">出典: <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院（地理院タイル・標高タイル）</a>。地図・航空写真・標高は国土地理院のデータを加工して表示しています。</div>
   </section>
 </main>
@@ -1303,38 +1360,87 @@ function arTwo(step) {
     arMap.invalidateSize(); if (step === 'self') arMap.setView([AR.lat ?? G.midLat, AR.lon ?? G.midLon], 18);
     if (AR.gpsMk) { AR.gpsMk.remove(); AR.gpsMk = null; }
     if (step === 'self' && AR.gps) AR.gpsMk = L.circleMarker([AR.gps.latitude, AR.gps.longitude], { radius: 6, color: '#fff', weight: 2, fillColor: '#2f6fd6', fillOpacity: 1, interactive: false }).addTo(arMap); // GPS の位置(目安)
-    arMsg(step === 'self' ? '立っている所を地図で押してください' : '同じ目印を地図で押してください', 0);
+    arMsg(step === 'self' ? '立っている所を地図で押してください' : '同じ目印を地図で押してください（上の画面で押し直すこともできます）', 0);
   } else box.hidden = true;
+  AR.pick = null; $('arOk').hidden = true;
   $('arGpsKeep').hidden = !(step === 'self' && AR.gps);
   if (step === 'cam') arMsg('見えている目印（電柱・建物の角など）を画面で押してください', 0);
-  if (!step) { arMsg(''); for (const k of ['selfMk', 'gpsMk']) if (AR[k]) { AR[k].remove(); AR[k] = null; } }
+  if (!step) {
+    arMsg(''); for (const k of ['selfMk', 'gpsMk', 'markMk']) if (AR[k]) { AR[k].remove(); AR[k] = null; }
+    if (AR.tapMk) { AR.tapMk.removeFromParent(); AR.tapMk.material.dispose(); AR.tapMk = null; }
+  }
 }
+const AR_MARK = '#ffb000'; // 目印の色(画面と地図で同じ)
+/** 地図で押した所に印を置くだけ。押し直すと動く。「決定」で次へ */
 function arTwoMap(ll) {
-  if (AR.two === 'self') {
-    AR.manual = true; arSetPos(ll.lat, ll.lng, 0, true);
-    if (AR.selfMk) AR.selfMk.remove(); AR.selfMk = L.circleMarker(ll, { radius: 7, color: '#fff', weight: 2, fillColor: '#e0218a', fillOpacity: 1 }).addTo(arMap);
-    arTwo('cam');
-  } else if (AR.two === 'mark' && AR.markAz != null) {
+  if (AR.two !== 'self' && !(AR.two === 'mark' && AR.markAz != null)) return;
+  const k = AR.two === 'self' ? 'selfMk' : 'markMk';
+  if (AR[k]) AR[k].setLatLng(ll);
+  else AR[k] = L.circleMarker(ll, { radius: 8, color: '#fff', weight: 3, fillColor: k === 'selfMk' ? '#e0218a' : AR_MARK, fillOpacity: 1, interactive: false }).addTo(arMap);
+  AR.pick = ll; $('arOk').hidden = false; buzz(6);
+  arMsg('押し直せます。よければ「決定」', 0);
+}
+function arOk() {
+  const ll = AR.pick; if (!ll) return;
+  if (AR.two === 'self') { AR.manual = true; arSetPos(ll.lat, ll.lng, 0, true); buzz(8); arTwo('cam'); }
+  else if (AR.two === 'mark' && AR.markAz != null) {
     const [x, z] = toScene(ll.lat, ll.lng), at = Math.atan2(x - AR.x, -(z - AR.z));
     let d = AR.markAz - at; d = Math.atan2(Math.sin(d), Math.cos(d)); AR.yaw += d; // 目印が地図の向きに来るよう方位を回す
     arTwo(null); arMsg('合わせました', 2500); buzz(10);
   }
 }
+/** 画面で押した目印に丸印を置く(景色と一緒に動く) */
+function arTapMark(v) {
+  if (!AR.tex.__ring) {
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 64;
+    g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,.75)'; g.beginPath(); g.arc(32, 32, 24, 0, 7); g.stroke();
+    g.lineWidth = 5; g.strokeStyle = AR_MARK; g.beginPath(); g.arc(32, 32, 24, 0, 7); g.stroke();
+    g.fillStyle = AR_MARK; g.beginPath(); g.arc(32, 32, 4, 0, 7); g.fill();
+    const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; AR.tex.__ring = { tx, r: 1 };
+  }
+  if (!AR.tapMk) {
+    AR.tapMk = new THREE.Sprite(new THREE.SpriteMaterial({ map: AR.tex.__ring.tx, sizeAttenuation: false, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+    AR.tapMk.scale.set(0.07, 0.07, 1); AR.tapMk.renderOrder = 10; arScene.add(AR.tapMk);
+  }
+  AR.tapMk.position.copy(arCam.position).addScaledVector(v.clone().normalize(), 200);
+}
 function arTap(cx, cy) {
-  if (AR.two !== 'cam') return;
+  if (AR.two !== 'cam' && AR.two !== 'mark') return;
   const v = new THREE.Vector3(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1, 0.5).unproject(arCam).sub(arCam.position);
-  AR.markAz = Math.atan2(v.x, -v.z); buzz(8); arTwo('mark');
+  AR.markAz = Math.atan2(v.x, -v.z); arTapMark(v); buzz(8);
+  if (AR.two === 'cam') arTwo('mark');
+}
+/** 背面カメラを開く。開けないときは条件をゆるめて頼み直す。だめなら null */
+async function arCamera(ios) {
+  const tries = [{ facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, { facingMode: { ideal: 'environment' } }, true];
+  let err = null, denied = 0;
+  for (let i = 0; i < tries.length; i++) {
+    try { return await navigator.mediaDevices.getUserMedia({ video: tries[i], audio: false }); }
+    catch (e) {
+      err = e; await new Promise(r => setTimeout(r, 400)); // 前に使っていたカメラを手放すのを待つ
+      if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) { if (++denied > (ios ? 1 : 0)) break; i--; } // iPhone は向きの許可の直後に断られることがあるので1回だけ頼み直す
+    }
+  }
+  const nm = err && err.name;
+  arFail(nm === 'NotAllowedError' || nm === 'SecurityError'
+    ? 'カメラの許可が出ませんでした。もう一度「AR」を押してください。続くときはブラウザの設定でこのページのカメラを許可してください。'
+    : 'カメラを開けませんでした。ほかのアプリでカメラを使っていたら閉じて、もう一度「AR」を押してください。' + (nm ? '（' + nm + '）' : ''));
+  return null;
 }
 /** AR を始める。test=true はカメラ・センサーなしで(確かめ用) */
 async function arStart(test) {
   if (AR.on || !mesh) return;
   let stream = null;
   if (!test) {
-    try { // iPhone: 向きのセンサーは、押した操作の中で許可を求める
-      if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function' && await DeviceOrientationEvent.requestPermission() !== 'granted') throw 0;
-    } catch (e) { arFail('向きのセンサーを使えませんでした。「モーションと画面の向き」へのアクセスを許可してください。'); return; }
-    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
-    catch (e) { arFail('カメラを使えませんでした。ブラウザの設定でカメラを許可してください。'); return; }
+    if (AR.starting) return; AR.starting = true;
+    try {
+      const ios = window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function';
+      try { // iPhone: 向きのセンサーは、押した操作の中で許可を求める
+        if (ios && await DeviceOrientationEvent.requestPermission() !== 'granted') throw 0;
+      } catch (e) { arFail('向きのセンサーを使えませんでした。「モーションと画面の向き」へのアクセスを許可してください。'); return; }
+      stream = await arCamera(ios);
+      if (!stream) return;
+    } finally { AR.starting = false; }
   }
   try { await arLineLib(); } catch (e) { if (stream) stream.getTracks().forEach(t => t.stop()); arFail('AR の部品を読み込めませんでした。ネットにつながっているか確かめてください。'); return; }
   const box = $('ar'); if (box.parentNode !== document.body) document.body.appendChild(box);
@@ -1370,7 +1476,8 @@ $('arReset').onclick = () => { AR.yaw = AR.pitch = 0; AR.zoom = 1; store.set('ar
   if (AR.gps) arSetPos(AR.gps.latitude, AR.gps.longitude, AR.gps.accuracy, false); arMsg('センサーと GPS の値に戻しました', 2500); };
 $('arTwo').onclick = () => arTwo(AR.two ? null : 'self');
 // 位置補正の最初の段: 立っている所は GPS のままにして、目印の段へ
-$('arGpsKeep').onclick = () => { if (!AR.gps) return; AR.manual = false; arSetPos(AR.gps.latitude, AR.gps.longitude, AR.gps.accuracy, false); arTwo('cam'); };
+$('arOk').onclick = arOk;
+$('arGpsKeep').onclick =() => { if (!AR.gps) return; AR.manual = false; arSetPos(AR.gps.latitude, AR.gps.longitude, AR.gps.accuracy, false); arTwo('cam'); };
 arTouchSetup();
 
 /* ---------- 方位の印: 北(3D の -z)が画面のどちらを向くか ---------- */
@@ -2043,7 +2150,7 @@ function basinList() {
     r.appendChild(x); box.appendChild(r);
   }
   $('cBasin').disabled = !BASINS.length;
-  $('basinNote').textContent = BASINS.length ? `流域 ${BASINS.length} か所（${BASINS.map(b => `流域${b.no} ${fmtArea(b.area)}`).join('、')}）` : '';
+  $('basinNote').textContent = BASINS.length ? `${BASINS.length} か所（${BASINS.map(b => `No.${b.no} ${fmtArea(b.area)}`).join('、')}）` : '（まだ出していません）';
 }
 function setBasinMode(on) {
   if (on && cutMode) setCutMode(false);
@@ -2299,11 +2406,32 @@ function showInfo() {
   if (fails) rows.push(['取れなかった', `タイル ${fails} 枚（通信の失敗。作り直すと取れることがあります）`]);
   const tb = $('info'); tb.textContent = '';
   rows.forEach(([a, b]) => { const tr = tb.insertRow(), th = document.createElement('th'); th.textContent = a; tr.appendChild(th); const td = tr.insertCell(); td.textContent = b; if (a === '取れなかった') td.className = 'warn'; });
+  // 大事な数字だけ札にして上に出す。残りは「詳しく」
+  const top = [6, 1, 2, 3, 4, 5].filter(c => G.cnt[c]).sort((a, b) => G.cnt[b] - G.cnt[a])[0], src = top ? DN[top].replace(/^[^（]*（|）$/g, '') : '';
+  const [av, au] = km2 < 1 ? [fmt(km2 * 100, 1), 'ha'] : [fmt(km2, 2), 'km²'];
+  const tiles = [
+    ['面積', av, au, G.M ? '囲んだ形' : `${km(ew)} × ${km(ns)}`],
+    ['一番高い所', fmt(G.mx, 1), 'm', ''],
+    ['一番低い所', fmt(G.mn, 1), 'm', ''],
+    ['高低差', fmt(G.mx - G.mn, 1), 'm', ''],
+    ['標高の細かさ', fmt(G.mpp, 1), 'm ごと', src],
+    ['書き出しの点', fmt(G.mpp * G.E.s, 1), 'm ごと', `${fmt(G.E.nx)} × ${fmt(G.E.ny)} 点`],
+  ];
+  const box = $('infoTiles'); box.textContent = '';
+  for (const [k, v, u, s] of tiles) {
+    const d = document.createElement('div'); d.className = 'tile';
+    const a = document.createElement('div'); a.className = 'k'; a.textContent = k;
+    const b = document.createElement('div'); b.className = 'v'; b.textContent = v; const sm = document.createElement('small'); sm.textContent = u; b.appendChild(sm);
+    d.append(a, b); if (s) { const c = document.createElement('div'); c.className = 's'; c.textContent = s; d.appendChild(c); }
+    box.appendChild(d);
+  }
+  $('infoWarn').textContent = rows.filter(r => r[0] === '標高のない所' || r[0] === '取れなかった').map(r => r[0] + ': ' + r[1]).join('\n');
+  $('infoWarn').style.whiteSpace = 'pre-line'; $('infoMore').hidden = false;
 }
 
 /* ---------- 書き出し ---------- */
 const zs = $('zone');
-for (let z = 1; z <= 19; z++) { const o = document.createElement('option'); o.value = z; o.textContent = `平面直角 第${ROMAN[z]}系（${z}系）`; zs.appendChild(o); }
+for (let z = 1; z <= 19; z++) { const o = document.createElement('option'); o.value = z; o.textContent = `第${ROMAN[z]}系（${z}系）`; zs.appendChild(o); }
 zs.value = store.get('zone', 9); $('unit').value = store.get('unit', 'm');
 function zoneTag() { $('zoneTag').textContent = `第${ROMAN[+zs.value]}系`; }
 zoneTag();
@@ -2429,7 +2557,7 @@ function save(name, parts, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   $('saved').textContent = `${name}（${fmt(b.size / 1024 / 1024, 1)} MB）を保存しました。`;
 }
-const busy = async (btn, fn) => { const h = btn.innerHTML; btn.disabled = true; btn.textContent = '作成中…'; await new Promise(r => setTimeout(r, 30)); try { fn(); } finally { btn.innerHTML = h; btn.disabled = false; } };
+const busy = async (btn, fn) => { const t = btn.querySelector('b') || btn, h = t.innerHTML; btn.disabled = true; t.textContent = '作成中…'; await new Promise(r => setTimeout(r, 30)); try { fn(); } finally { t.innerHTML = h; btn.disabled = false; } };
 $('bDxf').onclick = () => busy($('bDxf'), () => save(`地形_第${ROMAN[+zs.value]}系_${stamp()}.dxf`, dxfParts(), 'application/dxf'));
 $('bCsv').onclick = () => busy($('bCsv'), () => save(`地形点_第${ROMAN[+zs.value]}系_${stamp()}.csv`, csvParts(false), 'text/csv'));
 $('bCsvAll').onclick = () => busy($('bCsvAll'), () => save(`地形点_全点_第${ROMAN[+zs.value]}系_${stamp()}.csv`, csvParts(true), 'text/csv'));
@@ -2443,7 +2571,7 @@ $('bCont').onclick = () => busy($('bCont'), () => {
 /* 確かめ用の入口(画面からは使わない) */
 window.T3 = {
   ar: { start: () => arStart(true), stop: arStop, feed(a, b, g) { AR.sens = { a, b, g }; }, pos: (lat, lon) => arSetPos(lat, lon, 0, true), get S() { return AR; }, cam: () => arCam,
-    ground: (x, z) => arGround(x, z), tap: arTap, two: arTwo, twoMap: (lat, lon) => arTwoMap({ lat, lng: lon }), get scene() { return arScene; } },
+    ground: (x, z) => arGround(x, z), tap: arTap, two: arTwo, ok: arOk, twoMap: (lat, lon) => arTwoMap({ lat, lng: lon }), get scene() { return arScene; } },
   bl2xy, planFor, select(s, w, nn, e) { if (rect) rect.remove(); const b = L.latLngBounds([s, w], [nn, e]); rect = L.rectangle(b, { color: '#d0331a', weight: 2, fillOpacity: 0.08, interactive: false }).addTo(map); map.invalidateSize(); map.fitBounds(b); setBounds(b); },
   build, dxfParts, csvParts, contourDxfParts, get CN() { return CN; }, get BASINS() { return BASINS; },
   hitTerrain, get mesh() { return mesh; }, pIn, vIn, waterFlow, get SIM() { return SIM; }, simAdvance,
