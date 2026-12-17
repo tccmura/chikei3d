@@ -337,7 +337,7 @@ td{font-variant-numeric:tabular-nums}
       <button id="bFit"><svg class="ic"><use href="#i-fit"/></svg>全体を見る</button>
       <button id="bCut" aria-pressed="false"><svg class="ic"><use href="#i-cut"/></svg>断面</button>
       <button id="bRain" aria-pressed="false" title="雨を降らせる（もう一度押すと止める）"><svg class="ic"><use href="#i-rain"/></svg>雨</button>
-      <button id="bBasin" aria-pressed="false" title="押した地点の流域を出す"><svg class="ic"><use href="#i-basin"/></svg>流域</button>
+      <button id="bBasin" aria-pressed="false" title="押した地点の流域を出す（出した後にもう一度押すと全部消す）"><svg class="ic"><use href="#i-basin"/></svg>流域</button>
       <button id="bLook" title="地図で選んだ所に立ったときの見え方を出す（現場にいなくても見られます）"><svg class="ic"><use href="#i-eye"/></svg>ここから見る</button>
       <button id="bDry" hidden title="たまった水を消す"><svg class="ic"><use href="#i-x"/></svg>水を消す</button>
     </div>
@@ -452,7 +452,7 @@ td{font-variant-numeric:tabular-nums}
           <div class="sub">下のグラフをなぞると、3D の切り口にも同じ位置が線で出ます。グラフで斜面の上端と下端を順にタップすると、その間の勾配（1:n と %）が出ます。</div></li>
         <li><b>水の流れを見る</b>　「雨」を押すと雨が降り、水が谷を流れてくぼ地にたまります（早送り）。もう一度押すと雨が止み、水は流れ続けます。「水を消す」で元に戻ります。
           <div class="sub">色の「水」では、雨水が集まる谷筋を青い筋で、たまるくぼ地を水色で表示します。地表を押すと、水深や、そこへ集まる面積が出ます。地面の形だけで流れを決めた目安で、側溝・水路・管渠や、しみ込む量は入っていません。</div></li>
-        <li><b>流域を出す</b>　「流域」を押して、横断管の位置などを 3D の地表か地図で押すと、そこより上流で水が集まる範囲と面積が出ます。何か所でも出せます。出口の印の近く（15m 以内）をもう一度押すと消えます。
+        <li><b>流域を出す</b>　「流域」を押して、横断管の位置などを 3D の地表か地図で押すと、そこより上流で水が集まる範囲と面積が出ます。何か所でも出せます。出口の印の近く（15m 以内）をもう一度押すとその流域だけ、「流域」をもう一度押すと全部消えます。
           <div class="sub">押した所は、近く（15m 以内）で一番水が集まる所に合わせます。法面や崖の途中など近くに谷が無いときは、そこから水が流れていく先の谷（100m 以内）に合わせます。地面の形だけで決めるので、側溝・管渠・盛土の下の横断管や、選んだ範囲の外の上流は入りません。書き出しの DXF に入れられます。</div></li>
         <li><b>ピンを立てる</b>　3D の地表か地図を2回続けて押すと、色付きのピンが立ちます（作った範囲の中だけ）。同じピンを2回押すと消えます。AR では光の柱で出て、山の陰の所も薄く見えます。AR の画面で景色を1回押すと、押した先の地面にピンが立ちます（何 m 先か出ます）。柱の足元を押すと消えます。ピンの横には、まっすぐ測った距離が出ます（3D は選んだ出発から、なければ今いる所から。AR は立っている所から）。
           <div class="sub">「ピンへの道筋」を押すと、今いる所（作った範囲の外なら最初のピン）からピンを全部回る道筋を、3D・地図・AR に出します。「出発を選ぶ」を押して 3D か地図を押すと、そこから出発にできます（電波のあるうちに道筋を作っておけます）。通る中で一番きつい勾配がなるべく緩くなる道を選び、その中で一番短い道にします。色は勾配（緑 10°未満・黄 〜20°・橙 〜30°・赤 30°以上）です。地面の形だけで決めるので、藪・川・崖の小さな段差・道や柵は入っていません。</div></li>
@@ -1173,8 +1173,12 @@ $('skin').onchange = () => { if (!mesh) return; applyLight(); const v = $('skin'
 $('bRain').onclick = () => { if (!mesh) return; buzz(8);
   if (SIM && SIM.on) simStop(false); else if (SIM) { SIM.on = true; $('bRain').setAttribute('aria-pressed', 'true'); } else simStart(); };
 $('bDry').onclick = () => { buzz(8); simStop(true); };
-// 流域: 押すと地点を選ぶ状態に、もう一度押すと終わる(出した流域は残る。一覧の × で消す)
-$('bBasin').onclick = () => { if (!mesh) return; buzz(8); setBasinMode(!basinMode); };
+// 流域: 押すと地点を選ぶ状態に。流域を出した後にもう一度押すと、出した流域を全部消して終わる(本人「一個一個消すんじゃなくて」)
+$('bBasin').onclick = () => {
+  if (!mesh) return; buzz(8);
+  if (BASINS.length) { BASINS = []; drawBasins(); basinList(); setBasinMode(false); return; }
+  setBasinMode(!basinMode);
+};
 $('cBasin').onchange = () => {};
 $('cOn').onchange = () => { if (mesh) drawContours(); };
 $('cInt').onchange = () => { if (mesh) { $('cOn').checked = true; drawContours(); } };
