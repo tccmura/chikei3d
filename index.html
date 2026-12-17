@@ -173,7 +173,9 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gr
 .slist .si input{font:inherit;font-weight:600;font-size:15px;border:0!important;background:none!important;padding:2px 0;min-height:0;width:100%;color:var(--ink)}
 .slist .si input:focus{outline:2px solid var(--acc,#2f6bff);outline-offset:1px;border-radius:4px}
 .slist .si small{font-size:12px;color:var(--sub)}
-.slist .si button{min-height:36px;padding:0 12px;font-size:14px}.slist .si button.bx{width:36px;padding:0;border:0;background:none;box-shadow:none}
+.slist .si button{min-height:36px;padding:0 12px;font-size:14px}
+.slist .sh{display:flex;gap:6px;padding:6px 12px 8px;border-bottom:1px solid var(--line);background:var(--panel)}.slist .sh:last-child{border-bottom:0}.slist .sh button{flex:1;min-height:38px;font-size:14px}
+#bOpenFile{width:100%;min-height:38px;font-size:14px;margin-bottom:6px}.slist .si button.bx{width:36px;padding:0;border:0;background:none;box-shadow:none}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
 .tile{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg)}
 .tile .k{font-size:12px;color:var(--sub)}
@@ -372,6 +374,8 @@ td{font-variant-numeric:tabular-nums}
       <h2>保存した地形</h2>
       <button id="bSave" class="go" disabled><svg class="ic"><use href="#i-dl"/></svg>この地形を保存</button>
       <div id="savedList" class="slist"></div>
+      <button id="bOpenFile" class="sub2"><svg class="ic"><use href="#i-dl"/></svg>送られてきたファイルから開く</button>
+      <input type="file" id="fOpen" hidden>
       <p class="note" id="savedNote">保存すると、ピン・道筋・流域ごと、このスマホに残ります。一度電波のある所でこのページを開いておけば、電波がなくても開けます。</p>
     </div>
     <div class="card">
@@ -433,7 +437,7 @@ td{font-variant-numeric:tabular-nums}
           <div class="sub">「ピンへの道筋」を押すと、今いる所（作った範囲の外なら最初のピン）からピンを全部回る道筋を、3D・地図・AR に出します。「出発を選ぶ」を押して 3D か地図を押すと、そこから出発にできます（電波のあるうちに道筋を作っておけます）。通る中で一番きつい勾配がなるべく緩くなる道を選び、その中で一番短い道にします。色は勾配（緑 10°未満・黄 〜20°・橙 〜30°・赤 30°以上）です。地面の形だけで決めるので、藪・川・崖の小さな段差・道や柵は入っていません。</div></li>
         <li><b>AR で景色に重ねる</b>（スマホ）　「AR」を押すと、カメラの景色に等高線（計曲線は黄色と標高の数字）・流域・谷筋・断面（地面の下は半透明の壁）を重ねます。中央の十字の先の標高と水平距離が下に出ます。
           <div class="sub">ずれていたら画面をなぞって、水色の線（いる所から見た稜線）を実際の稜線に重ねます。2本指で大きさを合わせます。立っている所はふだん GPS で決まります。近くを合わせたいときは「位置補正」で、立っている所（GPS のままでも可）と、見えている目印1つを地図で押します。押した所に印が出るので、よければ「決定」を押します。作った範囲の外の地形は入りません。</div></li>
-        <li><b>次に開いたとき</b>　最後に作った地形は、この端末に残ります。次に開くと、ピン・道筋・流域・表示の設定もそのままで出ます（一度電波のある所で開いておけば、このページごと電波がなくても開けます。地図・航空写真・重ね図の絵は、電波がないと出ません）。「情報・書き出し」の「この地形を保存」を押すと、いくつでも残せて、一覧から開けます（名前は押して変えられます）。</li>
+        <li><b>次に開いたとき</b>　最後に作った地形は、この端末に残ります。次に開くと、ピン・道筋・流域・表示の設定もそのままで出ます（一度電波のある所で開いておけば、このページごと電波がなくても開けます。地図・航空写真・重ね図の絵は、電波がないと出ません）。「情報・書き出し」の「この地形を保存」を押すと、いくつでも残せて、一覧から開けます（名前は押して変えられます）。「送る」で、ほかの人に渡せます。<b>リンク</b>は、受け取った人が電波のある所で開くと同じ地形を作り、その人のスマホに保存します。<b>ファイル</b>は地形ごと入っていて、受け取った人は「送られてきたファイルから開く」で取り込みます（電波は要りません）。</li>
         <li><b>書き出す</b>　この画面の「書き出し」から、AutoCAD 用の DXF や点の一覧 CSV を保存します。</li>
       </ol>
     </details>
@@ -2984,17 +2988,19 @@ async function openTerrain(D, st, msg) {
     fails = D.fails || 0; showTab('view'); progress(msg, 1);
     PINS = st ? st.pins || [] : PINS; START = st ? st.start || null : null; BASINS = []; ROUTE = null; CUR_SAVED = st && st.savedId || null;
     await finishBuild(D, true);
-    if (st) {
-      if (st.skin && st.skin !== $('skin').value) { const b = document.querySelector(`#skinSeg button[data-v="${st.skin}"]`); if (b) b.click(); }
-      if (st.ex) { $('ex').value = st.ex; applyEx(); }
-      if (st.cInt && [...$('cInt').options].some(o => o.value === st.cInt)) $('cInt').value = st.cInt;
-      if (st.cOn != null) $('cOn').checked = st.cOn; drawContours();
-      for (const b of st.basins || []) addBasin(b.lat, b.lon);
-      if (st.cam && cam && ctl) { cam.position.fromArray(st.cam.p); ctl.target.fromArray(st.cam.t); ctl.update(); }
-      drawStart(); if (st.route && PINS.length) await routeRun();
-    }
+    if (st) await applyState(st);
   } catch (e) { $('prog').style.display = 'none'; }
   finally { restoring = false; savedUI(); }
+}
+/** 地形ができたあとに、表示の設定・流域・視点・出発・道筋を戻す */
+async function applyState(st) {
+  if (st.skin && st.skin !== $('skin').value) { const b = document.querySelector(`#skinSeg button[data-v="${st.skin}"]`); if (b) b.click(); }
+  if (st.ex) { $('ex').value = st.ex; applyEx(); }
+  if (st.cInt && [...$('cInt').options].some(o => o.value === st.cInt)) $('cInt').value = st.cInt;
+  if (st.cOn != null) $('cOn').checked = st.cOn; drawContours();
+  for (const b of st.basins || []) addBasin(b.lat, b.lon);
+  if (st.cam && cam && ctl) { cam.position.fromArray(st.cam.p); ctl.target.fromArray(st.cam.t); ctl.update(); }
+  drawStart(); if (st.route && PINS.length) await routeRun();
 }
 async function restoreLast() {
   let D = null, st = null;
@@ -3017,18 +3023,18 @@ async function placeName(lat, lon) {
   } catch (e) { return null; }
 }
 const fmtDate = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
-async function saveCurrent() {
-  if (!G) return; const btn = $('bSave'); btn.disabled = true; buzz(10);
+const sizeOf = B => { const w = (B.E - B.W) * 111320 * Math.cos((B.N + B.S) / 2 * RAD), h = (B.N - B.S) * 110940; return `${fmt(w / 1000, 2)} × ${fmt(h / 1000, 2)} km`; };
+async function saveCurrent(name, quiet) {
+  if (!G) return; const btn = $('bSave'); btn.disabled = true; if (!quiet) buzz(10);
   try {
     let id = CUR_SAVED, e = id && SAVED.find(s => s.id === id);
-    if (!e) { id = 't' + Date.now().toString(36); const B = G.bb;
-      const w = (B.E - B.W) * 111320 * Math.cos((B.N + B.S) / 2 * RAD), h = (B.N - B.S) * 110940;
-      e = { id, name: '名前を付けています…', at: Date.now(), size: `${fmt(w / 1000, 2)} × ${fmt(h / 1000, 2)} km`, mpp: G.mpp };
+    if (!e) { id = 't' + Date.now().toString(36);
+      e = { id, name: typeof name === 'string' && name ? name : '名前を付けています…', at: Date.now(), size: sizeOf(G.bb), mpp: G.mpp };
       SAVED.unshift(e); savedUI(); }
     CUR_SAVED = id; const st = stateNow();
     await IDB.put('sv:' + id, { terrain: await packTerrain(curD()), state: st });
     e.at = Date.now(); await IDB.put('savedList', SAVED); saveStateNow(); savedUI(id);
-    pinHint('保存しました');
+    if (!quiet) pinHint('保存しました');
     if (e.name === '名前を付けています…') { const n = await placeName(G.midLat, G.midLon); e.name = n ? n + '付近' : '地形 ' + fmtDate(e.at); await IDB.put('savedList', SAVED); savedUI(); }
   } catch (err) { pinHint('保存できませんでした（このスマホの空きが足りない可能性があります）'); await savedLoad(); savedUI(); }
   finally { btn.disabled = !G; }
@@ -3058,11 +3064,77 @@ function savedUI(flash) {
     const sm = document.createElement('small'); sm.textContent = `${fmtDate(e.at)}・${e.size}${e.id === CUR_SAVED ? '・開いています' : ''}`;
     tx.append(nm, sm); row.appendChild(tx);
     if (e.id !== CUR_SAVED) { const o = document.createElement('button'); o.textContent = '開く'; o.onclick = () => openSaved(e.id); row.appendChild(o); }
+    const s = document.createElement('button'); s.textContent = '送る'; s.setAttribute('aria-expanded', String(shareOpen === e.id)); s.onclick = () => { buzz(6); shareOpen = shareOpen === e.id ? null : e.id; savedUI(); }; row.appendChild(s);
     const x = document.createElement('button'); x.className = 'bx'; x.title = '消す'; x.setAttribute('aria-label', '消す'); x.innerHTML = '<svg class="ic"><use href="#i-x"/></svg>'; x.onclick = () => deleteSaved(e.id); row.appendChild(x);
     box.appendChild(row);
+    if (shareOpen === e.id) { const sh = document.createElement('div'); sh.className = 'sh';
+      const a = document.createElement('button'); a.textContent = 'リンクで送る'; a.onclick = () => shareLink(e.id);
+      const b = document.createElement('button'); b.textContent = 'ファイルで送る'; b.onclick = () => shareFile(e.id);
+      sh.append(a, b); box.appendChild(sh); }
   }
 }
-$('bSave').onclick = saveCurrent;
+$('bSave').onclick = () => saveCurrent();
+/* ---------- 送る: リンク(範囲・ピンなど。開いた人の端末で地形を作り直して保存) と ファイル(地形ごと) ---------- */
+let shareOpen = null;
+const b64u = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = s => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+const r6 = v => Math.round(v * 1e6) / 1e6;
+/** 送る相手に渡す状態(保存先の印は外す) */
+const shareState = st => ({ pins: (st.pins || []).map(p => ({ lat: r6(p.lat), lon: r6(p.lon), color: p.color })), start: st.start ? { lat: r6(st.start.lat), lon: r6(st.start.lon) } : null,
+  route: !!st.route, basins: (st.basins || []).map(b => ({ lat: r6(b.lat), lon: r6(b.lon) })), skin: st.skin, ex: st.ex, cOn: st.cOn, cInt: st.cInt,
+  cam: st.cam ? { p: st.cam.p.map(v => Math.round(v * 10) / 10), t: st.cam.t.map(v => Math.round(v * 10) / 10) } : null });
+async function shareLink(id) {
+  const e = SAVED.find(s => s.id === id), r = e && await IDB.get('sv:' + id).catch(() => null); if (!r) return; buzz(8);
+  const T = r.terrain, d = { v: 1, n: e.name, z: T.z, bb: T.bb, poly: T.poly ? T.poly.map(([a, b]) => [r6(a), r6(b)]) : null, st: shareState(r.state) };
+  const js = new TextEncoder().encode(JSON.stringify(d)), z = window.CompressionStream ? await gzip(js) : null;
+  const url = location.origin + location.pathname + '#' + (z ? 's=' + b64u(z) : 'j=' + b64u(js));
+  if (navigator.share) { try { await navigator.share({ title: e.name, text: `${e.name}（地形3D）`, url }); } catch (x) {} return; }
+  try { await navigator.clipboard.writeText(url); pinHint('リンクをコピーしました。LINE やメールに貼って送ってください'); } catch (x) { prompt('このリンクを送ってください', url); }
+}
+/** 送られてきたリンクを開く: 地形を作り直し、ピンなどを戻して、この端末に保存する */
+async function openShared() {
+  const m = location.hash.match(/^#([sj])=([A-Za-z0-9_-]+)$/); if (!m) return false;
+  let d = null; try { const raw = unb64u(m[2]); d = JSON.parse(new TextDecoder().decode(m[1] === 's' ? await gzip(raw, true) : raw)); } catch (x) {}
+  history.replaceState(null, '', location.pathname + location.search);
+  if (!d || d.v !== 1 || !d.bb) { pinHint('リンクを読めませんでした'); return false; }
+  if (!navigator.onLine) { showTab('map'); pinHint('送られてきた地形を作るには電波が要ります。電波のある所でリンクを開き直してください'); return true; }
+  const b = L.latLngBounds([d.bb.S, d.bb.W], [d.bb.N, d.bb.E]); if (rect) rect.remove();
+  rect = d.poly ? L.polygon(d.poly, LASSOST).addTo(map) : L.rectangle(b, SELST).addTo(map); map.fitBounds(b); setBounds(b, d.poly);
+  const st = d.st || {}; restoring = true;
+  try { PINS = st.pins || []; START = st.start || null; BASINS = []; ROUTE = null; CUR_SAVED = null;
+    const g0 = G; await build(); if (G === g0) throw new Error('build'); await applyState(st); }
+  catch (x) { restoring = false; pinHint('地形を作れませんでした。電波のある所でリンクを開き直してください'); return true; }
+  restoring = false; await saveCurrent(d.n || null, true);
+  pinHint(`「${d.n || '送られてきた地形'}」を開いて、このスマホに保存しました`); return true;
+}
+/* ファイル: 先頭 'CK3D' + 見出しの長さ(4バイト) + 見出し(JSON) + 標高などの中身 */
+async function shareFile(id) {
+  const e = SAVED.find(s => s.id === id), r = e && await IDB.get('sv:' + id).catch(() => null); if (!r) return; buzz(8);
+  const T = r.terrain, parts = [], at = {}; let off = 0;
+  for (const k of ['H', 'SRC', 'M']) if (T[k]) { at[k] = [off, T[k].byteLength]; parts.push(T[k]); off += T[k].byteLength; }
+  const meta = Object.assign({}, T); delete meta.H; delete meta.SRC; delete meta.M;
+  const hd = new TextEncoder().encode(JSON.stringify({ app: 'chikei3d', v: 1, name: e.name, size: e.size, mpp: e.mpp, meta, state: shareState(r.state), at })), n = new DataView(new ArrayBuffer(4)); n.setUint32(0, hd.length);
+  const blob = new Blob([new TextEncoder().encode('CK3D'), n.buffer, hd, ...parts], { type: 'application/octet-stream' });
+  const fname = (e.name.replace(/[\\/:*?"<>|\s]/g, '') || 'chikei3d') + '.chikei', file = new File([blob], fname, { type: 'application/octet-stream' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: e.name }); } catch (x) {} return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  pinHint(`${fname} を保存しました。LINE やメールで送ってください`);
+}
+async function openFile(f) {
+  try {
+    const buf = await f.arrayBuffer(), u = new Uint8Array(buf);
+    if (new TextDecoder().decode(u.subarray(0, 4)) !== 'CK3D') throw 0;
+    const n = new DataView(buf, 4, 4).getUint32(0), hd = JSON.parse(new TextDecoder().decode(u.subarray(8, 8 + n))), base = 8 + n;
+    if (hd.app !== 'chikei3d' || hd.v !== 1) throw 0;
+    const T = Object.assign({}, hd.meta); for (const [k, [o, l]] of Object.entries(hd.at)) T[k] = buf.slice(base + o, base + o + l);
+    if (!await unpackTerrain(T)) throw 0;
+    const id = 't' + Date.now().toString(36), e = { id, name: hd.name || f.name.replace(/\.chikei$/, ''), at: Date.now(), size: hd.size || sizeOf(T.bb), mpp: hd.mpp };
+    await IDB.put('sv:' + id, { terrain: T, state: hd.state || {} }); SAVED.unshift(e); await IDB.put('savedList', SAVED);
+    await openSaved(id); pinHint(`「${e.name}」を開いて、このスマホに保存しました`);
+  } catch (x) { pinHint('このファイルは開けませんでした（地形3D で送ったファイルを選んでください）'); }
+}
+$('bOpenFile').onclick = () => { buzz(6); $('fOpen').value = ''; $('fOpen').click(); };
+$('fOpen').onchange = () => { const f = $('fOpen').files[0]; if (f) openFile(f); };
 addEventListener('pagehide', () => saveStateNow());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveStateNow(); });
 for (const id of ['skin', 'ex', 'cOn', 'cInt']) $(id).addEventListener('change', saveState);
@@ -3085,7 +3157,8 @@ window.T3 = {
 };
 // 電波がなくても開けるよう、ページと部品をこの端末に残す(sw.js)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').then(() => caches.open('chikei3d-v1')).then(c => c.add(location.href.split('#')[0].split('?')[0])).catch(() => {}); // 開いたこのページも残す
-savedLoad().then(restoreLast); // 保存した地形の一覧を読み、前回作った地形があれば戻す
+savedLoad().then(async () => { if (!(await openShared())) await restoreLast(); }); // 送られてきたリンクなら、その地形を作る
+addEventListener('hashchange', () => openShared()); // 保存した地形の一覧を読み、前回作った地形があれば戻す
 }
 </script>
 </body>
