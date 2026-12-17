@@ -62,7 +62,7 @@ input[type=search],.ctl select,.row select{border:1px solid var(--btnBd)!importa
 .compass{position:absolute;right:12px;bottom:12px;width:52px;height:52px;min-height:0;padding:0;border-radius:50%;z-index:2}
 .compass svg{width:42px;height:42px}
 #sect{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:2px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:10px;padding:6px 10px 4px;font-size:13px;z-index:2}
-#sect[hidden],.ctl[hidden],.compass[hidden]{display:none}
+#sect[hidden],.ctl[hidden],.compass[hidden],button[hidden]{display:none}
 #sect .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #sect .hd .sp{flex:1}
 #sect .hd button{min-height:30px;padding:0 10px;font-size:13px}
@@ -79,6 +79,12 @@ input[type=search],.ctl select,.row select{border:1px solid var(--btnBd)!importa
 #p3d.cut .compass,#p3d.cut #readout{bottom:var(--sectH,194px)}
 #cutHint{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);max-width:calc(100% - 20px);background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid #d0331a;border-radius:8px;padding:6px 12px;font-size:14px;text-align:center;z-index:2;pointer-events:none}
 #cutHint[hidden]{display:none}
+#basinBox{position:absolute;right:12px;bottom:128px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:8px;padding:2px 2px 2px 10px;font-size:14px;font-variant-numeric:tabular-nums;z-index:2}
+#basinBox[hidden]{display:none}
+#p3d.cut #basinBox{bottom:calc(var(--sectH,194px) + 116px)}
+#basinBox .brow{display:flex;align-items:center;gap:6px}
+#basinBox .bdot{width:10px;height:10px;border-radius:50%;flex:none}
+#basinBox .bx{min-height:0;height:30px;width:30px;padding:0;border:0;background:none;box-shadow:none}
 #p3d.picking canvas{cursor:crosshair}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #hits{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:1200;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 20px #0003;display:none}
@@ -186,6 +192,7 @@ td{font-variant-numeric:tabular-nums}
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
   <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 7.6L20 18M8.6 16.4L20 6"/></symbol>
   <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 14a4 4 0 0 1-.6-8 5.5 5.5 0 0 1 10.6 1.5A3.3 3.3 0 0 1 17 14z"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/></symbol>
+  <symbol id="i-basin" viewBox="0 0 24 24"><path d="M4 10l5-6 7 2 4 6-3 7-8 1-5-4z"/><path d="M8 9l4 5 3-4M12 14v6"/></symbol>
   <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
 </svg>
 <header>
@@ -228,6 +235,7 @@ td{font-variant-numeric:tabular-nums}
       <button id="bFit"><svg class="ic"><use href="#i-fit"/></svg>全体を見る</button>
       <button id="bCut" aria-pressed="false"><svg class="ic"><use href="#i-cut"/></svg>断面</button>
       <button id="bRain" aria-pressed="false" title="雨を降らせる（もう一度押すと止める）"><svg class="ic"><use href="#i-rain"/></svg>雨</button>
+      <button id="bBasin" aria-pressed="false" title="押した地点の流域を出す"><svg class="ic"><use href="#i-basin"/></svg>流域</button>
       <button id="bDry" hidden title="たまった水を消す"><svg class="ic"><use href="#i-x"/></svg>水を消す</button>
     </div>
     <button id="compass" class="compass" hidden title="方位（押すと北を上にします）" aria-label="方位。押すと北を上にします"><svg viewBox="-20 -20 40 40" aria-hidden="true"><g id="compN"><path d="M0 -14 L4.5 0 L-4.5 0Z" fill="#d0331a"/><path d="M0 14 L4.5 0 L-4.5 0Z" fill="currentColor" opacity=".5"/><text x="0" y="-15.5" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor">N</text></g></svg></button>
@@ -240,6 +248,7 @@ td{font-variant-numeric:tabular-nums}
     </div>
     <div id="readout"></div>
     <div id="cutHint" hidden></div>
+    <div id="basinBox" hidden></div>
     <div id="prog"><div id="progT">準備中</div><div class="track"><div class="fill" id="progF"></div></div></div>
   </section>
 
@@ -258,6 +267,8 @@ td{font-variant-numeric:tabular-nums}
           <div class="sub">下のグラフをなぞると、3D の切り口にも同じ位置が線で出ます。グラフで斜面の上端と下端を順にタップすると、その間の勾配（1:n と %）が出ます。</div></li>
         <li><b>水の流れを見る</b>　「雨」を押すと雨が降り、水が谷を流れてくぼ地にたまります（早送り）。もう一度押すと雨が止み、水は流れ続けます。「水を消す」で元に戻ります。
           <div class="sub">色の「水」では、雨水が集まる谷筋を青い筋で、たまるくぼ地を水色で表示します。地表を押すと、水深や、そこへ集まる面積が出ます。地面の形だけで流れを決めた目安で、側溝・水路・管渠や、しみ込む量は入っていません。</div></li>
+        <li><b>流域を出す</b>　「流域」を押して、横断管の位置などを 3D の地表か地図で押すと、そこより上流で水が集まる範囲と面積が出ます。何か所でも出せます。出口の印の近く（15m 以内）をもう一度押すと消えます。
+          <div class="sub">押した所は、近く（15m 以内）で一番水が集まる所に合わせます。法面や崖の途中など近くに谷が無いときは、そこから水が流れていく先の谷（100m 以内）に合わせます。地面の形だけで決めるので、側溝・管渠・盛土の下の横断管や、選んだ範囲の外の上流は入りません。書き出しの DXF に入れられます。</div></li>
         <li><b>書き出す</b>　この画面の下の「書き出し」から、AutoCAD 用の DXF や点の一覧 CSV を保存します。</li>
       </ol>
     </details>
@@ -278,6 +289,7 @@ td{font-variant-numeric:tabular-nums}
         <button id="bCsvAll" disabled><svg class="ic"><use href="#i-dl"/></svg>CSV（間引かない全点）</button>
         <button id="bCont" disabled><svg class="ic"><use href="#i-dl"/></svg>等高線 DXF</button>
       </div>
+      <label class="note"><input type="checkbox" id="cBasin" checked disabled> 流域（境界・面積・谷筋）を DXF に入れる <span id="basinNote"></span></label>
       <dl class="outs">
         <dt>DXF（AutoCAD）</dt>
         <dd>地形の面（ポリゴンメッシュ、画層 TERRAIN）。AutoCAD の X が東、Y が北、Z が標高です。点の間隔は上の「書き出しの点」のとおりです。</dd>
@@ -287,6 +299,8 @@ td{font-variant-numeric:tabular-nums}
         <dd>元の細かさのすべての点です。範囲が広くて点が多すぎるときは押せません。</dd>
         <dt>等高線 DXF</dt>
         <dd>1m ごとの等高線（3D ポリライン）。主曲線は画層 CONT_MAIN、5m ごとの計曲線は CONT_INDEX です。3D 画面の等高線の間隔の設定とは関係なく、いつも 1m ごとです。</dd>
+        <dt>流域</dt>
+        <dd>3D の「流域」で出した流域を、地形の DXF と等高線 DXF の両方に入れられます（入れるかは上のチェックで選びます）。境界は画層 RYUIKI、面積の文字（No.1 A=12.34ha）は RYUIKI_TXT、谷筋は TANISUJI で、どれも地面に沿う 3D ポリラインです。</dd>
       </dl>
       <p class="note">囲んで選んだときは、どれも囲んだ形の中だけを書き出します。</p>
       <p class="note" id="contInfo"></p>
@@ -560,6 +574,7 @@ if (map) {
 let cutMode = false;
 function setCutMode(on) {
   if (on && selMode) setSel(false);
+  if (on && basinMode) setBasinMode(false);
   cutMode = on; mc.classList.toggle('selecting', on);
   for (const h of ['dragging', 'touchZoom', 'doubleClickZoom', 'boxZoom']) on ? map[h].disable() : map[h].enable();
   $('bCut').setAttribute('aria-pressed', on || !!CUT);
@@ -774,6 +789,7 @@ function init3d() {
   R.domElement.addEventListener('click', pick);
   R.domElement.addEventListener('pointerdown', e => { downXY = [e.clientX, e.clientY]; });
   R.domElement.addEventListener('click', cutClick);
+  R.domElement.addEventListener('click', basinClick);
   R.domElement.addEventListener('pointermove', e => { if (cutMode && cut3A && !cut3Busy && e.pointerType === 'mouse') { const h = hitTerrain(e, 30); cut3Draw(h && h.p); } });
 }
 function resize3d() {
@@ -919,6 +935,8 @@ function makeMesh() {
   $('empty').style.display = 'none'; $('ctl').hidden = false; $('compass').hidden = false;
   if (SKINS[$('skin').value]) loadSkin($('skin').value);
   setupInt(); drawContours();
+  if (BASINS.length && BASINS[0].F.G !== G) BASINS = []; // 別の地形を作ったら流域は消す(系を変えただけなら残す)
+  drawBasins(); basinList();
   updatePin();
   if (CUT && CUT.forG === G) updateCut(); else removeCut();
 }
@@ -934,6 +952,7 @@ function applyEx() {
   if (cutObj) cutObj.scale.y = e;
   if (sectMarkObj && CUT && CUT.markK != null) sectMark(CUT.markK);
   if (slopeObj) drawSlope3D();
+  if (BASINS.length) drawBasins();
   $('exv').textContent = e + '倍'; setupSun();
 }
 function fit() {
@@ -962,6 +981,9 @@ $('skin').onchange = () => { if (!mesh) return; applyLight(); const v = $('skin'
 $('bRain').onclick = () => { if (!mesh) return; buzz(8);
   if (SIM && SIM.on) simStop(false); else if (SIM) { SIM.on = true; $('bRain').setAttribute('aria-pressed', 'true'); } else simStart(); };
 $('bDry').onclick = () => { buzz(8); simStop(true); };
+// 流域: 押すと地点を選ぶ状態に、もう一度押すと終わる(出した流域は残る。一覧の × で消す)
+$('bBasin').onclick = () => { if (!mesh) return; buzz(8); setBasinMode(!basinMode); };
+$('cBasin').onchange = () => {};
 $('cOn').onchange = () => { if (mesh) drawContours(); };
 $('cInt').onchange = () => { if (mesh) { $('cOn').checked = true; drawContours(); } };
 
@@ -1316,7 +1338,8 @@ new ResizeObserver(() => { const h = $('sect').offsetHeight; if (h) $('p3d').sty
 $('bFlip').onclick = () => { if (CUT) { CUT.flip = !CUT.flip; updateCut(); } };
 $('bCutOff').onclick = removeCut;
 $('bCut').onclick = () => { if (!mesh) return; if (cutMode) { setCutMode(false); return; } if (CUT) { removeCut(); return; } setCutMode(true); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && cutMode) setCutMode(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && cutMode) setCutMode(false); if (e.key === 'Escape' && basinMode) setBasinMode(false); });
+if (map) map.on('click', e => { if (basinMode && mesh) addBasin(e.latlng.lat, e.latlng.lng); });
 
 /* 3D の地表を2点押して切る(押す合間も回したり寄ったりできる) */
 let cut3A = null, cut3Obj = null, downXY = null;
@@ -1512,6 +1535,192 @@ function waterMat() {
 function waterAt(i, j) {
   if (!WF || WF.G !== G) return null; const F = WF, k = Math.min(F.Hh - 1, Math.floor(G.cj(j) / F.st)) * F.W + Math.min(F.W - 1, Math.floor(G.ci(i) / F.st));
   return F.ok[k] ? { acc: F.acc[k], dep: F.dep[k] } : null;
+}
+
+/* ---------- 流域: 押した地点より上流で水が集まってくる範囲 ---------- */
+// 流れの向き(waterFlow)を上流へたどる。押した点は、近く(15m 以内)で一番集まる所へ吸い付ける。
+// 境界は升の中心を結ぶ等値線(マーチングスクエア)をならした線。谷筋は集まる面積が A0 以上の所をたどった線
+let BASINS = [], basinMode = false, basinObj = null, basinOver = null, basinMap = [];
+const BASIN_C = ['#8e44ad', '#16a085', '#b8860b', '#2e8b3a', '#c0392b', '#5d6d7e', '#d35400', '#2f6fd6'];
+const VALLEY_A0 = 1500; // 谷筋にする集まる面積(m²)
+/** 上流の升の一覧(流れ先 → 流れてくる升)を1度だけ作る */
+function upIndex(F) {
+  if (F.up) return F.up; const N = F.W * F.Hh, cnt = new Int32Array(N + 1);
+  for (let k = 0; k < N; k++) if (F.ok[k] && F.dir[k] >= 0) cnt[F.dir[k] + 1]++;
+  for (let k = 0; k < N; k++) cnt[k + 1] += cnt[k];
+  const at = cnt.slice(), list = new Int32Array(cnt[N]);
+  for (let k = 0; k < N; k++) if (F.ok[k] && F.dir[k] >= 0) list[at[F.dir[k]]++] = k;
+  return F.up = { off: cnt, list };
+}
+/** 緯度経度 → 流域を作る。範囲の外なら null */
+function basinFor(lat, lon) {
+  const F = waterFlow(), { W, Hh, st } = F;
+  const gx = lon2px(lon, G.z) - G.px0, gy = lat2py(lat, G.z) - G.py0;
+  const cx = Math.floor(gx / st), cy = Math.floor(gy / st); if (cx < 0 || cy < 0 || cx >= W || cy >= Hh) return null;
+  // 近くで一番集まる所へ吸い付ける
+  const rC = Math.max(2, Math.ceil(15 / F.d)); let c = -1, best = -1;
+  for (let y = Math.max(0, cy - rC); y <= Math.min(Hh - 1, cy + rC); y++) for (let x = Math.max(0, cx - rC); x <= Math.min(W - 1, cx + rC); x++) {
+    const k = y * W + x; if (!F.ok[k] || (x - cx) ** 2 + (y - cy) ** 2 > rC * rC) continue; if (F.acc[k] > best) { best = F.acc[k]; c = k; }
+  }
+  if (c < 0) return null;
+  // 法面や崖の途中で近くに谷が無いときは、そこから水が流れていく先を 100m までたどり、谷筋(集まる面積が A0 以上)に入った所を出口にする
+  const A0v = Math.max(VALLEY_A0, F.area * 40);
+  if (F.acc[c] < A0v) {
+    let m = c, run = 0; const lim = 100 / F.d;
+    while (m >= 0 && F.acc[m] < A0v && run < lim) { const n = F.dir[m]; if (n < 0) break; const dx = n % W - m % W, dy = ((n - n % W) - (m - m % W)) / W; run += Math.hypot(dx, dy); m = n; }
+    if (m >= 0 && F.acc[m] >= A0v) c = m;
+  }
+  // それでも谷に入らないとき(範囲の端へ流れ出るなど)は、30m 以内で一番近い谷筋の升へ
+  if (F.acc[c] < A0v) {
+    const r2 = Math.ceil(30 / F.d); let bd = r2 * r2 + 1, cv = -1;
+    for (let y = Math.max(0, cy - r2); y <= Math.min(Hh - 1, cy + r2); y++) for (let x = Math.max(0, cx - r2); x <= Math.min(W - 1, cx + r2); x++) {
+      const k = y * W + x, d = (x - cx) ** 2 + (y - cy) ** 2; if (d < bd && F.ok[k] && F.acc[k] >= A0v) { bd = d; cv = k; }
+    }
+    if (cv >= 0) c = cv;
+  }
+  const U = upIndex(F), mask = new Uint8Array(W * Hh), q = [c]; mask[c] = 1;
+  for (let i = 0; i < q.length; i++) { const k = q[i]; for (let a = U.off[k]; a < U.off[k + 1]; a++) { const m = U.list[a]; if (!mask[m]) { mask[m] = 1; q.push(m); } } }
+  // 面積は平面直角座標で測る(図面で測った面積と合わせる)。升1つの大きさを押した所で測る
+  const z = +zs.value, g0 = (fx, fy) => { const p = basinPt(F, fx, fy); return bl2xy(p.lat, p.lon, z); };
+  const P0 = g0(cx, cy), P1 = g0(cx + 1, cy), P2 = g0(cx, cy + 1);
+  const cellA = Math.abs((P1[0] - P0[0]) * (P2[1] - P0[1]) - (P1[1] - P0[1]) * (P2[0] - P0[0]));
+  const n = q.length, area = n * cellA;
+  // 境界(マーチングスクエア。斜めにだけ接する升もつながっているとみなす)
+  const v = (x, y) => x >= 0 && y >= 0 && x < W && y < Hh && mask[y * W + x] ? 1 : 0;
+  const seg = new Map(), add = (a, b) => { (seg.get(a) || seg.set(a, []).get(a)).push(b); (seg.get(b) || seg.set(b, []).get(b)).push(a); };
+  const T = (x, y) => 'h' + x + ',' + y, Bm = (x, y) => 'h' + x + ',' + (y + 1), Lm = (x, y) => 'v' + x + ',' + y, Rm = (x, y) => 'v' + (x + 1) + ',' + y;
+  const S = { 1: [[Lm, T]], 2: [[T, Rm]], 3: [[Lm, Rm]], 4: [[Rm, Bm]], 5: [[T, Rm], [Bm, Lm]], 6: [[T, Bm]], 7: [[Lm, Bm]], 8: [[Bm, Lm]], 9: [[T, Bm]], 10: [[Lm, T], [Rm, Bm]], 11: [[Rm, Bm]], 12: [[Lm, Rm]], 13: [[T, Rm]], 14: [[Lm, T]] };
+  for (let y = -1; y < Hh; y++) for (let x = -1; x < W; x++) {
+    const id = v(x, y) | v(x + 1, y) << 1 | v(x + 1, y + 1) << 2 | v(x, y + 1) << 3; if (!S[id]) continue;
+    for (const [a, b] of S[id]) add(a(x, y), b(x, y));
+  }
+  const pt = id => { const [a, b] = id.slice(1).split(',').map(Number); return id[0] === 'h' ? [a + 0.5, b] : [a, b + 0.5]; };
+  const rings = [], used = new Set();
+  for (const s of seg.keys()) {
+    if (used.has(s)) continue; const ring = []; let cur = s, prev = null;
+    while (cur && !used.has(cur)) { used.add(cur); ring.push(pt(cur)); const nb = seg.get(cur); const nx = nb[0] !== prev ? nb[0] : nb[1]; prev = cur; cur = nx; }
+    if (ring.length > 2) rings.push(thinLine(smoothRing(ring), 0.15, true));
+  }
+  rings.sort((a, b) => b.length - a.length);
+  // 谷筋: 集まる面積が A0 以上の升を、上流の端から流れ先へたどる
+  const A0 = Math.max(VALLEY_A0, F.area * 40), isV = k => mask[k] && F.acc[k] >= A0, seen = new Uint8Array(W * Hh), valleys = [];
+  for (const k of q) {
+    if (!isV(k)) continue; let src = true;
+    for (let a = U.off[k]; a < U.off[k + 1]; a++) if (isV(U.list[a])) { src = false; break; }
+    if (!src) continue;
+    const line = []; let m = k;
+    for (;;) { line.push([m % W, (m - m % W) / W]); if (m === c || seen[m]) break; seen[m] = 1; m = F.dir[m]; if (m < 0 || !mask[m]) break; }
+    if (line.length > 1) valleys.push(thinLine(line, 0.3, false));
+  }
+  // 面積の文字を置く所: 境界から一番遠い升
+  const dist = new Int32Array(W * Hh).fill(-1), dq = [];
+  for (const k of q) { const x = k % W, y = (k - x) / W; if (!v(x - 1, y) || !v(x + 1, y) || !v(x, y - 1) || !v(x, y + 1)) { dist[k] = 0; dq.push(k); } }
+  let far = c;
+  for (let i = 0; i < dq.length; i++) { const k = dq[i], x = k % W, y = (k - x) / W; far = k;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = x + dx, yy = y + dy; if (!v(xx, yy)) continue; const m = yy * W + xx; if (dist[m] < 0) { dist[m] = dist[k] + 1; dq.push(m); } } }
+  return { c, cx: c % W, cy: (c - c % W) / W, n, area, mask, rings, valleys, label: [far % W, (far - far % W) / W], F };
+}
+/** 線の点を、ずれが tol(升) 以内で間引く(ダグラス・ポーカー) */
+function thinLine(p, tol, closed) {
+  if (p.length < 4) return p; const n = p.length, keep = new Uint8Array(n), st = [[0, closed ? n - 1 : n - 1]];
+  keep[0] = keep[n - 1] = 1; if (closed) { const m = n >> 1; keep[m] = 1; st[0] = [0, m]; st.push([m, n - 1]); }
+  while (st.length) { const [a, b] = st.pop(); let md = -1, mi = -1; const [ax, ay] = p[a], dx = p[b][0] - ax, dy = p[b][1] - ay, L2 = dx * dx + dy * dy || 1e-12;
+    for (let i = a + 1; i < b; i++) { const t = Math.max(0, Math.min(1, ((p[i][0] - ax) * dx + (p[i][1] - ay) * dy) / L2)), ex = ax + t * dx - p[i][0], ey = ay + t * dy - p[i][1], d = ex * ex + ey * ey; if (d > md) { md = d; mi = i; } }
+    if (md > tol * tol) { keep[mi] = 1; st.push([a, mi], [mi, b]); } }
+  return p.filter((_, i) => keep[i]);
+}
+/** 閉じた線を2回ならす(角を落とす)。升のギザギザを丸める */
+function smoothRing(r) {
+  for (let it = 0; it < 2; it++) { const o = []; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; o.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); } r = o; }
+  return r;
+}
+/** 計算の格子の座標(升の中心が整数) → 元の格子の座標・緯度経度・標高 */
+function basinPt(F, fx, fy) {
+  const gx = fx * F.st + (F.st - 1) / 2, gy = fy * F.st + (F.st - 1) / 2;
+  return { lat: py2lat(G.py0 + gy + 0.5, G.z), lon: px2lon(G.px0 + gx + 0.5, G.z), h: hBil(gx, gy) };
+}
+function addBasin(lat, lon) {
+  // 出ている流域の出口の近く(吸い付ける距離 15m 以内)を押したら、その流域を消す。一番近い出口のもの
+  if (BASINS.length) {
+    const F = waterFlow(), tx = (lon2px(lon, G.z) - G.px0) / F.st - 0.5, ty = (lat2py(lat, G.z) - G.py0) / F.st - 0.5, rC = Math.max(2, Math.ceil(15 / F.d));
+    let old = null, bd = rC * rC;
+    for (const o of BASINS) { const d = (o.cx - tx) ** 2 + (o.cy - ty) ** 2; if (d <= bd) { bd = d; old = o; } }
+    if (old) { BASINS = BASINS.filter(o => o !== old); buzz(8); drawBasins(); basinList(); $('cutHint').textContent = `流域${old.no}を消しました`; return; }
+  }
+  const b = basinFor(lat, lon); if (!b) { $('cutHint').textContent = '地形の範囲の中を押してください'; return; }
+  const old = BASINS.find(o => o.c === b.c);
+  if (old) { BASINS = BASINS.filter(o => o !== old); buzz(8); drawBasins(); basinList(); $('cutHint').textContent = `流域${old.no}を消しました`; return; }
+  b.no = (BASINS.reduce((m, o) => Math.max(m, o.no), 0)) + 1; b.color = BASIN_C[(b.no - 1) % BASIN_C.length];
+  BASINS.push(b); buzz(10); drawBasins(); basinList();
+  $('cutHint').textContent = `流域${b.no}　${fmtArea(b.area)}（出口の印をもう一度押すと消えます）`;
+}
+const fmtArea = a => a >= 1e4 ? fmt(a / 1e4, 2) + ' ha' : fmt(a, 0) + ' m²';
+/** 3D(地形に重ねる色・境界・谷筋・出口の印)と地図の線を描き直す */
+function drawBasins() {
+  if (basinObj) { scene.remove(basinObj); basinObj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); basinObj = null; }
+  if (basinOver) { scene.remove(basinOver); basinOver.material.map.dispose(); basinOver.material.dispose(); basinOver = null; }
+  basinMap.forEach(l => l.remove()); basinMap = [];
+  if (!BASINS.length || !mesh) return;
+  const F = BASINS[0].F, { W, Hh } = F, e = +$('ex').value, lift = spanM * 0.0015, g = new THREE.Group();
+  // 地形に重ねる薄い色
+  const px = new Uint8Array(W * Hh * 4);
+  for (const b of BASINS) { const c = new THREE.Color(b.color), r = c.r * 255, gg = c.g * 255, bl = c.b * 255;
+    for (let k = 0; k < W * Hh; k++) if (b.mask[k]) { const x = k % W, y = (k - x) / W, p = ((Hh - 1 - y) * W + x) * 4; px[p] = r; px[p + 1] = gg; px[p + 2] = bl; px[p + 3] = 140; } }
+  const tex = new THREE.DataTexture(px, W, Hh, THREE.RGBAFormat); tex.magFilter = THREE.NearestFilter; tex.encoding = THREE.sRGBEncoding;
+  const BG = F.st; tex.repeat.set(G.GW / (BG * W), G.GH / (BG * Hh)); tex.offset.set(0, 1 - G.GH / (BG * Hh)); tex.needsUpdate = true;
+  basinOver = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 }));
+  basinOver.scale.y = e; basinOver.renderOrder = 1; scene.add(basinOver);
+  const v3 = (fx, fy) => { const p = basinPt(F, fx, fy), [x, z] = toScene(p.lat, p.lon); return new THREE.Vector3(x, p.h * e + lift, z); };
+  for (const b of BASINS) {
+    const col = new THREE.Color(b.color);
+    for (const r of b.rings) { const ln = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(r.map(([x, y]) => v3(x, y))), new THREE.LineBasicMaterial({ color: col })); ln.renderOrder = 3; g.add(ln);
+      basinMap.push(L.polygon(r.map(([x, y]) => { const p = basinPt(F, x, y); return [p.lat, p.lon]; }), { color: b.color, weight: 2, fillOpacity: 0.3, interactive: false }).addTo(map)); }
+    for (const l of b.valleys) { const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints(l.map(([x, y]) => v3(x, y))), new THREE.LineBasicMaterial({ color: 0x1663d0 })); ln.renderOrder = 3; g.add(ln); }
+    const o = v3(b.cx, b.cy), px1 = o.distanceTo(cam.position) * Math.tan(cam.fov * Math.PI / 360) * 2 / Math.max(1, R.domElement.clientHeight);
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(Math.max(px1 * 5, spanM * 0.004), 16, 10), new THREE.MeshBasicMaterial({ color: col })); dot.position.copy(o); g.add(dot);
+  }
+  g.traverse(o => { o.userData.noClip = false; }); basinObj = g; scene.add(g);
+}
+/** 3D の右上に、出した流域の一覧(番号・面積・消すボタン) */
+function basinList() {
+  const box = $('basinBox'); box.textContent = '';
+  box.hidden = !BASINS.length;
+  for (const b of BASINS) {
+    const r = document.createElement('div'); r.className = 'brow';
+    r.innerHTML = `<span class="bdot" style="background:${b.color}"></span>流域${b.no}　<b>${fmtArea(b.area)}</b>`;
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'bx'; x.title = 'この流域を消す'; x.setAttribute('aria-label', `流域${b.no}を消す`); x.innerHTML = '<svg class="ic"><use href="#i-x"/></svg>';
+    x.onclick = () => { BASINS = BASINS.filter(o => o !== b); drawBasins(); basinList(); };
+    r.appendChild(x); box.appendChild(r);
+  }
+  $('cBasin').disabled = !BASINS.length;
+  $('basinNote').textContent = BASINS.length ? `流域 ${BASINS.length} か所（${BASINS.map(b => `流域${b.no} ${fmtArea(b.area)}`).join('、')}）` : '';
+}
+function setBasinMode(on) {
+  if (on && cutMode) setCutMode(false);
+  basinMode = on; $('bBasin').setAttribute('aria-pressed', on || BASINS.length > 0);
+  $('p3d').classList.toggle('picking', on);
+  $('cutHint').hidden = !on; if (on) $('cutHint').textContent = '流域を出す地点（横断管の位置など）を、3D の地表か地図で押してください';
+}
+function basinClick(e) {
+  if (!basinMode || !mesh) return;
+  if (downXY && Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) return;
+  const h = hitTerrain(e); if (!h) { $('cutHint').textContent = '地表の上を押してください'; return; }
+  ripple(h.p, 0x2f6fd6); addBasin(h.ll.lat, h.ll.lng);
+}
+/** DXF に入れる流域の部分(境界・面積の文字・谷筋。地面に沿う 3D ポリライン)。画層の表は呼ぶ側で入れる */
+const BASIN_LAYERS = [['RYUIKI', 6], ['RYUIKI_TXT', 6], ['TANISUJI', 5]];
+function basinDxf(f, dp, dz, zone) {
+  const out = [];
+  const xyz = (F, fx, fy) => { const p = basinPt(F, fx, fy), [X, Y] = bl2xy(p.lat, p.lon, zone); return `10\n${(Y * f).toFixed(dp)}\n20\n${(X * f).toFixed(dp)}\n30\n${((p.h === p.h ? p.h : 0) * f).toFixed(dz)}\n`; };
+  const pl = (F, ly, pts, closed) => { const a = [`0\nPOLYLINE\n8\n${ly}\n66\n1\n10\n0.0\n20\n0.0\n30\n0.0\n70\n${closed ? 9 : 8}\n`];
+    for (const [x, y] of pts) a.push(`0\nVERTEX\n8\n${ly}\n${xyz(F, x, y)}70\n32\n`); a.push(`0\nSEQEND\n8\n${ly}\n`); return a.join(''); };
+  for (const b of BASINS) {
+    for (const r of b.rings) out.push(pl(b.F, 'RYUIKI', r, true));
+    for (const l of b.valleys) out.push(pl(b.F, 'TANISUJI', l, false));
+    const th = Math.min(20, Math.max(2, Math.sqrt(b.area) / 15)) * f, t = `No.${b.no} A=${(b.area / 1e4).toFixed(2)}ha`, p = xyz(b.F, b.label[0], b.label[1]);
+    out.push(`0\nTEXT\n8\nRYUIKI_TXT\n${p}40\n${th.toFixed(dp)}\n1\n${t}\n72\n1\n${p.replace('10\n', '11\n').replace('\n20\n', '\n21\n').replace('\n30\n', '\n31\n')}`);
+  }
+  return out.join('');
 }
 
 // 雨(水の深さの計算): 格子ごとに水の深さを持ち、雨で増やし、水面の高低差で隣へ流す(仮想パイプ法)。
@@ -1751,12 +1960,21 @@ zoneTag();
 zs.onchange = () => { store.set('zone', +zs.value); store.set('zoneFixed', true); zoneTag(); if (G) { makeMesh(); } };
 $('unit').onchange = () => store.set('unit', $('unit').value);
 
+/** 流域を DXF に入れるか(チェックがあり、流域を出してあるとき) */
+const basinOn = () => $('cBasin').checked && BASINS.length > 0;
+/** DXF の頭(画層の表つき)と、終わりの前に入れる流域 */
+const dxfHead = lay => '0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC\n' + (lay.length ? `0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n${lay.length}\n` +
+  lay.map(([n, c]) => `0\nLAYER\n2\n${n}\n70\n0\n62\n${c}\n6\nCONTINUOUS\n`).join('') + '0\nENDTAB\n0\nENDSEC\n' : '') + '0\nSECTION\n2\nENTITIES\n';
+function basinTail() {
+  if (!basinOn()) return ''; const f = $('unit').value === 'mm' ? 1000 : 1;
+  return basinDxf(f, f === 1 ? 3 : 0, f === 1 ? 2 : 0, +zs.value);
+}
 function dxfParts() {
   const zone = +zs.value, f = $('unit').value === 'mm' ? 1000 : 1, dp = f === 1 ? 3 : 0, dz = f === 1 ? 2 : 0;
   const { nx, ny, ci, cj, lonCol, latRow } = G.E;
   const XY = new Float64Array(nx * ny * 2);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const [X, Y] = bl2xy(latRow[j], lonCol[i], zone); XY[(j * nx + i) * 2] = X; XY[(j * nx + i) * 2 + 1] = Y; }
-  const out = ['0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n'];
+  const out = [dxfHead(basinOn() ? [['TERRAIN', 7], ...BASIN_LAYERS] : [])];
   const L = 255; // 1枚の大きさ: 256×256点まで。縁を共有して区画に分ける
   const vtx = (i, j) => { const k = j * nx + i, h0 = hAt(ci(i), cj(j)), h = Number.isNaN(h0) ? 0 : h0;
     return `0\nVERTEX\n8\nTERRAIN\n10\n${(XY[k * 2 + 1] * f).toFixed(dp)}\n20\n${(XY[k * 2] * f).toFixed(dp)}\n30\n${(h * f).toFixed(dz)}\n70\n64\n`; };
@@ -1774,7 +1992,7 @@ function dxfParts() {
         i = e + 1;
       }
     }
-    out.push('0\nENDSEC\n0\nEOF\n');
+    out.push(basinTail() + '0\nENDSEC\n0\nEOF\n');
     return out;
   }
   // メッシュの M 方向 = 南→北(行)、N 方向 = 西→東(列)
@@ -1788,7 +2006,7 @@ function dxfParts() {
     a.push('0\nSEQEND\n8\nTERRAIN\n');
     out.push(a.join(''));
   }
-  out.push('0\nENDSEC\n0\nEOF\n');
+  out.push(basinTail() + '0\nENDSEC\n0\nEOF\n');
   return out;
 }
 function csvParts(all) {
@@ -1812,9 +2030,7 @@ function contourDxfParts(C = contourSet(DXF_IV)) {
   const zone = +zs.value, f = $('unit').value === 'mm' ? 1000 : 1, dp = f === 1 ? 3 : 0, dz = f === 1 ? 2 : 0;
   const { nx, ny, lonCol, latRow } = G, hg = CN.hg, XY = new Float64Array(nx * ny * 2);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const [X, Y] = bl2xy(latRow[j], lonCol[i], zone); XY[(j * nx + i) * 2] = X; XY[(j * nx + i) * 2 + 1] = Y; }
-  const lay = [['CONT_MAIN', 8], ['CONT_INDEX', 30]];
-  const out = ['0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n2\n' +
-    lay.map(([n, c]) => `0\nLAYER\n2\n${n}\n70\n0\n62\n${c}\n6\nCONTINUOUS\n`).join('') + '0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n'];
+  const out = [dxfHead([['CONT_MAIN', 8], ['CONT_INDEX', 30], ...(basinOn() ? BASIN_LAYERS : [])])];
   CN.lv.forEach((L, n) => {
     const ly = isIndex(L, CN.iv) ? 'CONT_INDEX' : 'CONT_MAIN', z = (L * f).toFixed(dz);
     for (const { line, closed } of chain(CN.segs[n])) {
@@ -1827,7 +2043,7 @@ function contourDxfParts(C = contourSet(DXF_IV)) {
       a.push(`0\nSEQEND\n8\n${ly}\n`); out.push(a.join(''));
     }
   });
-  out.push('0\nENDSEC\n0\nEOF\n');
+  out.push(basinTail() + '0\nENDSEC\n0\nEOF\n');
   return out;
 }
 function stamp() { const d = new Date(), p = v => String(v).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; }
@@ -1851,7 +2067,7 @@ $('bCont').onclick = () => busy($('bCont'), () => {
 /* 確かめ用の入口(画面からは使わない) */
 window.T3 = {
   bl2xy, planFor, select(s, w, nn, e) { if (rect) rect.remove(); const b = L.latLngBounds([s, w], [nn, e]); rect = L.rectangle(b, { color: '#d0331a', weight: 2, fillOpacity: 0.08, interactive: false }).addTo(map); map.invalidateSize(); map.fitBounds(b); setBounds(b); },
-  build, dxfParts, csvParts, contourDxfParts, get CN() { return CN; },
+  build, dxfParts, csvParts, contourDxfParts, get CN() { return CN; }, get BASINS() { return BASINS; },
   hitTerrain, get mesh() { return mesh; }, pIn, vIn, waterFlow, get SIM() { return SIM; }, simAdvance,
   selectPoly(lls) { if (rect) rect.remove(); rect = L.polygon(lls, LASSOST).addTo(map); const b = rect.getBounds(); map.invalidateSize(); map.fitBounds(b); setBounds(b, lls.map(p => [p[0], p[1]])); },
   get skirt() { return skirt; }, get slopeSel() { return slopeSel; }, slopeCalc,
