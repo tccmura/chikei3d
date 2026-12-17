@@ -366,6 +366,7 @@ td{font-variant-numeric:tabular-nums}
         <button id="arReset">元に戻す</button>
         <button id="arCon" class="arT" aria-pressed="true" title="等高線・稜線・流域・断面の線を出す／消す">等高線</button>
         <button id="arRt" class="arT" aria-pressed="true" title="道筋を出す／消す">道筋</button>
+        <button id="arGround" class="arT" aria-pressed="true" hidden title="地面を出す／消す（消すと等高線などの線だけ）">地面</button>
         <button id="arGeo" class="arT" aria-pressed="false" title="地質図（産総研）の色を地面に重ねる／消す">地質</button>
         <button id="arSens" class="arT" aria-pressed="true" hidden title="スマホを向けて見回す（消すと指でなぞって見回す）">スマホの向き</button>
         <button id="arEyeH" hidden title="目の高さを変える">高さ 1.5m</button>
@@ -457,7 +458,7 @@ td{font-variant-numeric:tabular-nums}
           <div class="sub">「ピンへの道筋」を押すと、今いる所（作った範囲の外なら最初のピン）からピンを全部回る道筋を、3D・地図・AR に出します。「出発を選ぶ」を押して 3D か地図を押すと、そこから出発にできます（電波のあるうちに道筋を作っておけます）。通る中で一番きつい勾配がなるべく緩くなる道を選び、その中で一番短い道にします。色は勾配（緑 10°未満・黄 〜20°・橙 〜30°・赤 30°以上）です。地面の形だけで決めるので、藪・川・崖の小さな段差・道や柵は入っていません。</div></li>
         <li><b>AR で景色に重ねる</b>（スマホ）　「AR」を押すと、カメラの景色に等高線（計曲線は黄色と標高の数字）・流域・谷筋・断面（地面の下は半透明の壁）を重ねます。中央の十字の先の標高と水平距離が下に出ます。
           <div class="sub">ずれていたら画面をなぞって、水色の線（いる所から見た稜線）を実際の稜線に重ねます。2本指で大きさを合わせます。立っている所はふだん GPS で決まります。近くを合わせたいときは「位置補正」で、立っている所（GPS のままでも可）と、見えている目印1つを地図で押します。押した所に印が出るので、よければ「決定」を押します。作った範囲の外の地形は入りません。上の「等高線」「道筋」で線を出す・消すを切り替えられます（両方消すとピンだけ）。合わせたあとは「画面ロック」を押しておくと、うっかり画面に触っても線が動きません。</div></li>
-        <li><b>ここから見る</b>　現場にいなくても、立つ所を地図で押すと、そこに立ったときの見え方を出します。地面は 3D と同じ色（航空写真など）で描き、等高線・ピンの光の柱・道筋を重ねます。スマホを向けて見回すほか、画面をなぞっても見回せます（「スマホの向き」を消すと指だけ）。「高さ」で目の高さを 1.5m・10m・30m・100m に変えられます。「立つ所」で別の所へ移れます。
+        <li><b>ここから見る</b>　現場にいなくても、立つ所を地図で押すと、そこに立ったときの見え方を出します。地面は 3D と同じ色（航空写真など）で描き、等高線・ピンの光の柱・道筋を重ねます。スマホを向けて見回すほか、画面をなぞっても見回せます（「スマホの向き」を消すと指だけ）。「高さ」で目の高さを 1.5m・10m・30m・100m に変えられます。「地面」を消すと、等高線などの線だけになります（山の陰の線は隠れたまま）。「立つ所」で別の所へ移れます。
           <div class="sub">地面は標高の格子から作るので、木・建物は出ません。近くの地面はぼやけます。見えるのは作った範囲の中だけです（遠くの山並みまで見たいときは、範囲を広めに選びます）。</div></li>
         <li><b>地質図</b>　産総研の「20万分の1日本シームレス地質図V2」を使います。3D の色で「地質」を選ぶと地形に貼り、押した所の地質（岩の種類・時代）が下に出ます。AR と「ここから見る」では上の「地質」で地面に色を重ね、十字の先の地質と、今いる所の地質を出します。地図の右上の切り替えでも重ねられます。地図の現在地ボタンを押すと、今いる所の地質も出ます。
           <div class="sub">もとは 20万分の1の地図なので、境界は数百 m ずれることがあります。目安として使い、設計の根拠にはしないでください。地表の盛土・表土は入っていません。3D を作ったときに範囲の分を端末に残すので、そのあとは電波がなくても出ます（送られてきたファイルから開いた地形は、一度電波のある所で開いてください）。</div></li>
@@ -1603,6 +1604,9 @@ function arSeg(pos, color, width, opt = {}, parent = AR.lines) {
   const o = new THREE.LineSegments2(g, m); o.frustumCulled = false; parent.add(o); return o;
 }
 /** 計曲線の数字(白文字・黒縁)。画面の上でいつも同じ大きさ */
+/** 数字を描く直前に、カメラの方へ距離の6%寄せる(線の上に置くと、手前の斜面に下半分が隠れるため。画面での位置と大きさは変わらない) */
+const arLV = new THREE.Vector3();
+function arLabelNear(r, s, cam) { const b = this.userData.base; arLV.copy(cam.position).sub(b).multiplyScalar(0.06).add(b); this.matrixWorld.setPosition(arLV); }
 function arLabel(t) {
   if (!AR.tex[t]) {
     const c = document.createElement('canvas'), g = c.getContext('2d'), fs = 40; g.font = `700 ${fs}px system-ui,sans-serif`;
@@ -1612,7 +1616,7 @@ function arLabel(t) {
     const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; AR.tex[t] = { tx, r: c.width / c.height };
   }
   const { tx, r } = AR.tex[t], sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, sizeAttenuation: false, transparent: true, depthTest: true, toneMapped: false }));
-  sp.center.set(0.5, 0); sp.scale.set(0.04 * r, 0.04, 1); return sp;
+  sp.center.set(0.5, 0.5); sp.scale.set(0.028 * r, 0.028, 1); return sp; // 本人「数字が大きすぎる」で 0.04 → 0.028
 }
 function arDispose(o) { o.traverse(c => { if (c.geometry && c.geometry !== geo && !c.isSprite) c.geometry.dispose(); if (c.material) { if (c.userData.lab) c.material.map.dispose(); const i = AR.mats.indexOf(c.material); if (i >= 0) AR.mats.splice(i, 1); c.material.dispose(); } }); }
 /** 重ねる線を作り直す(立っている所のまわり AR_R の等高線、流域・谷筋、断面) */
@@ -1625,14 +1629,18 @@ function arBuildLines() {
   const P = (e, L) => { const k = e >> 1, k2 = (e & 1) ? k + nx : k + 1, t = (L - hg[k]) / (hg[k2] - hg[k]); return [pa[k * 3] + t * (pa[k2 * 3] - pa[k * 3]), L, pa[k * 3 + 2] + t * (pa[k2 * 3 + 2] - pa[k * 3 + 2])]; };
   const near = (p, r2) => (p[0] - AR.x) ** 2 + (p[2] - AR.z) ** 2 <= r2;
   C.lv.forEach((L, n) => {
-    const s = C.segs[n], ix = isIndex(L, C.iv), b = ix ? idx : main;
-    for (let q = 0; q + 1 < s.length; q += 2) { const a = P(s[q], L), c = P(s[q + 1], L); if (near(a, R2)) b.push(a[0], a[1], a[2], c[0], c[1], c[2]); }
-    if (!ix) return;
-    // 計曲線の数字: 線に沿って 150m ごと、立っている所から 1.2km 以内
-    for (const { line } of chain(s)) {
+    const s = C.segs[n], ix = isIndex(L, C.iv), b = ix ? idx : main, gaps = [];
+    // 計曲線の数字: 線に沿って 150m ごと、立っている所から 1.2km 以内。線の上に置き、数字の幅だけ線を切る(—125—)
+    // 数字は画面でいつも同じ大きさ = 地面では 幅(scale.x) × 距離。切る長さは立っている所からの距離で決める
+    if (ix) for (const { line } of chain(s)) {
       let acc = 75, prev = null;
-      for (const e of line) { const p = P(e, L); if (prev) { acc += Math.hypot(p[0] - prev[0], p[2] - prev[2]); if (acc >= 150) { acc = 0; if (near(p, 1200 * 1200)) { const sp = arLabel(String(+L.toFixed(2))); sp.position.set(p[0], p[1] + 0.3, p[2]); AR.lines.add(sp); } } } prev = p; }
+      for (const e of line) { const p = P(e, L); if (prev) { acc += Math.hypot(p[0] - prev[0], p[2] - prev[2]); if (acc >= 150) { acc = 0; if (near(p, 1200 * 1200)) {
+        const sp = arLabel(String(+L.toFixed(2))); sp.position.set(p[0], p[1], p[2]); sp.userData.base = new THREE.Vector3(p[0], p[1], p[2]); sp.onBeforeRender = arLabelNear; AR.lines.add(sp);
+        const half = sp.scale.x * Math.max(Math.hypot(p[0] - AR.x, p[2] - AR.z), 5) * 0.55; gaps.push([p[0], p[2], half * half]); } } } prev = p; }
     }
+    for (let q = 0; q + 1 < s.length; q += 2) { const a = P(s[q], L), c = P(s[q + 1], L); if (!near(a, R2)) continue;
+      const mx = (a[0] + c[0]) / 2, mz = (a[2] + c[2]) / 2; if (gaps.some(g => (mx - g[0]) ** 2 + (mz - g[1]) ** 2 < g[2])) continue;
+      b.push(a[0], a[1], a[2], c[0], c[1], c[2]); }
   });
   arSeg(main, 0xffffff, 1.4, { opacity: 0.7 }); arSeg(idx, 0xffd400, 3);
   // 流域の境界と谷筋
@@ -1927,6 +1935,13 @@ function arSetEye(v) {
   AR.eyeH = v; $('arEyeH').textContent = `高さ ${v}m`;
   if (AR.gh == null) return; AR.eye = AR.gh + v; arCam.position.y = AR.eye; AR.skyAt = null; arSky();
 }
+/** ここから見る: 地面を出す／消す。消しても線を隠す役は残す(山の陰の線は見えない)。背景は暗くして線を見やすく */
+function arGroundApply() {
+  const on = store.get('arViewGround', true); $('arGround').setAttribute('aria-pressed', String(on));
+  if (!AR.view || !arScene) return;
+  for (const o of [AR.ground, AR.floor]) if (o) o.material.colorWrite = on;
+  arScene.background = new THREE.Color(on ? 0xb9d3ec : 0x15181c).convertSRGBToLinear();
+}
 /** ここから見る: カメラの代わりに、地面(3D と同じ色)と空を描く */
 function arViewScene() {
   arScene.background = new THREE.Color(0xb9d3ec).convertSRGBToLinear();
@@ -1935,7 +1950,8 @@ function arViewScene() {
   // 範囲の外は、一番低い所の高さの平らな地面にする(空が足もとに見えないように)
   const pl = new THREE.PlaneGeometry(1, 1); pl.rotateX(-Math.PI / 2);
   const fl = new THREE.Mesh(pl, new THREE.MeshBasicMaterial({ color: new THREE.Color(0x9aa58f).convertSRGBToLinear(), polygonOffset: true, polygonOffsetFactor: 8, polygonOffsetUnits: 16, toneMapped: false }));
-  const bb = geo.boundingBox; fl.position.set((bb.min.x + bb.max.x) / 2, G.mn - 0.5, (bb.min.z + bb.max.z) / 2); fl.scale.set(60000, 1, 60000); fl.renderOrder = -2; arScene.add(fl);
+  const bb = geo.boundingBox; fl.position.set((bb.min.x + bb.max.x) / 2, G.mn - 0.5, (bb.min.z + bb.max.z) / 2); fl.scale.set(60000, 1, 60000); fl.renderOrder = -2; arScene.add(fl); AR.floor = fl;
+  arGroundApply();
   const dir = sun.position.clone().sub(sun.target.position).normalize(), dl = new THREE.DirectionalLight(0xfff1dc, sun.intensity); dl.position.copy(dir);
   arScene.add(new THREE.HemisphereLight(0xdfe9ff, 0x5c5246, hemi.intensity), dl);
 }
@@ -1964,7 +1980,7 @@ async function arStart(test, view) {
   arScene = new THREE.Scene(); arCam = arCam || new THREE.PerspectiveCamera(60, 1, 1, 30000);
   const occ = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 8 }));
   if (view) arViewScene(); else { occ.renderOrder = -1; arScene.add(occ); } AR.pins = null; arBuildPins(); arGeoApply();
-  $('ar').classList.toggle('view', !!view); $('arSens').hidden = !(view && LITE && window.DeviceOrientationEvent); $('arEyeH').hidden = !view; arSetEye(1.5);
+  $('ar').classList.toggle('view', !!view); $('arSens').hidden = !(view && LITE && window.DeviceOrientationEvent); $('arEyeH').hidden = !view; $('arGround').hidden = !view; arSetEye(1.5);
   $('arSens').setAttribute('aria-pressed', String(store.get('arViewSens', true)));
   $('arTwo').textContent = view ? '立つ所' : '位置補正'; $('arTwo').title = view ? '立つ所を地図で選び直す' : '立っている所と、見えている目印1つで合わせ直す';
   box.hidden = false; $('arGL').appendChild(R.domElement);
@@ -1991,6 +2007,7 @@ function arStop() {
 const AR_OK = !!(LITE && navigator.mediaDevices && window.DeviceOrientationEvent); // スマホ・タブレットだけ(3D を作ったら出す)
 $('bAR').onclick = () => { if (!mesh) return; buzz(8); arStart(false); };
 $('arClose').onclick = arStop;
+$('arGround').onclick = () => { const v = !store.get('arViewGround', true); store.set('arViewGround', v); buzz(6); arGroundApply(); arMsg(v ? '地面を出しました' : '地面を消しました（等高線などの線だけ）', 2000); };
 $('arGeo').onclick = () => { const v = !store.get('arGeo', false); store.set('arGeo', v); buzz(6); arGeoApply(); if (v) arMsg('地質図の色を重ねます（十字の先の地質が下に出ます）', 3000); };
 $('bLook').onclick = () => { if (!mesh) return; buzz(8); arStart(false, true); };
 $('arEyeH').onclick = () => { const H = [1.5, 10, 30, 100]; arSetEye(H[(H.indexOf(AR.eyeH) + 1) % H.length]); buzz(6); arMsg(`目の高さを地面から ${AR.eyeH} m にしました`, 2000); };
