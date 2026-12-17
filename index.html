@@ -165,6 +165,15 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gr
 #pOut{background:var(--bg);padding:10px 10px 0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 10px}
 .card h2{font-size:15px;margin:0 0 10px}
+#bSave{width:100%;min-height:44px;margin-bottom:8px}
+.slist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:6px}.slist:empty{display:none}
+.slist .si{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-bottom:1px solid var(--line);background:var(--panel)}.slist .si:last-child{border-bottom:0}
+.slist .si.now{background:color-mix(in srgb,var(--acc,#2f6bff) 8%,var(--panel))}
+.slist .si .tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.slist .si input{font:inherit;font-weight:600;font-size:15px;border:0!important;background:none!important;padding:2px 0;min-height:0;width:100%;color:var(--ink)}
+.slist .si input:focus{outline:2px solid var(--acc,#2f6bff);outline-offset:1px;border-radius:4px}
+.slist .si small{font-size:12px;color:var(--sub)}
+.slist .si button{min-height:36px;padding:0 12px;font-size:14px}.slist .si button.bx{width:36px;padding:0;border:0;background:none;box-shadow:none}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
 .tile{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg)}
 .tile .k{font-size:12px;color:var(--sub)}
@@ -360,6 +369,12 @@ td{font-variant-numeric:tabular-nums}
       </details>
     </div>
     <div class="card">
+      <h2>保存した地形</h2>
+      <button id="bSave" class="go" disabled><svg class="ic"><use href="#i-dl"/></svg>この地形を保存</button>
+      <div id="savedList" class="slist"></div>
+      <p class="note" id="savedNote">保存すると、ピン・道筋・流域ごと、このスマホに残ります。一度電波のある所でこのページを開いておけば、電波がなくても開けます。</p>
+    </div>
+    <div class="card">
       <h2>書き出し</h2>
       <div class="opt">
         <span class="ol">座標</span>
@@ -418,7 +433,7 @@ td{font-variant-numeric:tabular-nums}
           <div class="sub">「ピンへの道筋」を押すと、今いる所（作った範囲の外なら最初のピン）からピンを全部回る道筋を、3D・地図・AR に出します。「出発を選ぶ」を押して 3D か地図を押すと、そこから出発にできます（電波のあるうちに道筋を作っておけます）。通る中で一番きつい勾配がなるべく緩くなる道を選び、その中で一番短い道にします。色は勾配（緑 10°未満・黄 〜20°・橙 〜30°・赤 30°以上）です。地面の形だけで決めるので、藪・川・崖の小さな段差・道や柵は入っていません。</div></li>
         <li><b>AR で景色に重ねる</b>（スマホ）　「AR」を押すと、カメラの景色に等高線（計曲線は黄色と標高の数字）・流域・谷筋・断面（地面の下は半透明の壁）を重ねます。中央の十字の先の標高と水平距離が下に出ます。
           <div class="sub">ずれていたら画面をなぞって、水色の線（いる所から見た稜線）を実際の稜線に重ねます。2本指で大きさを合わせます。立っている所はふだん GPS で決まります。近くを合わせたいときは「位置補正」で、立っている所（GPS のままでも可）と、見えている目印1つを地図で押します。押した所に印が出るので、よければ「決定」を押します。作った範囲の外の地形は入りません。</div></li>
-        <li><b>次に開いたとき</b>　最後に作った地形は、この端末に残ります。次に開くと、ピン・道筋・流域・表示の設定もそのままで出ます（電波がなくても開けます。航空写真や重ね図の絵は、開いたときに取り直します）。</li>
+        <li><b>次に開いたとき</b>　最後に作った地形は、この端末に残ります。次に開くと、ピン・道筋・流域・表示の設定もそのままで出ます（一度電波のある所で開いておけば、このページごと電波がなくても開けます。地図・航空写真・重ね図の絵は、電波がないと出ません）。「情報・書き出し」の「この地形を保存」を押すと、いくつでも残せて、一覧から開けます（名前は押して変えられます）。</li>
         <li><b>書き出す</b>　この画面の「書き出し」から、AutoCAD 用の DXF や点の一覧 CSV を保存します。</li>
       </ol>
     </details>
@@ -839,7 +854,7 @@ async function build() {
   }
   if (z >= 15) await fill('dem_png', 14, 4, '10m', 0.9, 1); // 5m の無い所を DEM10B(z14) で埋める
   const D = { z, px0, py0, GW, GH, H, SRC, M, poly: P.poly, bb: { N: P.N, S: P.S, W: P.W, E: P.E }, fails };
-  await finishBuild(D);
+  CUR_SAVED = null; await finishBuild(D); savedUI();
   saveTerrain(D); // 次に開いたときに戻せるよう、端末に残す
 }
 /** 標高の格子から 3D を組み立てる(作ったときと、保存から戻すとき) */
@@ -1799,7 +1814,7 @@ async function arStart(test) {
   Object.assign(AR, { on: true, test: !!test, stream, sens: null, qOk: false, absSeen: false, offC: null, x: null, z: null, eye: null, skyAt: null, builtAt: null, manual: false, two: null, yaw: 0, pitch: 0,
     decl: magDecl(G.midLat, G.midLon), toF: arAffine(), parent: R.domElement.parentNode, next: R.domElement.nextSibling });
   arScene = new THREE.Scene(); arCam = arCam || new THREE.PerspectiveCamera(60, 1, 1, 30000);
-  const occ = new THREE.Mesh(arOccGeo(), new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 8 }));
+  const occ = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 8 }));
   occ.renderOrder = -1; arScene.add(occ); AR.pins = null; arBuildPins();
   box.hidden = false; $('arGL').appendChild(R.domElement);
   const v = $('arVid'); v.srcObject = stream; if (stream) { v.onloadedmetadata = arResize; v.play().catch(() => {}); }
@@ -1820,18 +1835,6 @@ function arStop() {
   arDispose(arScene); arScene = null; AR.lines = AR.sky = AR.pins = null; AR.mats = [];
   for (const k of Object.keys(AR.tex)) AR.tex[k].tx.dispose(); AR.tex = {};
   resize3d();
-}
-/** 隠すための地形: 間引いた点の高さを、まわり(点の間隔ぶん)の一番低い地面にする。
-   間引いた面は谷で本当の地面より浮くので、そのままだと手前のピンの根元や線まで隠してしまう */
-function arOccGeo() {
-  const g = geo.clone(), pos = g.attributes.position, { nx, ny, ci, cj, GW, GH, H } = G;
-  const r = Math.max(1, Math.ceil(Math.max(ci(1) - ci(0), cj(1) - cj(0)))), st = Math.max(1, Math.floor(r / 4));
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-    const c = ci(i), rr = cj(j); let m = Infinity;
-    for (let y = Math.max(0, rr - r); y <= Math.min(GH - 1, rr + r); y += st) for (let x = Math.max(0, c - r); x <= Math.min(GW - 1, c + r); x += st) { const v = H[y * GW + x]; if (v < m) m = v; }
-    if (m < Infinity) pos.setY(j * nx + i, Math.min(pos.getY(j * nx + i), m));
-  }
-  pos.needsUpdate = true; g.computeBoundingSphere(); return g;
 }
 const AR_OK = !!(LITE && navigator.mediaDevices && window.DeviceOrientationEvent); // スマホ・タブレットだけ(3D を作ったら出す)
 $('bAR').onclick = () => { if (!mesh) return; buzz(8); arStart(false); };
@@ -2939,47 +2942,47 @@ const IDB = {
   db: null,
   open() { if (!this.db) this.db = new Promise((res, rej) => { if (!window.indexedDB) return rej(new Error('no idb')); const r = indexedDB.open('chikei3d', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); return this.db; },
   async put(k, v) { const db = await this.open(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = tx.onabort = () => rej(tx.error); }); },
-  async get(k) { const db = await this.open(); return new Promise((res, rej) => { const r = db.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+  async get(k) { const db = await this.open(); return new Promise((res, rej) => { const r = db.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async del(k) { const db = await this.open(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete = () => res(); tx.onerror = tx.onabort = () => rej(tx.error); }); }
 };
 const gzip = (buf, back) => new Response(new Blob([buf]).stream().pipeThrough(back ? new DecompressionStream('gzip') : new CompressionStream('gzip'))).arrayBuffer();
 let restoring = false, stateT = null;
-async function saveTerrain(D) {
-  try {
-    const n = D.H.length, q = new Int32Array(n); let prev = 0;
-    for (let k = 0; k < n; k++) { const v = D.H[k], x = v === v ? Math.round(v * 100) : -2147483648; q[k] = (x - prev) | 0; prev = x; }
-    const z = !!(window.CompressionStream && window.DecompressionStream), pk = async a => z ? gzip(a) : a;
-    await IDB.put('terrain', { v: 1, gz: z, z: D.z, px0: D.px0, py0: D.py0, GW: D.GW, GH: D.GH, poly: D.poly || null, bb: D.bb, fails: D.fails || 0,
-      H: await pk(q.buffer), SRC: await pk(D.SRC.slice().buffer), M: D.M ? await pk(D.M.slice().buffer) : null, at: Date.now() });
-    saveStateNow();
-  } catch (e) {}
+/** 地形を縮めて入れる形にする */
+async function packTerrain(D) {
+  const n = D.H.length, q = new Int32Array(n); let prev = 0;
+  for (let k = 0; k < n; k++) { const v = D.H[k], x = v === v ? Math.round(v * 100) : -2147483648; q[k] = (x - prev) | 0; prev = x; }
+  const z = !!(window.CompressionStream && window.DecompressionStream), pk = async a => z ? gzip(a) : a;
+  return { v: 1, gz: z, z: D.z, px0: D.px0, py0: D.py0, GW: D.GW, GH: D.GH, poly: D.poly || null, bb: D.bb, fails: D.fails || 0,
+    H: await pk(q.buffer), SRC: await pk(D.SRC.slice().buffer), M: D.M ? await pk(D.M.slice().buffer) : null, at: Date.now() };
 }
-async function loadTerrain() {
-  const r = await IDB.get('terrain'); if (!r || r.v !== 1) return null;
+async function unpackTerrain(r) {
+  if (!r || r.v !== 1) return null;
   const un = async b => r.gz ? gzip(b, true) : b;
   const q = new Int32Array(await un(r.H)), H = new Float32Array(q.length); let x = 0;
   for (let k = 0; k < q.length; k++) { x = (x + q[k]) | 0; H[k] = x === -2147483648 ? NaN : x * 0.01; }
   return { z: r.z, px0: r.px0, py0: r.py0, GW: r.GW, GH: r.GH, H, SRC: new Uint8Array(await un(r.SRC)), M: r.M ? new Uint8Array(await un(r.M)) : null, poly: r.poly, bb: r.bb, fails: r.fails, at: r.at };
 }
-/** ピン・道筋・流域・表示の設定・見ている向き(変わるたびに少し待ってまとめて) */
-function saveState() { if (restoring || !G) return; clearTimeout(stateT); stateT = setTimeout(saveStateNow, 400); }
-function saveStateNow() {
-  if (restoring || !G) return; clearTimeout(stateT);
-  const st = { pins: PINS.map(p => ({ lat: p.lat, lon: p.lon, color: p.color })), route: !!(ROUTE && !ROUTE.err), start: START,
+const curD = () => ({ z: G.z, px0: G.px0, py0: G.py0, GW: G.GW, GH: G.GH, H: G.H, SRC: G.SRC, M: G.M, poly: G.poly, bb: G.bb, fails });
+async function saveTerrain(D) { try { await IDB.put('terrain', await packTerrain(D)); saveStateNow(); } catch (e) {} }
+async function loadTerrain() { return unpackTerrain(await IDB.get('terrain')); }
+/** ピン・道筋・流域・表示の設定・見ている向き */
+function stateNow() {
+  return { pins: PINS.map(p => ({ lat: p.lat, lon: p.lon, color: p.color })), route: !!(ROUTE && !ROUTE.err), start: START, savedId: CUR_SAVED,
     basins: BASINS.map(b => ({ lat: py2lat(G.py0 + (b.cy + 0.5) * b.F.st, G.z), lon: px2lon(G.px0 + (b.cx + 0.5) * b.F.st, G.z) })),
     skin: $('skin').value, ex: +$('ex').value, cOn: $('cOn').checked, cInt: $('cInt').value,
     cam: cam && ctl ? { p: cam.position.toArray(), t: ctl.target.toArray() } : null };
-  IDB.put('state', st).catch(() => {});
 }
-async function restoreLast() {
-  let D = null, st = null;
-  try { D = await loadTerrain(); } catch (e) { return; }
-  if (!D || G) return;
-  try { st = await IDB.get('state'); } catch (e) {}
+/** 変わるたびに少し待ってまとめて残す(次に開いたとき用) */
+function saveState() { if (restoring || !G) return; clearTimeout(stateT); stateT = setTimeout(saveStateNow, 400); }
+function saveStateNow() { if (restoring || !G) return; clearTimeout(stateT); IDB.put('state', stateNow()).catch(() => {}); }
+/** 地形と状態を開く(前回の続き・保存した地形) */
+async function openTerrain(D, st, msg) {
   restoring = true;
   try {
+    if (AR.on) arStop(); if (cutMode) setCutMode(false); if (basinMode) setBasinMode(false); if (startPick) setStartPick(false);
     if (map) { const b = L.latLngBounds([D.bb.S, D.bb.W], [D.bb.N, D.bb.E]); if (rect) rect.remove(); rect = D.poly ? L.polygon(D.poly, LASSOST).addTo(map) : L.rectangle(b, SELST).addTo(map); setBounds(b, D.poly); }
-    fails = D.fails || 0; showTab('view'); progress('前回の地形を開いています', 1);
-    if (st) { PINS = st.pins || []; START = st.start || null; }
+    fails = D.fails || 0; showTab('view'); progress(msg, 1);
+    PINS = st ? st.pins || [] : PINS; START = st ? st.start || null : null; BASINS = []; ROUTE = null; CUR_SAVED = st && st.savedId || null;
     await finishBuild(D, true);
     if (st) {
       if (st.skin && st.skin !== $('skin').value) { const b = document.querySelector(`#skinSeg button[data-v="${st.skin}"]`); if (b) b.click(); }
@@ -2991,8 +2994,75 @@ async function restoreLast() {
       drawStart(); if (st.route && PINS.length) await routeRun();
     }
   } catch (e) { $('prog').style.display = 'none'; }
-  finally { restoring = false; }
+  finally { restoring = false; savedUI(); }
 }
+async function restoreLast() {
+  let D = null, st = null;
+  try { D = await loadTerrain(); } catch (e) { savedUI(); return; }
+  if (!D || G) { savedUI(); return; }
+  try { st = await IDB.get('state'); } catch (e) {}
+  await openTerrain(D, st, '前回の地形を開いています');
+}
+/* ---------- 保存した地形: 「保存」を押したものを名前を付けて残し、一覧から開く ---------- */
+let CUR_SAVED = null, SAVED = [];
+async function savedLoad() { try { SAVED = (await IDB.get('savedList')) || []; } catch (e) { SAVED = []; } return SAVED; }
+let MUNI = null;
+/** 場所の名前(地理院の住所検索)。取れなければ null */
+async function placeName(lat, lon) {
+  try {
+    const r = await (await fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lon}`)).json(), c = r && r.results;
+    if (!c) return null;
+    if (!MUNI) { MUNI = {}; const s = await (await fetch('https://maps.gsi.go.jp/js/muni.js')).text(); for (const m of s.matchAll(/MUNI_ARRAY\["(\d+)"\]\s*=\s*'([^']*)'/g)) { const p = m[2].split(','); MUNI[+m[1]] = p[3] || ''; } }
+    return ((MUNI[+c.muniCd] || '') + (c.lv01Nm && c.lv01Nm !== '－' ? c.lv01Nm : '')).replace(/\s/g, '') || null;
+  } catch (e) { return null; }
+}
+const fmtDate = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+async function saveCurrent() {
+  if (!G) return; const btn = $('bSave'); btn.disabled = true; buzz(10);
+  try {
+    let id = CUR_SAVED, e = id && SAVED.find(s => s.id === id);
+    if (!e) { id = 't' + Date.now().toString(36); const B = G.bb;
+      const w = (B.E - B.W) * 111320 * Math.cos((B.N + B.S) / 2 * RAD), h = (B.N - B.S) * 110940;
+      e = { id, name: '名前を付けています…', at: Date.now(), size: `${fmt(w / 1000, 2)} × ${fmt(h / 1000, 2)} km`, mpp: G.mpp };
+      SAVED.unshift(e); savedUI(); }
+    CUR_SAVED = id; const st = stateNow();
+    await IDB.put('sv:' + id, { terrain: await packTerrain(curD()), state: st });
+    e.at = Date.now(); await IDB.put('savedList', SAVED); saveStateNow(); savedUI(id);
+    pinHint('保存しました');
+    if (e.name === '名前を付けています…') { const n = await placeName(G.midLat, G.midLon); e.name = n ? n + '付近' : '地形 ' + fmtDate(e.at); await IDB.put('savedList', SAVED); savedUI(); }
+  } catch (err) { pinHint('保存できませんでした（このスマホの空きが足りない可能性があります）'); await savedLoad(); savedUI(); }
+  finally { btn.disabled = !G; }
+}
+async function openSaved(id) {
+  const e = SAVED.find(s => s.id === id); if (!e) return; buzz(8);
+  let r = null; try { r = await IDB.get('sv:' + id); } catch (x) {}
+  const D = r && await unpackTerrain(r.terrain); if (!D) { pinHint('開けませんでした'); return; }
+  const st = Object.assign({}, r.state, { savedId: id }); await openTerrain(D, st, e.name + ' を開いています');
+  saveTerrain(D); // 次に開いたときはこれが出る
+}
+async function deleteSaved(id) {
+  const e = SAVED.find(s => s.id === id); if (!e || !confirm(`「${e.name}」を消しますか？`)) return;
+  SAVED = SAVED.filter(s => s !== e); if (CUR_SAVED === id) CUR_SAVED = null;
+  try { await IDB.del('sv:' + id); await IDB.put('savedList', SAVED); } catch (x) {} buzz(8); savedUI(); saveStateNow();
+}
+function savedUI(flash) {
+  const box = $('savedList'); box.textContent = ''; $('bSave').disabled = !G;
+  const cur = CUR_SAVED && SAVED.find(s => s.id === CUR_SAVED);
+  $('bSave').lastChild.textContent = cur ? '保存し直す（ピンなども今の形に）' : 'この地形を保存';
+  for (const e of SAVED) {
+    const row = document.createElement('div'); row.className = 'si' + (e.id === CUR_SAVED ? ' now' : '');
+    const tx = document.createElement('div'); tx.className = 'tx';
+    const nm = document.createElement('input'); nm.value = e.name; nm.setAttribute('aria-label', '名前'); nm.enterKeyHint = 'done';
+    nm.onchange = async () => { e.name = nm.value.trim() || e.name; nm.value = e.name; try { await IDB.put('savedList', SAVED); } catch (x) {} };
+    nm.onkeydown = ev => { if (ev.key === 'Enter') nm.blur(); };
+    const sm = document.createElement('small'); sm.textContent = `${fmtDate(e.at)}・${e.size}${e.id === CUR_SAVED ? '・開いています' : ''}`;
+    tx.append(nm, sm); row.appendChild(tx);
+    if (e.id !== CUR_SAVED) { const o = document.createElement('button'); o.textContent = '開く'; o.onclick = () => openSaved(e.id); row.appendChild(o); }
+    const x = document.createElement('button'); x.className = 'bx'; x.title = '消す'; x.setAttribute('aria-label', '消す'); x.innerHTML = '<svg class="ic"><use href="#i-x"/></svg>'; x.onclick = () => deleteSaved(e.id); row.appendChild(x);
+    box.appendChild(row);
+  }
+}
+$('bSave').onclick = saveCurrent;
 addEventListener('pagehide', () => saveStateNow());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveStateNow(); });
 for (const id of ['skin', 'ex', 'cOn', 'cInt']) $(id).addEventListener('change', saveState);
@@ -3013,7 +3083,9 @@ window.T3 = {
   elevAt(lat, lon) { const i = Math.floor(lon2px(lon, G.z)) - G.px0, j = Math.floor(lat2py(lat, G.z)) - G.py0; return (i < 0 || j < 0 || i >= G.GW || j >= G.GH) ? null : { h: hAt(i, j), src: SRCN[G.SRC[j * G.GW + i]] }; },
   saveTerrain, loadTerrain, saveStateNow, restoreLast, IDB, get START() { return START; }, setStart: (lat, lon) => setStart({ lat, lon })
 };
-restoreLast(); // 前回作った地形があれば戻す
+// 電波がなくても開けるよう、ページと部品をこの端末に残す(sw.js)
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').then(() => caches.open('chikei3d-v1')).then(c => c.add(location.href.split('#')[0].split('?')[0])).catch(() => {}); // 開いたこのページも残す
+savedLoad().then(restoreLast); // 保存した地形の一覧を読み、前回作った地形があれば戻す
 }
 </script>
 </body>
