@@ -1125,6 +1125,8 @@ function makeMesh() {
   setupInt(); drawContours();
   if (BASINS.length && BASINS[0].F.G !== G) BASINS = []; // 別の地形を作ったら流域は消す(系を変えただけなら残す)
   drawBasins(); basinList();
+  // 前に別の範囲で立てたピン・出発は、新しい範囲の外なら外す(3D に出ないまま道筋の邪魔をしていた)
+  PINS = PINS.filter(p => pinInModel(p.lat, p.lon)); if (START && !pinInModel(START.lat, START.lon)) START = null;
   updatePin(); drawPins(); ROUTE = null; drawRoute(); drawStart();
   if (CUT && CUT.forG === G) updateCut(); else removeCut();
 }
@@ -1403,7 +1405,11 @@ async function routeRun() {
   const R = routeGrid(), here = START && pinInModel(START.lat, START.lon) ? START : hereLL && pinInModel(hereLL.lat, hereLL.lon) ? hereLL : null;
   const pts = (here ? [{ lat: here.lat, lon: here.lon, here: true }] : []).concat(PINS.map(p => ({ lat: p.lat, lon: p.lon, color: p.color })));
   if (pts.length < 2) { ROUTE = { err: START || hereLL ? '今いる所が作った範囲の外です。ピンを2本以上立てるか、「出発を変える」で出発を決めてください' : '今いる所を調べています（GPS がつかめたら道筋を出します）', waitHere: !START && !hereLL }; drawRoute(); if (ROUTE.waitHere) askHere(); return; }
-  const cells = pts.map(p => rgCell(R, p.lat, p.lon)); if (cells.some(c => c < 0)) { ROUTE = { err: '道筋を出せない所にピンがあります' }; drawRoute(); return; }
+  const cells = pts.map(p => rgCell(R, p.lat, p.lon));
+  if (cells.some(c => c < 0)) { // どれが通れない所にあるかを名指しする(出発なのにピンと言わない)
+    const CN = ['赤', '青', '緑', '紫', '青緑', '桃'], nm = p => p.here ? (START ? '出発' : '今いる所') : `${CN[PIN_COLS.indexOf(p.color)] || ''}のピン`;
+    const bad = pts.filter((p, i) => cells[i] < 0), out = bad.filter(p => !pinInModel(p.lat, p.lon)), sea = bad.filter(p => !out.includes(p));
+    ROUTE = { err: [out.length ? `${out.map(nm).join('・')}が、作った範囲の外にあります` : '', sea.length ? `${sea.map(nm).join('・')}が、道筋を出せない所（海など標高のデータがない所）にあります` : ''].filter(Boolean).join('。') }; drawRoute(); return; }
   const n = pts.length, th = [...Array(n)].map(() => new Float64Array(n)), len = [...Array(n)].map(() => new Float64Array(n)), path = [...Array(n)].map(() => Array(n));
   for (let i = 0; i < n; i++) {
     const b = rgBottle(R, cells[i]), groups = new Map();
@@ -1510,7 +1516,10 @@ $('bCtl').onclick = () => { buzz(6); const o = $('ctl').classList.toggle('open')
 let START = null, startPick = false, startMk = null, startObj = null;
 const startSvg = '<svg viewBox="0 0 30 30" width="30" height="30"><circle cx="15" cy="15" r="12" fill="#222" stroke="#fff" stroke-width="3"/><path d="M11 22V8.5M11 9h8.5l-2 3.2 2 3.3H11" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 function setStartPick(on) { startPick = on; routeUI(); if (on) pinHint('出発にする所を、3D の地表か地図で押してください'); }
-function setStart(ll) { START = ll ? { lat: ll.lat, lon: ll.lon ?? ll.lng } : null; startPick = false; drawStart(); saveState(); if (PINS.length && (ROUTE || START)) routeRun(); else routeUI(); }
+function setStart(ll) {
+  // 標高のデータがない所(海など)は道筋が通れないので、出発にしない
+  if (ll) { const la = ll.lat, lo = ll.lon ?? ll.lng; if (mesh && pinInModel(la, lo) && rgCell(routeGrid(), la, lo) < 0) { pinHint('そこは標高のデータがない所（海など）なので、出発にできません。陸を押してください'); return; } }
+  START = ll ? { lat: ll.lat, lon: ll.lon ?? ll.lng } : null; startPick = false; drawStart(); saveState(); if (PINS.length && (ROUTE || START)) routeRun(); else routeUI(); }
 function drawStart() {
   pinLabels3D(); // 出発が変わったら、ピンの横の距離も
   if (startMk) { startMk.remove(); startMk = null; }
