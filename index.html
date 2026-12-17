@@ -135,6 +135,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gr
 #arMapBox{position:absolute;left:0;right:0;bottom:0;height:55%;border-top:2px solid #fff;background:#ddd}
 #arMapBox[hidden]{display:none}
 #arMap{position:absolute;inset:0}
+#arGpsKeep{position:absolute;right:10px;top:10px;z-index:1000;min-height:40px}
 #readout{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 92px);background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;font-variant-numeric:tabular-nums;display:none}
 #prog{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,80%);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:none;text-align:center}
 #prog .track{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}
@@ -272,13 +273,13 @@ td{font-variant-numeric:tabular-nums}
       <div id="arCross"></div>
       <div id="arTop">
         <button id="arClose"><svg class="ic"><use href="#i-x"/></svg>閉じる</button>
-        <button id="arTwo" aria-pressed="false">2点で合わせる</button>
+        <button id="arTwo" aria-pressed="false" title="立っている所と、見えている目印1つで合わせ直す">位置補正</button>
         <button id="arReset">元に戻す</button>
         <span id="arPos"></span>
       </div>
       <div id="arHint" hidden></div>
       <div id="arRead"></div>
-      <div id="arMapBox" hidden><div id="arMap"></div></div>
+      <div id="arMapBox" hidden><div id="arMap"></div><button id="arGpsKeep" hidden>GPS のまま</button></div>
     </div>
     <div id="prog"><div id="progT">準備中</div><div class="track"><div class="fill" id="progF"></div></div></div>
   </section>
@@ -303,7 +304,7 @@ td{font-variant-numeric:tabular-nums}
         <li><b>流域を出す</b>　「流域」を押して、横断管の位置などを 3D の地表か地図で押すと、そこより上流で水が集まる範囲と面積が出ます。何か所でも出せます。出口の印の近く（15m 以内）をもう一度押すと消えます。
           <div class="sub">押した所は、近く（15m 以内）で一番水が集まる所に合わせます。法面や崖の途中など近くに谷が無いときは、そこから水が流れていく先の谷（100m 以内）に合わせます。地面の形だけで決めるので、側溝・管渠・盛土の下の横断管や、選んだ範囲の外の上流は入りません。書き出しの DXF に入れられます。</div></li>
         <li><b>AR で景色に重ねる</b>（スマホ）　「AR」を押すと、カメラの景色に等高線（計曲線は黄色と標高の数字）・流域・谷筋・断面（地面の下は半透明の壁）を重ねます。中央の十字の先の標高と水平距離が下に出ます。
-          <div class="sub">ずれていたら画面をなぞって、水色の線（いる所から見た稜線）を実際の稜線に重ねます。2本指で大きさを合わせます。近くを合わせたいときは「2点で合わせる」で、立っている所と、見えている目印1つを地図で押します。作った範囲の外の地形は入りません。</div></li>
+          <div class="sub">ずれていたら画面をなぞって、水色の線（いる所から見た稜線）を実際の稜線に重ねます。2本指で大きさを合わせます。立っている所はふだん GPS で決まります。近くを合わせたいときは「位置補正」で、立っている所（GPS のままでも可）と、見えている目印1つを地図で押します。作った範囲の外の地形は入りません。</div></li>
         <li><b>書き出す</b>　この画面の下の「書き出し」から、AutoCAD 用の DXF や点の一覧 CSV を保存します。</li>
       </ol>
     </details>
@@ -1288,7 +1289,7 @@ function arTouchSetup() {
     if (down && P.size === 0 && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 10 && performance.now() - down[2] < 450) arTap(e.clientX, e.clientY); down = null; };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
 }
-/* 2点で合わせる: 立っている所(地図) → 目印(画面) → 同じ目印(地図) */
+/* 位置補正(2点で合わせる): 立っている所(地図。GPS のままも可) → 目印(画面) → 同じ目印(地図) */
 function arTwo(step) {
   AR.two = step; $('arTwo').setAttribute('aria-pressed', String(!!step));
   const box = $('arMapBox');
@@ -1304,6 +1305,7 @@ function arTwo(step) {
     if (step === 'self' && AR.gps) AR.gpsMk = L.circleMarker([AR.gps.latitude, AR.gps.longitude], { radius: 6, color: '#fff', weight: 2, fillColor: '#2f6fd6', fillOpacity: 1, interactive: false }).addTo(arMap); // GPS の位置(目安)
     arMsg(step === 'self' ? '立っている所を地図で押してください' : '同じ目印を地図で押してください', 0);
   } else box.hidden = true;
+  $('arGpsKeep').hidden = !(step === 'self' && AR.gps);
   if (step === 'cam') arMsg('見えている目印（電柱・建物の角など）を画面で押してください', 0);
   if (!step) { arMsg(''); for (const k of ['selfMk', 'gpsMk']) if (AR[k]) { AR[k].remove(); AR[k] = null; } }
 }
@@ -1346,7 +1348,7 @@ async function arStart(test) {
   arResize();
   window.addEventListener('deviceorientationabsolute', arAbs); window.addEventListener('deviceorientation', arRel); window.addEventListener('resize', arResize);
   if (!test && navigator.geolocation) AR.watch = navigator.geolocation.watchPosition(p => { AR.gps = p.coords; if (!AR.manual) arSetPos(p.coords.latitude, p.coords.longitude, p.coords.accuracy, false); },
-    () => arMsg('現在地を取れませんでした。「2点で合わせる」で立っている所を地図で押せます', 0), { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
+    () => arMsg('現在地を取れませんでした。「位置補正」で立っている所を地図で押せます', 0), { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
   if (hereLL) arSetPos(hereLL.lat, hereLL.lon, hereLL.acc || 0, false);
   arMsg('ずれていたら、画面をなぞって水色の線を山の稜線に重ねます（2本指で大きさ）', 7000);
 }
@@ -1367,6 +1369,8 @@ $('arClose').onclick = arStop;
 $('arReset').onclick = () => { AR.yaw = AR.pitch = 0; AR.zoom = 1; store.set('arZoom', 1); arResize(); AR.manual = false; arTwo(null);
   if (AR.gps) arSetPos(AR.gps.latitude, AR.gps.longitude, AR.gps.accuracy, false); arMsg('センサーと GPS の値に戻しました', 2500); };
 $('arTwo').onclick = () => arTwo(AR.two ? null : 'self');
+// 位置補正の最初の段: 立っている所は GPS のままにして、目印の段へ
+$('arGpsKeep').onclick = () => { if (!AR.gps) return; AR.manual = false; arSetPos(AR.gps.latitude, AR.gps.longitude, AR.gps.accuracy, false); arTwo('cam'); };
 arTouchSetup();
 
 /* ---------- 方位の印: 北(3D の -z)が画面のどちらを向くか ---------- */
