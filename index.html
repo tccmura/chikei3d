@@ -143,6 +143,14 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gr
 #ar[hidden]{display:none}
 #arVid,#arGL,#arGL canvas,#arTouch{position:absolute;inset:0;width:100%;height:100%}
 #arVid{object-fit:cover}
+#ar.view #arVid{display:none}
+#arRead{white-space:pre!important;text-align:center;line-height:1.45}
+.geoCr{position:absolute;left:10px;bottom:4px;max-width:calc(100% - 90px);font-size:10px;line-height:1.3;color:var(--ink2,#555);background:color-mix(in srgb,var(--panel,#fff) 80%,transparent);border-radius:4px;padding:1px 5px;pointer-events:none}
+.geoCr[hidden]{display:none}
+#p3d:has(#geoCredit:not([hidden])) #readout{bottom:26px}
+#arGeoCr{left:50%;transform:translateX(-50%);bottom:calc(4px + env(safe-area-inset-bottom));max-width:calc(100% - 20px);background:rgba(20,20,20,.55);color:#fff;white-space:nowrap}
+#ar:has(#arGeoCr:not([hidden])) #arRead{bottom:calc(30px + env(safe-area-inset-bottom))}
+#arTop button#arEyeH{min-height:34px;padding:0 10px;font-size:13px;font-variant-numeric:tabular-nums}
 #arCross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;background:linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat;filter:drop-shadow(0 0 1.5px #000)}
 #arTop{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #arTop button{min-height:40px}
@@ -286,6 +294,7 @@ td{font-variant-numeric:tabular-nums}
   <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 14a4 4 0 0 1-.6-8 5.5 5.5 0 0 1 10.6 1.5A3.3 3.3 0 0 1 17 14z"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/></symbol>
   <symbol id="i-basin" viewBox="0 0 24 24"><path d="M4 10l5-6 7 2 4 6-3 7-8 1-5-4z"/><path d="M8 9l4 5 3-4M12 14v6"/></symbol>
   <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
 </svg>
 <header>
   <h1><span class="mk" aria-hidden="true"><svg class="ic"><use href="#i-mtn"/></svg></span>地形3D</h1>
@@ -322,13 +331,14 @@ td{font-variant-numeric:tabular-nums}
       <button id="bCtl" type="button" aria-expanded="false" title="表示の操作を開く・閉じる">表示<svg class="ic chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <label>高さ <input type="range" id="ex" min="1" max="5" step="0.5" value="1"> <span id="exv">1倍</span></label>
       <span class="seg" id="skinSeg" role="group" aria-label="色"></span>
-      <label hidden>色 <select id="skin"><option value="hyp">標高の段彩</option><option value="slope">傾斜（赤）</option><option value="photo">航空写真</option><option value="ovl">地図で重ねた図（主題図・災害の区域）</option><option value="cont">等高線だけ</option><option value="water">水の集まり</option></select></label>
+      <label hidden>色 <select id="skin"><option value="hyp">標高の段彩</option><option value="slope">傾斜（赤）</option><option value="photo">航空写真</option><option value="ovl">地図で重ねた図（主題図・災害の区域）</option><option value="geo">地質図（産総研）</option><option value="cont">等高線だけ</option><option value="water">水の集まり</option></select></label>
       <label><input type="checkbox" id="cOn"> 等高線</label>
       <label>間隔 <select id="cInt" aria-label="等高線の間隔"><option value="auto">自動</option></select></label>
       <button id="bFit"><svg class="ic"><use href="#i-fit"/></svg>全体を見る</button>
       <button id="bCut" aria-pressed="false"><svg class="ic"><use href="#i-cut"/></svg>断面</button>
       <button id="bRain" aria-pressed="false" title="雨を降らせる（もう一度押すと止める）"><svg class="ic"><use href="#i-rain"/></svg>雨</button>
       <button id="bBasin" aria-pressed="false" title="押した地点の流域を出す"><svg class="ic"><use href="#i-basin"/></svg>流域</button>
+      <button id="bLook" title="地図で選んだ所に立ったときの見え方を出す（現場にいなくても見られます）"><svg class="ic"><use href="#i-eye"/></svg>ここから見る</button>
       <button id="bDry" hidden title="たまった水を消す"><svg class="ic"><use href="#i-x"/></svg>水を消す</button>
     </div>
     <button id="compass" class="compass" hidden title="方位（押すと北を上にします）" aria-label="方位。押すと北を上にします"><svg viewBox="-20 -20 40 40" aria-hidden="true"><g id="compN"><path d="M0 -14 L4.5 0 L-4.5 0Z" fill="#d0331a"/><path d="M0 14 L4.5 0 L-4.5 0Z" fill="currentColor" opacity=".5"/><text x="0" y="-15.5" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor">N</text></g></svg></button>
@@ -341,6 +351,7 @@ td{font-variant-numeric:tabular-nums}
       <div class="gw"><svg id="sectSvg" aria-label="断面のグラフ（横は距離、縦は標高）"></svg><span id="sectHover"></span></div>
     </div>
     <div id="readout"></div>
+    <div id="geoCredit" class="geoCr" hidden>地質図: 産総研地質調査総合センター「20万分の1日本シームレス地質図V2」</div>
     <div id="cutHint" hidden></div>
     <div id="basinBox" hidden></div>
     <div id="routeBox" hidden></div>
@@ -355,11 +366,15 @@ td{font-variant-numeric:tabular-nums}
         <button id="arReset">元に戻す</button>
         <button id="arCon" class="arT" aria-pressed="true" title="等高線・稜線・流域・断面の線を出す／消す">等高線</button>
         <button id="arRt" class="arT" aria-pressed="true" title="道筋を出す／消す">道筋</button>
+        <button id="arGeo" class="arT" aria-pressed="false" title="地質図（産総研）の色を地面に重ねる／消す">地質</button>
+        <button id="arSens" class="arT" aria-pressed="true" hidden title="スマホを向けて見回す（消すと指でなぞって見回す）">スマホの向き</button>
+        <button id="arEyeH" hidden title="目の高さを変える">高さ 1.5m</button>
         <button id="arLock" aria-pressed="false" title="画面を触っても線が動かないようにする（ピンも立ちません）">画面ロック</button>
         <span id="arPos"></span>
       </div>
       <div id="arHint" hidden></div>
       <div id="arRead"></div>
+      <div id="arGeoCr" class="geoCr" hidden>地質図: 産総研地質調査総合センター「20万分の1日本シームレス地質図V2」</div>
       <div id="arMapBox" hidden><div id="arMap"></div><div id="arMapBtns"><button id="arGpsKeep" hidden>GPS のまま</button><button id="arOk" class="pri" hidden>決定</button></div></div>
     </div>
     <div id="prog"><div id="progT">準備中</div><div class="track"><div class="fill" id="progF"></div></div></div>
@@ -438,15 +453,19 @@ td{font-variant-numeric:tabular-nums}
           <div class="sub">色の「水」では、雨水が集まる谷筋を青い筋で、たまるくぼ地を水色で表示します。地表を押すと、水深や、そこへ集まる面積が出ます。地面の形だけで流れを決めた目安で、側溝・水路・管渠や、しみ込む量は入っていません。</div></li>
         <li><b>流域を出す</b>　「流域」を押して、横断管の位置などを 3D の地表か地図で押すと、そこより上流で水が集まる範囲と面積が出ます。何か所でも出せます。出口の印の近く（15m 以内）をもう一度押すと消えます。
           <div class="sub">押した所は、近く（15m 以内）で一番水が集まる所に合わせます。法面や崖の途中など近くに谷が無いときは、そこから水が流れていく先の谷（100m 以内）に合わせます。地面の形だけで決めるので、側溝・管渠・盛土の下の横断管や、選んだ範囲の外の上流は入りません。書き出しの DXF に入れられます。</div></li>
-        <li><b>ピンを立てる</b>　3D の地表か地図を2回続けて押すと、色付きのピンが立ちます（作った範囲の中だけ）。同じピンを2回押すと消えます。AR では光の柱で出て、山の陰の所も薄く見えます。AR の画面で景色を1回押すと、押した先の地面にピンが立ちます（何 m 先か出ます）。柱の足元を押すと消えます。
+        <li><b>ピンを立てる</b>　3D の地表か地図を2回続けて押すと、色付きのピンが立ちます（作った範囲の中だけ）。同じピンを2回押すと消えます。AR では光の柱で出て、山の陰の所も薄く見えます。AR の画面で景色を1回押すと、押した先の地面にピンが立ちます（何 m 先か出ます）。柱の足元を押すと消えます。ピンの横には、まっすぐ測った距離が出ます（3D は選んだ出発から、なければ今いる所から。AR は立っている所から）。
           <div class="sub">「ピンへの道筋」を押すと、今いる所（作った範囲の外なら最初のピン）からピンを全部回る道筋を、3D・地図・AR に出します。「出発を選ぶ」を押して 3D か地図を押すと、そこから出発にできます（電波のあるうちに道筋を作っておけます）。通る中で一番きつい勾配がなるべく緩くなる道を選び、その中で一番短い道にします。色は勾配（緑 10°未満・黄 〜20°・橙 〜30°・赤 30°以上）です。地面の形だけで決めるので、藪・川・崖の小さな段差・道や柵は入っていません。</div></li>
         <li><b>AR で景色に重ねる</b>（スマホ）　「AR」を押すと、カメラの景色に等高線（計曲線は黄色と標高の数字）・流域・谷筋・断面（地面の下は半透明の壁）を重ねます。中央の十字の先の標高と水平距離が下に出ます。
           <div class="sub">ずれていたら画面をなぞって、水色の線（いる所から見た稜線）を実際の稜線に重ねます。2本指で大きさを合わせます。立っている所はふだん GPS で決まります。近くを合わせたいときは「位置補正」で、立っている所（GPS のままでも可）と、見えている目印1つを地図で押します。押した所に印が出るので、よければ「決定」を押します。作った範囲の外の地形は入りません。上の「等高線」「道筋」で線を出す・消すを切り替えられます（両方消すとピンだけ）。合わせたあとは「画面ロック」を押しておくと、うっかり画面に触っても線が動きません。</div></li>
+        <li><b>ここから見る</b>　現場にいなくても、立つ所を地図で押すと、そこに立ったときの見え方を出します。地面は 3D と同じ色（航空写真など）で描き、等高線・ピンの光の柱・道筋を重ねます。スマホを向けて見回すほか、画面をなぞっても見回せます（「スマホの向き」を消すと指だけ）。「高さ」で目の高さを 1.5m・10m・30m・100m に変えられます。「立つ所」で別の所へ移れます。
+          <div class="sub">地面は標高の格子から作るので、木・建物は出ません。近くの地面はぼやけます。見えるのは作った範囲の中だけです（遠くの山並みまで見たいときは、範囲を広めに選びます）。</div></li>
+        <li><b>地質図</b>　産総研の「20万分の1日本シームレス地質図V2」を使います。3D の色で「地質」を選ぶと地形に貼り、押した所の地質（岩の種類・時代）が下に出ます。AR と「ここから見る」では上の「地質」で地面に色を重ね、十字の先の地質と、今いる所の地質を出します。地図の右上の切り替えでも重ねられます。地図の現在地ボタンを押すと、今いる所の地質も出ます。
+          <div class="sub">もとは 20万分の1の地図なので、境界は数百 m ずれることがあります。目安として使い、設計の根拠にはしないでください。地表の盛土・表土は入っていません。3D を作ったときに範囲の分を端末に残すので、そのあとは電波がなくても出ます（送られてきたファイルから開いた地形は、一度電波のある所で開いてください）。</div></li>
         <li><b>次に開いたとき</b>　最後に作った地形は、この端末に残ります。次に開くと、ピン・道筋・流域・表示の設定もそのままで出ます（一度電波のある所で開いておけば、このページごと電波がなくても開けます。地図・航空写真・重ね図の絵は、電波がないと出ません）。「情報・書き出し」の「この地形を保存」を押すと、いくつでも残せて、一覧から開けます（名前は押して変えられます）。「送る」で、ほかの人に渡せます。<b>リンク</b>は、受け取った人が電波のある所で開くと同じ地形を作り、その人のスマホに保存します。<b>ファイル</b>は地形ごと入っていて、受け取った人は「送られてきたファイルから開く」で取り込みます（電波は要りません）。</li>
         <li><b>書き出す</b>　この画面の「書き出し」から、AutoCAD 用の DXF や点の一覧 CSV を保存します。</li>
       </ol>
     </details>
-    <div class="src">出典: <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院（地理院タイル・標高タイル）</a>。地図・航空写真・標高は国土地理院のデータを加工して表示しています。</div>
+    <div class="src">出典: <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院（地理院タイル・標高タイル）</a>。地図・航空写真・標高は国土地理院のデータを加工して表示しています。地質図は <a href="https://gbank.gsj.jp/seamless/" target="_blank" rel="noopener">産総研地質調査総合センター「20万分の1日本シームレス地質図V2」</a>（CC BY 4.0）を加工して表示しています。</div>
   </section>
 </main>
 
@@ -463,7 +482,9 @@ const KM1 = LITE ? 3 : 5, MAXT1 = LITE ? 240 : 600, MAXG1 = LITE ? 768 : 2048;
 const GSI = 'https://cyberjapandata.gsi.go.jp/xyz/';
 // 地図と 3D(色の「重ね図」)に重ねる図。上から順に重ねる。max はタイルのある一番細かいズーム
 const HZ = 'https://disaportaldata.gsi.go.jp/raster/';
+const GSJ = 'https://gbank.gsj.jp/seamless/v2/api/1.2/'; // 産総研 20万分の1日本シームレス地質図V2(タイルは z/y/x の順、z13 まで)
 const OVL = [
+  { k: 'geo', name: '地質図（産総研）', url: GSJ + 'tiles/{z}/{y}/{x}.png', max: 13, op: 0.6, gsj: 1 },
   { k: 'lcmfc2', name: '治水地形分類図', url: GSI + 'lcmfc2/{z}/{x}/{y}.png', max: 16, op: 0.7 },
   { k: 'lcm', name: '土地条件図', url: GSI + 'lcm25k_2012/{z}/{x}/{y}.png', max: 16, op: 0.7 },
   { k: 'swale', name: '明治期の低湿地', url: GSI + 'swale/{z}/{x}/{y}.png', max: 16, op: 0.7 },
@@ -526,7 +547,8 @@ if (map) {
     '航空写真': L.tileLayer(GSI + 'seamlessphoto/{z}/{x}/{y}.jpg', { maxZoom: 18, attribution: att }) };
   base[store.get('base', '標準地図')] ? base[store.get('base', '標準地図')].addTo(map) : base['標準地図'].addTo(map);
   const attHz = att + '・<a href="https://disaportal.gsi.go.jp/" target="_blank" rel="noopener">ハザードマップポータルサイト</a>', ovl = {}, on0 = store.get('ovl', []);
-  for (const o of OVL) { o.layer = L.tileLayer(o.url, { maxNativeZoom: o.max, maxZoom: 18, opacity: o.op, attribution: o.hz ? attHz : att }); ovl[o.name] = o.layer; }
+  const attGsj = '<a href="https://gbank.gsj.jp/seamless/" target="_blank" rel="noopener">産総研地質調査総合センター（20万分の1日本シームレス地質図V2）</a>';
+  for (const o of OVL) { o.layer = L.tileLayer(o.url, { maxNativeZoom: o.max, maxZoom: 18, opacity: o.op, attribution: o.gsj ? attGsj : o.hz ? attHz : att }); ovl[o.name] = o.layer; }
   OVL.forEach(o => { if (on0.includes(o.k)) o.layer.addTo(map); });
   L.control.layers(base, ovl, { position: 'topright' }).addTo(map);
   map.on('baselayerchange', e => store.set('base', e.name));
@@ -555,7 +577,8 @@ if (map) {
       here = [L.circle(ll, { radius: acc, color: '#1a73e8', weight: 1, fillOpacity: 0.12, interactive: false }).addTo(map),
               L.circleMarker(ll, { radius: 7, color: '#fff', weight: 2, fillColor: '#1a73e8', fillOpacity: 1, interactive: false }).addTo(map)];
       map.setView(ll, Math.max(map.getZoom(), 15));
-      $('mSel').textContent = `現在地（誤差 約${fmt(acc)}m）に移動しました。「範囲を選ぶ」で範囲をなぞってください。`;
+      const msg = `現在地（誤差 約${fmt(acc)}m）に移動しました。「範囲を選ぶ」で範囲をなぞってください。`; $('mSel').textContent = msg;
+      geoPoint(ll[0], ll[1]).then(e => { if (e && $('mSel').textContent === msg) $('mSel').textContent = msg + `　今いる所の地質: ${geoLong(e)}`; }); // 産総研の地質図から
     }, err => {
       a.classList.remove('busy');
       $('mSel').innerHTML = '<span class="warn">' + (err.code === 1 ? '位置情報の利用が許可されていません。ブラウザやスマホの設定で、このページに位置情報を許可してください。' : '現在地を取得できませんでした。電波の良い所でもう一度押してください。') + '</span>';
@@ -1096,7 +1119,8 @@ function makeMesh() {
   const bb = geo.boundingBox; spanM = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z);
   applyEx(); fit();
   $('empty').style.display = 'none'; $('ctl').hidden = false; $('compass').hidden = false; $('bAR').hidden = !AR_OK;
-  if (SKINS[$('skin').value]) loadSkin($('skin').value);
+  if (SKINS[$('skin').value]) loadSkin($('skin').value); else if ($('skin').value === 'geo') geoSkin();
+  $('geoCredit').hidden = $('skin').value !== 'geo'; geoEnsure().catch(() => {}); // 範囲の地質図を黙って取っておく(電波がない所でも地質を出せるように)
   setupInt(); drawContours();
   if (BASINS.length && BASINS[0].F.G !== G) BASINS = []; // 別の地形を作ったら流域は消す(系を変えただけなら残す)
   drawBasins(); basinList();
@@ -1131,7 +1155,7 @@ function fit() {
 $('ex').oninput = applyEx; $('bFit').onclick = fit;
 new ResizeObserver(() => { const c = $('ctl'); $('p3d').style.setProperty('--ctlB', (c.offsetTop + c.offsetHeight) + 'px'); }).observe($('ctl')); // 道筋の欄を操作欄のすぐ下に
 { // 色の切り替えボタン: 隠した選択欄を動かす(処理は選択欄の onchange のまま)
-  const SH = { hyp: '段彩', slope: '傾斜', photo: '写真', ovl: '重ね図', cont: '等高線', water: '水' }, seg = $('skinSeg'), sk = $('skin');
+  const SH = { hyp: '段彩', slope: '傾斜', photo: '写真', ovl: '重ね図', geo: '地質', cont: '等高線', water: '水' }, seg = $('skinSeg'), sk = $('skin');
   const pill = document.createElement('span'); pill.className = 'pill'; seg.appendChild(pill);
   // 印を選んでいるボタンの下へ。jump=true は滑らせずに置く(初めて見えた時・幅が変わった時)
   const place = jump => { const b = seg.querySelector('button[aria-pressed=true]'); if (!b || !b.offsetWidth) return;
@@ -1143,7 +1167,7 @@ new ResizeObserver(() => { const c = $('ctl'); $('p3d').style.setProperty('--ctl
   mark();
   new ResizeObserver(() => place(true)).observe(seg);
 }
-$('skin').onchange = () => { if (!mesh) return; applyLight(); const v = $('skin').value; if (SKINS[v]) loadSkin(v); else if (v === 'hyp' || v === 'slope' || v === 'water') mesh.material = baseMat(v); drawContours(); };
+$('skin').onchange = () => { if (!mesh) return; applyLight(); const v = $('skin').value; $('geoCredit').hidden = v !== 'geo'; if (SKINS[v]) loadSkin(v); else if (v === 'geo') geoSkin(); else if (v === 'hyp' || v === 'slope' || v === 'water') mesh.material = baseMat(v); drawContours(); };
 // 雨: 押すと降り始め、もう一度押すと止める(降っている粒は流れきるまで見える)
 $('bRain').onclick = () => { if (!mesh) return; buzz(8);
   if (SIM && SIM.on) simStop(false); else if (SIM) { SIM.on = true; $('bRain').setAttribute('aria-pressed', 'true'); } else simStart(); };
@@ -1175,6 +1199,7 @@ function askHere() {
 }
 function hereChanged() { if (!ROUTE || START || !PINS.length || !mesh) return; if (ROUTE.err || !ROUTE.fromHere) routeRun(); }
 function updatePin() {
+  pinLabels3D(); // 今いる所が変わったら、ピンの横の距離も
   if (pin) { scene.remove(pin); pin.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); pin = null; }
   if (!mesh || !hereLL) return;
   const fx = lon2px(hereLL.lon, G.z) - G.px0 - 0.5, fy = lat2py(hereLL.lat, G.z) - G.py0 - 0.5;
@@ -1238,8 +1263,30 @@ function addPin(lat, lon) {
 }
 function removePin(p) { PINS = PINS.filter(o => o !== p); buzz(8); drawPins(); if (ROUTE) routeRun(); }
 function pinHint(t) { const h = $('cutHint'); h.textContent = t; h.hidden = false; clearTimeout(pinHint.t); pinHint.t = setTimeout(() => { if (h.textContent === t) h.hidden = true; }, 3500); }
+/** 距離の札(白い角丸に黒字)。札ごとに絵を持ち、文字が変わった時だけ描き直す */
+const fmtDist = d => d >= 1000 ? fmt(d / 1000, 2) + ' km' : Math.round(d) + ' m';
+function labSprite(depth) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, sizeAttenuation: false, transparent: true, depthTest: depth, depthWrite: false, toneMapped: false }));
+  sp.center.set(-0.12, 0.5); sp.renderOrder = 9; sp.userData.lab = true; sp.userData.txt = null; return sp;
+}
+function setLab(sp, t) {
+  if (sp.userData.txt === t) return; sp.userData.txt = t;
+  const c = sp.material.map.image, g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+  g.font = '700 34px system-ui,sans-serif'; const w = Math.min(c.width - 4, g.measureText(t).width + 24);
+  g.fillStyle = 'rgba(255,255,255,.93)'; g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 2;
+  g.beginPath(); g.roundRect ? g.roundRect(2, 8, w, 48, 12) : g.rect(2, 8, w, 48); g.fill(); g.stroke();
+  g.fillStyle = '#1a1a1a'; g.textBaseline = 'middle'; g.fillText(t, 14, 33); sp.material.map.needsUpdate = true;
+}
+/** 3D: ピンの横の距離。出発を選んでいればそこから、なければ今いる所から(どちらも無ければ出さない) */
+function pinLabels3D() {
+  if (!pinObj) return; const ref = START || hereLL, [rx, rz] = ref ? toScene(ref.lat, ref.lon) : [0, 0];
+  for (const one of pinObj.children) { const lb = one.children.find(o => o.userData.lab); if (!lb) continue;
+    lb.visible = !!ref; if (!ref) continue; setLab(lb, fmtDist(Math.hypot(one.position.x - rx, one.position.z - rz))); }
+}
 function drawPins() {
-  if (pinObj) { scene.remove(pinObj); pinObj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); pinObj = null; }
+  if (pinObj) { scene.remove(pinObj); pinObj.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) { if (o.userData.lab) o.material.map.dispose(); o.material.dispose(); } }); pinObj = null; }
   routeUI(); saveState(); if (AR.on) arBuildPins();
   if (map) { pinMks.forEach(m => m.remove()); pinMks = PINS.map(p => L.marker([p.lat, p.lon], { icon: pinIcon(p.color), interactive: false, keyboard: false }).addTo(map)); }
   if (!mesh || !scene || !PINS.length) return;
@@ -1251,9 +1298,10 @@ function drawPins() {
     const [x, z] = toScene(p.lat, p.lon), c = new THREE.Color(p.color).convertSRGBToLinear();
     const st = new THREE.Mesh(stickG, stickM), hd = new THREE.Mesh(headG, new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.35, roughness: 0.4 }));
     hd.position.y = u * 1.1;
-    const one = new THREE.Group(); one.add(st, hd); one.position.set(x, m.h * e, z); one.userData.h = m.h; one.userData.pin = p; one.userData.top = u * 1.1; g.add(one);
+    const lb = labSprite(false); lb.position.y = u * 1.1; lb.scale.set(0.034 * 4, 0.034, 1); // 札は頭の右横。山の陰でも読めるように隠さない
+    const one = new THREE.Group(); one.add(st, hd, lb); one.position.set(x, m.h * e, z); one.userData.h = m.h; one.userData.pin = p; one.userData.top = u * 1.1; g.add(one);
   }
-  g.traverse(o => { o.userData.noClip = true; }); pinObj = g; scene.add(g);
+  g.traverse(o => { o.userData.noClip = true; }); pinObj = g; scene.add(g); pinLabels3D();
 }
 /** 画面の点 (cx, cy) に近いピン(3D) */
 function pinNear3D(cx, cy, tol = 28) {
@@ -1459,6 +1507,7 @@ const startSvg = '<svg viewBox="0 0 30 30" width="30" height="30"><circle cx="15
 function setStartPick(on) { startPick = on; routeUI(); if (on) pinHint('出発にする所を、3D の地表か地図で押してください'); }
 function setStart(ll) { START = ll ? { lat: ll.lat, lon: ll.lon ?? ll.lng } : null; startPick = false; drawStart(); saveState(); if (PINS.length && (ROUTE || START)) routeRun(); else routeUI(); }
 function drawStart() {
+  pinLabels3D(); // 出発が変わったら、ピンの横の距離も
   if (startMk) { startMk.remove(); startMk = null; }
   if (startObj) { scene.remove(startObj); startObj.material.map.dispose(); startObj.material.dispose(); startObj = null; }
   if (!START) return;
@@ -1523,8 +1572,14 @@ function arRel(e) {
     AR.sens = { a: e.alpha - Math.atan2(AR.offC[1], AR.offC[0]) / RAD, b: e.beta, g: e.gamma };
   } else if (!AR.absSeen) AR.sens = { a: e.alpha, b: e.beta, g: e.gamma }; // 北が分からない端末(指で合わせる)
 }
+const arSensOn = () => !AR.view || store.get('arViewSens', true);
 function arPose() {
-  const s = AR.sens; if (!s) return;
+  const s = AR.sens;
+  if (AR.view && (!s || !arSensOn())) { // ここから見る: 指だけで見回す(北向き・水平から)
+    arQT.setFromAxisAngle(arYax, AR.yaw).multiply(arQA.setFromAxisAngle(arXax, AR.pitch));
+    if (!AR.qOk) { arCam.quaternion.copy(arQT); AR.qOk = true; } else arCam.quaternion.slerp(arQT, 0.6); return;
+  }
+  if (!s) return;
   arEul.set(s.b * RAD, (s.a + AR.decl) * RAD, -s.g * RAD, 'YXZ');
   arQT.setFromEuler(arEul).multiply(arQ1).multiply(arQ0.setFromAxisAngle(arZee, -arScreenAng() * RAD));
   arQT.premultiply(arQA.setFromAxisAngle(arYax, AR.yaw)).multiply(arQA.setFromAxisAngle(arXax, AR.pitch));
@@ -1559,7 +1614,7 @@ function arLabel(t) {
   const { tx, r } = AR.tex[t], sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, sizeAttenuation: false, transparent: true, depthTest: true, toneMapped: false }));
   sp.center.set(0.5, 0); sp.scale.set(0.04 * r, 0.04, 1); return sp;
 }
-function arDispose(o) { o.traverse(c => { if (c.geometry && c.geometry !== geo) c.geometry.dispose(); if (c.material) { const i = AR.mats.indexOf(c.material); if (i >= 0) AR.mats.splice(i, 1); c.material.dispose(); } }); }
+function arDispose(o) { o.traverse(c => { if (c.geometry && c.geometry !== geo && !c.isSprite) c.geometry.dispose(); if (c.material) { if (c.userData.lab) c.material.map.dispose(); const i = AR.mats.indexOf(c.material); if (i >= 0) AR.mats.splice(i, 1); c.material.dispose(); } }); }
 /** 重ねる線を作り直す(立っている所のまわり AR_R の等高線、流域・谷筋、断面) */
 function arBuildLines() {
   if (AR.lines) { arScene.remove(AR.lines); arDispose(AR.lines); }
@@ -1623,24 +1678,27 @@ function arSky() {
 /** 立っている所を変える(GPS か、地図で指定) */
 async function arSetPos(lat, lon, acc, manual, fromWatch) {
   const [x, z] = toScene(lat, lon), moved = AR.x == null ? Infinity : Math.hypot(x - AR.x, z - AR.z);
-  $('arPos').textContent = manual ? '位置: 地図で指定' : `GPS ±${Math.round(acc)}m`;
+  $('arPos').textContent = AR.view ? '' : manual ? '位置: 地図で指定' : `GPS ±${Math.round(acc)}m`;
   // GPS のふらつき(誤差の内の動き。3〜15m)では立っている所を動かさない。近くのピンや線が揺れて見えるのを防ぐ
   if (fromWatch && AR.eye != null && moved < Math.max(3, Math.min(acc || 0, 15))) return;
   AR.x = x; AR.z = z; AR.lat = lat; AR.lon = lon;
   if (moved < 0.5 && AR.eye != null) return;
   const tok = AR.posTok = (AR.posTok || 0) + 1, h = await arGroundAt(lat, lon);
   if (tok !== AR.posTok || !AR.on) return;
-  AR.eye = h + AR_EYE; arCam.position.set(x, AR.eye, z);
+  AR.gh = h; AR.eye = h + (AR.view ? AR.eyeH : AR_EYE); arCam.position.set(x, AR.eye, z);
   if (!AR.skyAt || Math.hypot(x - AR.skyAt[0], z - AR.skyAt[1]) > 5) { AR.skyAt = [x, z]; arSky(); }
   if (!AR.builtAt || Math.hypot(x - AR.builtAt[0], z - AR.builtAt[1]) > 300) arBuildLines();
+  arGeoHere(false);
   const [fx, fy] = AR.toF(x, z), far = Math.max(-fx, -fy, fx - (G.GW - 1), fy - (G.GH - 1), 0) * G.mpp;
-  if (far > 3000) arMsg('今いる所は、作った範囲から離れています（約 ' + fmt(far / 1000, 1) + ' km）');
+  if (far > 3000 && !AR.view) arMsg('今いる所は、作った範囲から離れています（約 ' + fmt(far / 1000, 1) + ' km）');
 }
 /** 画面の中央の十字が指す地面の標高と、そこまでの水平距離 */
 function arRead() {
-  if (AR.eye == null) { $('arRead').textContent = '現在地を取得中…'; return; }
+  if (AR.eye == null) { $('arRead').textContent = AR.view ? '立つ所を地図で押してください' : '現在地を取得中…'; return; }
   const r = arHit(new THREE.Vector3(0, 0, -1).applyQuaternion(arCam.quaternion));
-  $('arRead').textContent = r ? `標高 ${fmt(r.h, 1)} m　水平距離 ${fmt(r.dist, 0)} m` : '十字の先に地面がありません';
+  let t = r ? `標高 ${fmt(r.h, 1)} m　水平距離 ${fmt(r.dist, 0)} m` : '十字の先に地面がありません';
+  if (r && AR.geoOn) t +=`\n十字の先の地質 ${geoShort(geoAt(r.lat, r.lon))}`;
+  $('arRead').textContent = t;
 }
 /** カメラから向き d へ伸ばした線が、地面に当たる所。当たらなければ null */
 function arHit(d) {
@@ -1681,7 +1739,8 @@ function arBuildPins() {
       b.renderOrder = dt ? 6 : 7; b.userData.beam = true; one.add(b);
     }
     const dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: arPinTex(p.color, 'dot'), sizeAttenuation: false, transparent: true, depthTest: true, depthWrite: false, toneMapped: false, premultipliedAlpha: true }));
-    dot.scale.set(0.035, 0.035, 1); dot.position.y = 0.8; dot.renderOrder = 8; one.add(dot); AR.pins.add(one); // 足元の丸は山の陰なら隠す(光の柱だけ見える)
+    dot.scale.set(0.035, 0.035, 1); dot.position.y = 0.8; dot.renderOrder = 8; one.add(dot); // 足元の丸は山の陰なら隠す(光の柱だけ見える)
+    const lb = labSprite(false); lb.position.y = 0.8; lb.scale.set(0.036 * 4, 0.036, 1); lb.center.set(-0.1, 0.5); one.add(lb); AR.pins.add(one); // 距離の札は陰でも出す
   }
   // 道筋: 地面の上 0.5m、勾配の色。陰の所も薄く透かす
   if (ROUTE && ROUTE.P) { const P = ROUTE.P;
@@ -1697,7 +1756,7 @@ function arPinsFrame() {
     // 遠いほど細く・小さく見せる(遠くても見失わない太さは残す)。幅 3m+距離の2.2%: 25m で約100px、150m で約30px、1km で約18px(本人「細すぎる」)
     const d = Math.hypot(one.position.x - c.x, one.position.z - c.z), w = 3 + d * 0.022, H = Math.max(300, d * 0.3), ry = Math.atan2(c.x - one.position.x, c.z - one.position.z);
     const ds = Math.min(0.045, Math.max(0.014, 0.035 * Math.sqrt(150 / Math.max(d, 1))));
-    for (const b of one.children) if (b.userData.beam) { b.scale.set(w, H, 1); b.rotation.y = ry; } else if (b.isSprite) b.scale.set(ds, ds, 1);
+    for (const b of one.children) if (b.userData.beam) { b.scale.set(w, H, 1); b.rotation.y = ry; } else if (b.userData.lab) { b.visible = AR.eye != null; setLab(b, fmtDist(d)); } else if (b.isSprite) b.scale.set(ds, ds, 1);
   }
 }
 /** 等高線・道筋の出す／消す(ピンはいつも出す) */
@@ -1722,11 +1781,13 @@ function arTouchSetup() {
     if (P.size === 1) {
       const f = innerHeight / 2 / Math.tan(arCam.fov * RAD / 2); // 画面の中ほどで、線が指と同じだけ動く
       AR.yaw += dx / f; AR.pitch += dy / f;
+      if (AR.view && !(AR.sens && arSensOn())) AR.pitch = Math.max(-1.45, Math.min(1.45, AR.pitch));
     } else if (P.size === 2 && pinch) { const [a, b] = [...P.values()]; AR.zoom = Math.min(3, Math.max(0.5, pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d)); store.set('arZoom', AR.zoom); arResize(); }
   });
   const up = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId); if (P.size < 2) pinch = null;
     if (down && P.size === 0 && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 10 && performance.now() - down[2] < 450) arTap(e.clientX, e.clientY); down = null; };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('wheel', e => { e.preventDefault(); if (store.get('arLock', false)) return; AR.zoom = Math.min(3, Math.max(0.5, AR.zoom * Math.exp(-e.deltaY * 0.001))); store.set('arZoom', AR.zoom); arResize(); }, { passive: false }); // パソコン: ホイールで大きさ
 }
 /* 位置補正(2点で合わせる): 立っている所(地図。GPS のままも可) → 目印(画面) → 同じ目印(地図) */
 function arTwo(step) {
@@ -1739,16 +1800,23 @@ function arTwo(step) {
       L.tileLayer(GSI + 'seamlessphoto/{z}/{x}/{y}.jpg', { maxNativeZoom: 18, maxZoom: 20, attribution: att }).addTo(arMap);
       arMap.on('click', e => arTwoMap(e.latlng));
     }
-    arMap.invalidateSize(); if (step === 'self') arMap.setView([AR.lat ?? G.midLat, AR.lon ?? G.midLon], 18);
+    arMap.invalidateSize();
+    if (step === 'self') { if (AR.view && AR.lat == null) { const c = arViewCenter(); arMap.setView([c.lat, c.lon], 16); } else arMap.setView([AR.lat ?? G.midLat, AR.lon ?? G.midLon], AR.view ? 17 : 18); }
+    if (AR.viewLy) { AR.viewLy.remove(); AR.viewLy = null; }
+    if (AR.view && step === 'self') { // 作った範囲の枠とピン(立つ所を選ぶ目安)
+      AR.viewLy = L.layerGroup().addTo(arMap);
+      (G.poly ? L.polygon(G.poly, { color: '#fff', weight: 2, fill: false, dashArray: '6 5', interactive: false }) : L.rectangle([[G.bb.S, G.bb.W], [G.bb.N, G.bb.E]], { color: '#fff', weight: 2, fill: false, dashArray: '6 5', interactive: false })).addTo(AR.viewLy);
+      for (const p of PINS) L.circleMarker([p.lat, p.lon], { radius: 6, color: '#fff', weight: 2, fillColor: p.color, fillOpacity: 1, interactive: false }).addTo(AR.viewLy);
+    }
     if (AR.gpsMk) { AR.gpsMk.remove(); AR.gpsMk = null; }
     if (step === 'self' && AR.gps) AR.gpsMk = L.circleMarker([AR.gps.latitude, AR.gps.longitude], { radius: 6, color: '#fff', weight: 2, fillColor: '#2f6fd6', fillOpacity: 1, interactive: false }).addTo(arMap); // GPS の位置(目安)
-    arMsg(step === 'self' ? '立っている所を地図で押してください' : '同じ目印を地図で押してください（上の画面で押し直すこともできます）', 0);
+    arMsg(step === 'self' ? (AR.view ? '立つ所を地図で押してください（白い枠の中）' : '立っている所を地図で押してください') : '同じ目印を地図で押してください（上の画面で押し直すこともできます）', 0);
   } else box.hidden = true;
   AR.pick = null; $('arOk').hidden = true;
   $('arGpsKeep').hidden = !(step === 'self' && AR.gps);
   if (step === 'cam') arMsg('見えている目印（電柱・建物の角など）を画面で押してください', 0);
   if (!step) {
-    arMsg(''); for (const k of ['selfMk', 'gpsMk', 'markMk']) if (AR[k]) { AR[k].remove(); AR[k] = null; }
+    arMsg(''); for (const k of ['selfMk', 'gpsMk', 'markMk', 'viewLy']) if (AR[k]) { AR[k].remove(); AR[k] = null; }
     if (AR.tapMk) { AR.tapMk.removeFromParent(); AR.tapMk.material.dispose(); AR.tapMk = null; }
   }
 }
@@ -1764,7 +1832,12 @@ function arTwoMap(ll) {
 }
 function arOk() {
   const ll = AR.pick; if (!ll) return;
-  if (AR.two === 'self') { AR.manual = true; arSetPos(ll.lat, ll.lng, 0, true); buzz(8); arTwo('cam'); }
+  if (AR.two === 'self' && AR.view) {
+    if (!pinInModel(ll.lat, ll.lng)) { buzz(4); arMsg('作った範囲（白い枠）の中を押してください', 2500); return; }
+    AR.manual = true; arSetPos(ll.lat, ll.lng, 0, true); buzz(8); arTwo(null); if (!(AR.sens && arSensOn())) arAim();
+    arMsg(AR.sens && arSensOn() ? 'スマホを向けて見回せます。画面をなぞっても回せます' : '画面をなぞって見回せます（2本指で大きさ）', 4000);
+  }
+  else if (AR.two === 'self') { AR.manual = true; arSetPos(ll.lat, ll.lng, 0, true); buzz(8); arTwo('cam'); }
   else if (AR.two === 'mark' && AR.markAz != null) {
     const [x, z] = toScene(ll.lat, ll.lng), at = Math.atan2(x - AR.x, -(z - AR.z));
     let d = AR.markAz - at; d = Math.atan2(Math.sin(d), Math.cos(d)); AR.yaw += d; // 目印が地図の向きに来るよう方位を回す
@@ -1788,7 +1861,7 @@ function arTapMark(v) {
 }
 /** AR で画面を押す: ピンの足元の近くなら消す。ほかは押した先の地面にピンを立てる */
 function arPinTap(cx, cy, v) {
-  if (AR.eye == null) { arMsg('現在地を取得中です', 2500); return; }
+  if (AR.eye == null) { arMsg(AR.view ? '先に立つ所を地図で押してください' : '現在地を取得中です', 2500); return; }
   let near = null, bd = 34 * 34;
   for (const p of PINS) { const m = pinInModel(p.lat, p.lon); if (!m) continue; const [x, z] = toScene(p.lat, p.lon), s = new THREE.Vector3(x, m.h, z).project(arCam);
     if (s.z > 1) continue; const dx = (s.x + 1) / 2 * innerWidth - cx, dy = (1 - s.y) / 2 * innerHeight - cy, d = dx * dx + dy * dy; if (d < bd) { bd = d; near = p; } }
@@ -1820,11 +1893,64 @@ async function arCamera(ios) {
     : 'カメラを開けませんでした。ほかのアプリでカメラを使っていたら閉じて、もう一度「AR」を押してください。' + (nm ? '（' + nm + '）' : ''));
   return null;
 }
-/** AR を始める。test=true はカメラ・センサーなしで(確かめ用) */
-async function arStart(test) {
+/** 地質図の色を地面に重ねる(カメラの AR は半透明、ここから見るは濃いめ)。山の陰は遮蔽物で隠れる */
+async function arGeoApply() {
+  const on = store.get('arGeo', false); $('arGeo').setAttribute('aria-pressed', String(on)); $('arGeoCr').hidden = !on;
+  if (AR.geoMesh) { if (arScene) arScene.remove(AR.geoMesh); AR.geoMesh.material.dispose(); AR.geoMesh = null; }
+  if (AR.ground && 'map0' in AR.ground.userData) { AR.ground.material.map = AR.ground.userData.map0; AR.ground.material.needsUpdate = true; delete AR.ground.userData.map0; }
+  AR.geoOn = false;
+  if (!on || !AR.on) return;
+  let t = null; try { t = await geoTexAR(); } catch (e) {} $('prog').style.display = 'none';
+  if (!t) { arMsg('地質図を読み込めませんでした（一度、電波のある所で開いてください）', 3500); return; }
+  if (!AR.on || !store.get('arGeo', false) || AR.geoOn) return;
+  if (AR.view && AR.ground) { // ここから見る: 地面の色そのものを地質図に(陰影は残る)
+    AR.ground.userData.map0 = AR.ground.material.map; AR.ground.material.map = t; AR.ground.material.needsUpdate = true;
+  } else { // カメラの AR: 半透明で重ねる
+    AR.geoMesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4, side: THREE.DoubleSide, toneMapped: false }));
+    AR.geoMesh.renderOrder = 0; arScene.add(AR.geoMesh);
+  }
+  AR.geoOn = true; arGeoHere(true);
+}
+/** 立っている所の地質を一言(地質が変わった時だけ。force=true はいつも) */
+function arGeoHere(force) {
+  if (!store.get('arGeo', false) || AR.lat == null) return;
+  const lat = AR.lat, lon = AR.lon;
+  geoPoint(lat, lon).then(e => { const s = e ? e.sym : ''; if (!AR.on || (!force && s === AR.geoSym)) return; AR.geoSym = s; arMsg(`今いる所の地質: ${geoLong(e)}`, 5000); });
+}
+/** ここから見る: 地図の最初の中心(出発・ピン・今いる所・範囲の中心の順) */
+function arViewCenter() {
+  if (START) return START; if (PINS[0]) return PINS[0];
+  if (hereLL && pinInModel(hereLL.lat, hereLL.lon)) return hereLL; return { lat: G.midLat, lon: G.midLon };
+}
+/** ここから見る(指だけのとき): 最初のピンか範囲の中心の方を向く */
+function arAim() {
+  const t = PINS.find(p => pinInModel(p.lat, p.lon)) || { lat: G.midLat, lon: G.midLon }, [x, z] = toScene(t.lat, t.lon), dx = x - AR.x, dz = z - AR.z;
+  AR.yaw = Math.hypot(dx, dz) < 30 ? 0 : Math.atan2(-dx, -dz); AR.pitch = 0; AR.qOk = false;
+}
+/** ここから見る: 目の高さを変える */
+function arSetEye(v) {
+  AR.eyeH = v; $('arEyeH').textContent = `高さ ${v}m`;
+  if (AR.gh == null) return; AR.eye = AR.gh + v; arCam.position.y = AR.eye; AR.skyAt = null; arSky();
+}
+/** ここから見る: カメラの代わりに、地面(3D と同じ色)と空を描く */
+function arViewScene() {
+  arScene.background = new THREE.Color(0xb9d3ec).convertSRGBToLinear();
+  const m = mesh.material.clone(); m.clippingPlanes = null; m.polygonOffset = true; m.polygonOffsetFactor = 4; m.polygonOffsetUnits = 8; m.side = THREE.DoubleSide;
+  const g = new THREE.Mesh(geo, m); g.renderOrder = -1; arScene.add(g); AR.ground = g;
+  // 範囲の外は、一番低い所の高さの平らな地面にする(空が足もとに見えないように)
+  const pl = new THREE.PlaneGeometry(1, 1); pl.rotateX(-Math.PI / 2);
+  const fl = new THREE.Mesh(pl, new THREE.MeshBasicMaterial({ color: new THREE.Color(0x9aa58f).convertSRGBToLinear(), polygonOffset: true, polygonOffsetFactor: 8, polygonOffsetUnits: 16, toneMapped: false }));
+  const bb = geo.boundingBox; fl.position.set((bb.min.x + bb.max.x) / 2, G.mn - 0.5, (bb.min.z + bb.max.z) / 2); fl.scale.set(60000, 1, 60000); fl.renderOrder = -2; arScene.add(fl);
+  const dir = sun.position.clone().sub(sun.target.position).normalize(), dl = new THREE.DirectionalLight(0xfff1dc, sun.intensity); dl.position.copy(dir);
+  arScene.add(new THREE.HemisphereLight(0xdfe9ff, 0x5c5246, hemi.intensity), dl);
+}
+/** AR を始める。test=true はカメラ・センサーなしで(確かめ用)。view=true は「ここから見る」(カメラ・GPS を使わない) */
+async function arStart(test, view) {
   if (AR.on || !mesh) return;
   let stream = null;
-  if (!test) {
+  if (!test && view) { // 向きのセンサーだけ頼む(断られても指で見回せる)
+    try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') await DeviceOrientationEvent.requestPermission(); } catch (e) {}
+  } else if (!test) {
     if (AR.starting) return; AR.starting = true;
     try {
       const ios = window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function';
@@ -1838,14 +1964,19 @@ async function arStart(test) {
   try { await arLineLib(); } catch (e) { if (stream) stream.getTracks().forEach(t => t.stop()); arFail('AR の部品を読み込めませんでした。ネットにつながっているか確かめてください。'); return; }
   const box = $('ar'); if (box.parentNode !== document.body) document.body.appendChild(box);
   Object.assign(AR, { on: true, test: !!test, stream, sens: null, qOk: false, absSeen: false, offC: null, x: null, z: null, eye: null, skyAt: null, builtAt: null, manual: false, two: null, yaw: 0, pitch: 0,
+    view: !!view, eyeH: 1.5, gh: null, lat: null, lon: null, gps: view ? null : AR.gps, geoMesh: null, geoSym: null, geoOn: false, ground: null,
     decl: magDecl(G.midLat, G.midLon), toF: arAffine(), parent: R.domElement.parentNode, next: R.domElement.nextSibling });
   arScene = new THREE.Scene(); arCam = arCam || new THREE.PerspectiveCamera(60, 1, 1, 30000);
   const occ = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 8 }));
-  occ.renderOrder = -1; arScene.add(occ); AR.pins = null; arBuildPins();
+  if (view) arViewScene(); else { occ.renderOrder = -1; arScene.add(occ); } AR.pins = null; arBuildPins(); arGeoApply();
+  $('ar').classList.toggle('view', !!view); $('arSens').hidden = !(view && LITE && window.DeviceOrientationEvent); $('arEyeH').hidden = !view; arSetEye(1.5);
+  $('arSens').setAttribute('aria-pressed', String(store.get('arViewSens', true)));
+  $('arTwo').textContent = view ? '立つ所' : '位置補正'; $('arTwo').title = view ? '立つ所を地図で選び直す' : '立っている所と、見えている目印1つで合わせ直す';
   box.hidden = false; $('arGL').appendChild(R.domElement);
   const v = $('arVid'); v.srcObject = stream; if (stream) { v.onloadedmetadata = arResize; v.play().catch(() => {}); }
   arResize();
   window.addEventListener('deviceorientationabsolute', arAbs); window.addEventListener('deviceorientation', arRel); window.addEventListener('resize', arResize);
+  if (view) { $('arPos').textContent = ''; arTwo('self'); return; }
   if (!test && navigator.geolocation) AR.watch = navigator.geolocation.watchPosition(p => { AR.gps = p.coords; if (!AR.manual) arSetPos(p.coords.latitude, p.coords.longitude, p.coords.accuracy, false, true); },
     () => arMsg('現在地を取れませんでした。「位置補正」で立っている所を地図で押せます', 0), { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
   if (hereLL) arSetPos(hereLL.lat, hereLL.lon, hereLL.acc || 0, false);
@@ -1856,16 +1987,25 @@ function arStop() {
   if (AR.stream) AR.stream.getTracks().forEach(t => t.stop()); $('arVid').srcObject = null;
   if (AR.watch != null) navigator.geolocation.clearWatch(AR.watch); AR.watch = null;
   window.removeEventListener('deviceorientationabsolute', arAbs); window.removeEventListener('deviceorientation', arRel); window.removeEventListener('resize', arResize);
-  arTwo(null); $('ar').hidden = true;
+  arTwo(null); $('ar').hidden = true; $('ar').classList.remove('view'); AR.view = false;
   AR.parent.insertBefore(R.domElement, AR.next && AR.next.parentNode === AR.parent ? AR.next : null);
-  arDispose(arScene); arScene = null; AR.lines = AR.sky = AR.pins = null; AR.mats = [];
+  arDispose(arScene); arScene = null; AR.lines = AR.sky = AR.pins = AR.geoMesh = AR.ground = null; AR.geoOn = false; AR.mats = [];
   for (const k of Object.keys(AR.tex)) AR.tex[k].tx.dispose(); AR.tex = {};
   resize3d();
 }
 const AR_OK = !!(LITE && navigator.mediaDevices && window.DeviceOrientationEvent); // スマホ・タブレットだけ(3D を作ったら出す)
 $('bAR').onclick = () => { if (!mesh) return; buzz(8); arStart(false); };
 $('arClose').onclick = arStop;
-$('arReset').onclick = () => { AR.yaw = AR.pitch = 0; AR.zoom = 1; store.set('arZoom', 1); arResize(); AR.manual = false; arTwo(null);
+$('arGeo').onclick = () => { const v = !store.get('arGeo', false); store.set('arGeo', v); buzz(6); arGeoApply(); if (v) arMsg('地質図の色を重ねます（十字の先の地質が下に出ます）', 3000); };
+$('bLook').onclick = () => { if (!mesh) return; buzz(8); arStart(false, true); };
+$('arEyeH').onclick = () => { const H = [1.5, 10, 30, 100]; arSetEye(H[(H.indexOf(AR.eyeH) + 1) % H.length]); buzz(6); arMsg(`目の高さを地面から ${AR.eyeH} m にしました`, 2000); };
+$('arSens').onclick = () => {
+  const v = !store.get('arViewSens', true); store.set('arViewSens', v); $('arSens').setAttribute('aria-pressed', String(v)); buzz(6);
+  if (v) { AR.yaw = AR.pitch = 0; } else { const f = new THREE.Vector3(0, 0, -1).applyQuaternion(arCam.quaternion); AR.yaw = Math.atan2(-f.x, -f.z); AR.pitch = Math.asin(Math.max(-1, Math.min(1, f.y))); }
+  AR.qOk = false; arMsg(v ? 'スマホを向けて見回します' : '画面をなぞって見回します（スマホの向きは使いません）', 2500);
+};
+$('arReset').onclick = () => { if (AR.view) { AR.zoom = 1; store.set('arZoom', 1); arResize(); arTwo(null); if (AR.sens && arSensOn()) { AR.yaw = AR.pitch = 0; } else if (AR.eye != null) arAim(); arMsg('向きと大きさを戻しました', 2000); return; }
+  AR.yaw = AR.pitch = 0; AR.zoom = 1; store.set('arZoom', 1); arResize(); AR.manual = false; arTwo(null);
   if (AR.gps) arSetPos(AR.gps.latitude, AR.gps.longitude, AR.gps.accuracy, false); arMsg('センサーと GPS の値に戻しました', 2500); };
 $('arTwo').onclick = () => arTwo(AR.two ? null : 'self');
 $('arLock').setAttribute('aria-pressed', String(store.get('arLock', false)));
@@ -2260,7 +2400,7 @@ async function loadSkin(kind) {
     const h = $('cutHint'); if (h.hidden) { h.textContent = '重ねる図は、地図の右上の切り替えで選びます'; h.hidden = false; clearTimeout(ovlHintT); ovlHintT = setTimeout(() => { if (h.textContent.startsWith('重ねる図')) h.hidden = true; }, 4000); }
   }
   const old = skinMats[kind];
-  if (old && old.userData.sig === sig) { mesh.material = old; return; }
+  if (old && old.userData.sig === sig) { if ($('skin').value === kind) mesh.material = old; return; }
   // 画像の大きさとタイル枚数の上限に収まる一番細かいズーム(図を重ねる時は1枚あたりの枚数を減らす)
   const cap = Math.min(R.capabilities.maxTextureSize, LITE ? 4096 : 8192), tmax = Math.floor((LITE ? 100 : 400) / Math.min(Ls.length, 3));
   K.maxZ = Math.min(...Ls.map(l => l.max));
@@ -2307,6 +2447,7 @@ function pick(e) {
   let wt = ''; const sd = simDepth(i, j);
   if (sd != null && sd >= 0.01) wt = `　水深 ${fmt(sd, 2)} m`;
   else if ($('skin').value === 'water') { const w = waterAt(i, j); if (w) wt = `　集まる面積 ${w.acc >= 1e4 ? fmt(w.acc / 1e4, 2) + ' ha' : fmt(w.acc, 0) + ' m²'}` + (w.dep >= POND ? `　たまる深さ ${fmt(w.dep, 1)} m` : ''); }
+  if ($('skin').value === 'geo') { const ge = geoAt(G.latRow[j], G.lonCol[i]); if (ge) wt += `　地質 ${geoShort(ge)}`; }
   ro.textContent = (Number.isNaN(h) ? '標高 データなし' : '標高 ' + fmt(h, 2) + ' m') + wt + `　X ${fmt(X, 1)}　Y ${fmt(Y, 1)}（第${ROMAN[zone]}系）`;
   ro.style.display = 'block';
 }
@@ -3073,7 +3214,7 @@ async function saveCurrent(name, quiet) {
     if (!e) { id = 't' + Date.now().toString(36);
       e = { id, name: typeof name === 'string' && name ? name : '名前を付けています…', at: Date.now(), size: sizeOf(G.bb), mpp: G.mpp };
       SAVED.unshift(e); savedUI(); }
-    CUR_SAVED = id; const st = stateNow();
+    CUR_SAVED = id; const st = stateNow(); geoEnsure().catch(() => {}); // 地質図も残す(電波がない所で使うため)
     await IDB.put('sv:' + id, { terrain: await packTerrain(curD()), state: st });
     e.at = Date.now(); await IDB.put('savedList', SAVED); saveStateNow(); savedUI(id);
     if (!quiet) pinHint('保存しました');
@@ -3181,8 +3322,96 @@ addEventListener('pagehide', () => saveStateNow());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveStateNow(); });
 for (const id of ['skin', 'ex', 'cOn', 'cInt']) $(id).addEventListener('change', saveState);
 
+/* ---------- 地質図(産総研 20万分の1日本シームレス地質図V2) ----------
+ * 作った範囲の地質図を z13(約15m/画素)で1枚の絵にして、この端末に残す(電波がなくても地質を出せる)。
+ * 地点の地質は、絵の色を凡例の一覧(色はどれも1対1)と突き合わせて引く。範囲の外は電波があれば地点の問い合わせで */
+let GEO = null, GEOLEG = null;
+const geoKey = () => `geo:${G.z}/${G.px0}/${G.py0}/${G.GW}/${G.GH}`;
+async function geoLegend() {
+  if (GEOLEG) return GEOLEG;
+  let a = null; try { a = await IDB.get('geoLegend'); } catch (e) {}
+  if (!a) { const j = await (await fetch(GSJ + 'legend.json')).json(); a = j.map(e => [e.r, e.g, e.b, e.symbol, e.formationAge_ja, e.group_ja, e.lithology_ja]); try { await IDB.put('geoLegend', a); } catch (e) {} }
+  GEOLEG = new Map(a.map(e => [(e[0] << 16) | (e[1] << 8) | e[2], { sym: e[3], age: e[4], grp: e[5], lith: e[6] }])); return GEOLEG;
+}
+/** 今の地形の範囲の地質図を用意する(残してあればそれを、なければ取ってきて残す)。show=true は進み具合を出す */
+async function geoEnsure(show) {
+  if (!G) return null; const G0 = G, key = geoKey();
+  if (GEO && GEO.forG === G) return GEO;
+  if (geoEnsure.busy && geoEnsure.busy.G === G) return geoEnsure.busy.p;
+  const p = (async () => {
+    await geoLegend().catch(() => null);
+    let rec = null; try { rec = await IDB.get(key); } catch (e) {}
+    let c;
+    if (rec) { const bm = await createImageBitmap(rec.png, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); c = document.createElement('canvas'); c.width = rec.W; c.height = rec.H; c.getContext('2d').drawImage(bm, 0, 0); bm.close && bm.close(); }
+    else {
+      if (!navigator.onLine) throw new Error('offline');
+      let z = Math.min(13, G.z + 3), d, X0, Y0, W, H;
+      for (;; z--) { d = 2 ** (z - G.z); X0 = Math.floor(G.px0 * d); Y0 = Math.floor(G.py0 * d); W = Math.ceil((G.px0 + G.GW) * d) - X0; H = Math.ceil((G.py0 + G.GH) * d) - Y0; if (W * H <= 4e6 || z <= 8) break; }
+      c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), tiles = [];
+      for (let ty = Math.floor(Y0 / TS); ty <= Math.floor((Y0 + H - 1) / TS); ty++) for (let tx = Math.floor(X0 / TS); tx <= Math.floor((X0 + W - 1) / TS); tx++) tiles.push([tx, ty]);
+      let done = 0; if (show) progress('地質図を取得中', 0);
+      await pool(tiles.map(([tx, ty]) => async () => { try { const bm = await fetchBitmap(`${GSJ}tiles/${z}/${ty}/${tx}.png`); if (bm) { g.drawImage(bm, tx * TS - X0, ty * TS - Y0); bm.close && bm.close(); } } catch (e) {} }), 6,
+        () => { done++; if (show) progress(`地質図を取得中 ${done}/${tiles.length}`, done / tiles.length); });
+      if (show) $('prog').style.display = 'none';
+      rec = { z, X0, Y0, W, H, png: await new Promise(r => c.toBlob(r, 'image/png')) };
+      try { await IDB.put(key, rec); let ks = (await IDB.get('geoKeys')) || []; ks = [key, ...ks.filter(k => k !== key)]; for (const k of ks.slice(40)) await IDB.del(k); await IDB.put('geoKeys', ks.slice(0, 40)); } catch (e) {}
+    }
+    if (G !== G0) return null;
+    GEO = { forG: G0, z: rec.z, X0: rec.X0, Y0: rec.Y0, W: rec.W, H: rec.H, cv: c, px: c.getContext('2d').getImageData(0, 0, rec.W, rec.H).data }; return GEO;
+  })();
+  geoEnsure.busy = { G, p }; try { return await p; } finally { if (geoEnsure.busy && geoEnsure.busy.p === p) geoEnsure.busy = null; }
+}
+/** 範囲の中の地点の地質(残した絵から)。境界線の上などで色が凡例に無ければ、近くの画素から多い方を */
+function geoAt(lat, lon) {
+  if (!GEO || GEO.forG !== G || !GEOLEG) return null;
+  const x = Math.floor(lon2px(lon, GEO.z) - GEO.X0), y = Math.floor(lat2py(lat, GEO.z) - GEO.Y0);
+  const at = (i, j) => { if (i < 0 || j < 0 || i >= GEO.W || j >= GEO.H) return null; const k = (j * GEO.W + i) * 4; return GEO.px[k + 3] < 200 ? null : GEOLEG.get((GEO.px[k] << 16) | (GEO.px[k + 1] << 8) | GEO.px[k + 2]) || null; };
+  const e = at(x, y); if (e) return e;
+  for (let r = 1; r <= 3; r++) { const n = new Map(); for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const v = at(x + i, y + j); if (v) n.set(v, (n.get(v) || 0) + 1); } if (n.size) return [...n.entries()].sort((a, b) => b[1] - a[1])[0][0]; }
+  return null;
+}
+/** 地点の地質: 範囲の中は残した絵から、外は電波があれば産総研に問い合わせる */
+async function geoPoint(lat, lon) {
+  if (G && pinInModel(lat, lon)) { try { await geoEnsure(); } catch (e) {} const e = geoAt(lat, lon); if (e) return e; }
+  if (!navigator.onLine) return null;
+  try { const j = await (await fetch(`${GSJ}legend.json?point=${lat},${lon}`)).json(); return j && j.symbol ? { sym: j.symbol, age: j.formationAge_ja, grp: j.group_ja, lith: j.lithology_ja } : null; } catch (e) { return null; }
+}
+/** 時代を短く(「新生代 第四紀 更新世 …」→「更新世」) */
+const geoAge = e => { const t = (e.age || '').split(/\s+/); return t[2] || t[1] || t[0] || ''; };
+const geoShort = e => e ? `${e.lith}（${[e.grp, geoAge(e)].filter(Boolean).join('・')}）` : '地質図の範囲外';
+const geoLong = e => e ? `${e.lith}（${e.grp}）　${e.age}` : '地質図の範囲外';
+/** 3D の色「地質」の絵(残した絵を範囲ぴったりに切り出す) */
+async function geoTex() {
+  if (skinMats.geo) return skinMats.geo.map;
+  const g = await geoEnsure(true); if (!g) return null;
+  const d = 2 ** (g.z - G.z), sx = G.px0 * d - g.X0, sy = G.py0 * d - g.Y0, sw = G.GW * d, sh = G.GH * d, k = Math.max(1, Math.min(4, Math.floor(4096 / Math.max(sw, sh))));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k)); const cx2 = c.getContext('2d'); cx2.imageSmoothingEnabled = false;
+  cx2.fillStyle = '#c9ccc4'; cx2.fillRect(0, 0, c.width, c.height); cx2.drawImage(g.cv, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = R.capabilities.getMaxAnisotropy();
+  skinMats.geo = stdMat({ map: tex }); return tex;
+}
+/** AR 用の絵: 境界線(凡例に無い色)を周りの色で埋める(近くで大きく見ると黒い塊になるので) */
+async function geoTexAR() {
+  if (GEO && GEO.forG === G && GEO.texAR) return GEO.texAR;
+  const tex3 = await geoTex(); if (!tex3 || !GEO) return null;
+  const src = tex3.image, W = src.width, H = src.height, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'); g.drawImage(src, 0, 0); const im = g.getImageData(0, 0, W, H), d = im.data, ok = new Uint8Array(W * H);
+  for (let k = 0; k < W * H; k++) ok[k] = GEOLEG && GEOLEG.has((d[k * 4] << 16) | (d[k * 4 + 1] << 8) | d[k * 4 + 2]) ? 1 : 0;
+  for (let pass = 0; pass < 6; pass++) { let left = 0; // 埋まっていない画素を、上下左右の埋まった画素の色で少しずつ埋める
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = y * W + x; if (ok[k]) continue;
+      const nb = [x > 0 && k - 1, x < W - 1 && k + 1, y > 0 && k - W, y < H - 1 && k + W].find(q => q !== false && ok[q] === 1);
+      if (nb !== undefined) { d.set(d.subarray(nb * 4, nb * 4 + 4), k * 4); ok[k] = 2; } else left++; }
+    for (let k = 0; k < W * H; k++) if (ok[k] === 2) ok[k] = 1; if (!left) break; }
+  g.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = R.capabilities.getMaxAnisotropy(); GEO.texAR = t; return t;
+}
+async function geoSkin() {
+  try { const t = await geoTex(); if (!t) return; if ($('skin').value === 'geo' && mesh) mesh.material = skinMats.geo; }
+  catch (e) { $('prog').style.display = 'none'; pinHint('地質図を読み込めませんでした（一度、電波のある所で開いてください）'); }
+}
 window.T3 = {
-  ar: { start: () => arStart(true), stop: arStop, feed(a, b, g) { AR.sens = { a, b, g }; }, pos: (lat, lon) => arSetPos(lat, lon, 0, true), gps: (lat, lon, acc) => arSetPos(lat, lon, acc, false, true), get S() { return AR; }, cam: () => arCam,
+  geo: { ensure: geoEnsure, at: geoAt, point: geoPoint, legend: geoLegend, get G() { return GEO; } },
+  ar: { start: () => arStart(true), view: () => arStart(true, true), pick: ll => { AR.pick = ll; arOk(); }, stop: arStop, feed(a, b, g) { AR.sens = { a, b, g }; }, pos: (lat, lon) => arSetPos(lat, lon, 0, true), gps: (lat, lon, acc) => arSetPos(lat, lon, acc, false, true), get S() { return AR; }, cam: () => arCam,
     ground: (x, z) => arGround(x, z), tap: arTap, two: arTwo, ok: arOk, twoMap: (lat, lon) => arTwoMap({ lat, lng: lon }), get scene() { return arScene; } },
   bl2xy, planFor, select(s, w, nn, e) { if (rect) rect.remove(); const b = L.latLngBounds([s, w], [nn, e]); rect = L.rectangle(b, { color: '#d0331a', weight: 2, fillOpacity: 0.08, interactive: false }).addTo(map); map.invalidateSize(); map.fitBounds(b); setBounds(b); },
   build, dxfParts, csvParts, contourDxfParts, get CN() { return CN; }, get BASINS() { return BASINS; },
