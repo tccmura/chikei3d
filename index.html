@@ -414,7 +414,7 @@ td{font-variant-numeric:tabular-nums}
           <div class="sub">色の「水」では、雨水が集まる谷筋を青い筋で、たまるくぼ地を水色で表示します。地表を押すと、水深や、そこへ集まる面積が出ます。地面の形だけで流れを決めた目安で、側溝・水路・管渠や、しみ込む量は入っていません。</div></li>
         <li><b>流域を出す</b>　「流域」を押して、横断管の位置などを 3D の地表か地図で押すと、そこより上流で水が集まる範囲と面積が出ます。何か所でも出せます。出口の印の近く（15m 以内）をもう一度押すと消えます。
           <div class="sub">押した所は、近く（15m 以内）で一番水が集まる所に合わせます。法面や崖の途中など近くに谷が無いときは、そこから水が流れていく先の谷（100m 以内）に合わせます。地面の形だけで決めるので、側溝・管渠・盛土の下の横断管や、選んだ範囲の外の上流は入りません。書き出しの DXF に入れられます。</div></li>
-        <li><b>ピンを立てる</b>　3D の地表か地図を2回続けて押すと、色付きのピンが立ちます（作った範囲の中だけ）。同じピンを2回押すと消えます。AR では光の柱で出て、山の陰の所も薄く見えます。
+        <li><b>ピンを立てる</b>　3D の地表か地図を2回続けて押すと、色付きのピンが立ちます（作った範囲の中だけ）。同じピンを2回押すと消えます。AR では光の柱で出て、山の陰の所も薄く見えます。AR の画面で景色を1回押すと、押した先の地面にピンが立ちます（何 m 先か出ます）。柱の足元を押すと消えます。
           <div class="sub">「ピンへの道筋」を押すと、今いる所（作った範囲の外なら最初のピン）からピンを全部回る道筋を、3D・地図・AR に出します。「出発を選ぶ」を押して 3D か地図を押すと、そこから出発にできます（電波のあるうちに道筋を作っておけます）。通る中で一番きつい勾配がなるべく緩くなる道を選び、その中で一番短い道にします。色は勾配（緑 10°未満・黄 〜20°・橙 〜30°・赤 30°以上）です。地面の形だけで決めるので、藪・川・崖の小さな段差・道や柵は入っていません。</div></li>
         <li><b>AR で景色に重ねる</b>（スマホ）　「AR」を押すと、カメラの景色に等高線（計曲線は黄色と標高の数字）・流域・谷筋・断面（地面の下は半透明の壁）を重ねます。中央の十字の先の標高と水平距離が下に出ます。
           <div class="sub">ずれていたら画面をなぞって、水色の線（いる所から見た稜線）を実際の稜線に重ねます。2本指で大きさを合わせます。立っている所はふだん GPS で決まります。近くを合わせたいときは「位置補正」で、立っている所（GPS のままでも可）と、見えている目印1つを地図で押します。押した所に印が出るので、よければ「決定」を押します。作った範囲の外の地形は入りません。</div></li>
@@ -1209,7 +1209,7 @@ function removePin(p) { PINS = PINS.filter(o => o !== p); buzz(8); drawPins(); i
 function pinHint(t) { const h = $('cutHint'); h.textContent = t; h.hidden = false; clearTimeout(pinHint.t); pinHint.t = setTimeout(() => { if (h.textContent === t) h.hidden = true; }, 3500); }
 function drawPins() {
   if (pinObj) { scene.remove(pinObj); pinObj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); pinObj = null; }
-  routeUI(); saveState();
+  routeUI(); saveState(); if (AR.on) arBuildPins();
   if (map) { pinMks.forEach(m => m.remove()); pinMks = PINS.map(p => L.marker([p.lat, p.lon], { icon: pinIcon(p.color), interactive: false, keyboard: false }).addTo(map)); }
   if (!mesh || !scene || !PINS.length) return;
   const e = +$('ex').value, u = spanM * 0.045, g = new THREE.Group(); // u = ピンの高さ(地形に対していつも同じ大きさ)
@@ -1361,7 +1361,7 @@ async function routeRun() {
 async function drawRoute() {
   if (routeObj) { scene.remove(routeObj); routeObj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); routeObj = null; routeMats = []; }
   routeMap.forEach(l => l.remove()); routeMap = [];
-  routeUI(); saveState(); if (!ROUTE || !ROUTE.P || !mesh) return;
+  routeUI(); saveState(); if (AR.on) arBuildPins(); if (!ROUTE || !ROUTE.P || !mesh) return;
   const P = ROUTE.P, runs = []; // 同じ色が続く所をまとめる
   for (let k = 1; k < P.length; k++) { const c = slopeCol(P[k].cd); if (!runs.length || runs[runs.length - 1].c !== c) runs.push({ c, pts: [P[k - 1]] }); runs[runs.length - 1].pts.push(P[k]); }
   if (map) { routeMap.push(L.polyline(P.map(p => [p.lat, p.lon]), { color: '#fff', weight: 8, opacity: 0.9, interactive: false }).addTo(map));
@@ -1606,13 +1606,18 @@ async function arSetPos(lat, lon, acc, manual) {
 /** 画面の中央の十字が指す地面の標高と、そこまでの水平距離 */
 function arRead() {
   if (AR.eye == null) { $('arRead').textContent = '現在地を取得中…'; return; }
-  const o = arCam.position, d = new THREE.Vector3(0, 0, -1).applyQuaternion(arCam.quaternion), max = spanM * 1.6;
+  const r = arHit(new THREE.Vector3(0, 0, -1).applyQuaternion(arCam.quaternion));
+  $('arRead').textContent = r ? `標高 ${fmt(r.h, 1)} m　水平距離 ${fmt(r.dist, 0)} m` : '十字の先に地面がありません';
+}
+/** カメラから向き d へ伸ばした線が、地面に当たる所。当たらなければ null */
+function arHit(d) {
+  const o = arCam.position, max = spanM * 1.6; d = d.clone().normalize();
   let t0 = 0, t = 0.5, hit = false;
   for (; t < max; t0 = t, t += Math.max(0.5, t * 0.005)) { const h = arGround(o.x + d.x * t, o.z + d.z * t); if (h === h && o.y + d.y * t <= h) { hit = true; break; } }
-  if (!hit) { $('arRead').textContent = '十字の先に地面がありません'; return; }
+  if (!hit) return null;
   for (let k = 0; k < 24; k++) { const m = (t0 + t) / 2, h = arGround(o.x + d.x * m, o.z + d.z * m); if (h === h && o.y + d.y * m <= h) t = m; else t0 = m; }
-  const h = arGround(o.x + d.x * t, o.z + d.z * t);
-  $('arRead').textContent = `標高 ${fmt(h, 1)} m　水平距離 ${fmt(t * Math.hypot(d.x, d.z), 0)} m`;
+  const x = o.x + d.x * t, z = o.z + d.z * t, [fx, fy] = AR.toF(x, z);
+  return { x, z, h: arGround(x, z), dist: t * Math.hypot(d.x, d.z), lat: py2lat(G.py0 + fy + 0.5, G.z), lon: px2lon(G.px0 + fx + 0.5, G.z) };
 }
 /** ピンの光の柱の絵: 芯は白く、外へ色がにじみ、上へ行くほど消える。足元の丸 */
 function arPinTex(c, kind) {
@@ -1620,7 +1625,7 @@ function arPinTex(c, kind) {
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), col = new THREE.Color(c), [r, gg, b] = [col.r * 255, col.g * 255, col.b * 255];
   if (kind === 'beam') {
     cv.width = 64; cv.height = 256; const im = g.createImageData(64, 256);
-    for (let y = 0; y < 256; y++) { const up = 1 - y / 255, va = Math.pow(1 - up, 0.6) * (y > 250 ? (255 - y) / 5 : 1); // 下ほど濃い
+    for (let y = 0; y < 256; y++) { const up = 1 - y / 255, va = Math.pow(1 - up, 0.6); // 下ほど濃い。根元まで消さない(柱は高さ 300m 以上あり、1画素が 1m を超える)
       for (let x = 0; x < 64; x++) { const d = (x - 31.5) / 31.5, glow = Math.exp(-d * d * 9), core = Math.exp(-d * d * 120), k = (y * 64 + x) * 4;
         im.data[k] = r + (255 - r) * core; im.data[k + 1] = gg + (255 - gg) * core; im.data[k + 2] = b + (255 - b) * core; im.data[k + 3] = 255 * Math.min(1, glow + core) * va; } }
     g.putImageData(im, 0, 0);
@@ -1637,13 +1642,13 @@ function arBuildPins() {
   for (const p of PINS) {
     const m = pinInModel(p.lat, p.lon); if (!m) continue;
     const [x, z] = toScene(p.lat, p.lon), tx = arPinTex(p.color, 'beam'), one = new THREE.Group(); one.position.set(x, m.h, z);
-    for (const [dt, op] of [[true, 1], [false, 0.4]]) { // 見えている所は濃く、陰の所は薄く
+    for (const [dt, op] of [[true, 1], [false, 0.6]]) { // 見えている所は濃く、陰の所は少し薄く(光は山越しにも見せる)
       const pg = new THREE.PlaneGeometry(1, 1); pg.translate(0, 0.5, 0);
       const b = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ map: tx, transparent: true, opacity: op, depthTest: dt, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, premultipliedAlpha: true }));
       b.renderOrder = dt ? 6 : 7; b.userData.beam = true; one.add(b);
     }
-    const dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: arPinTex(p.color, 'dot'), sizeAttenuation: false, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, premultipliedAlpha: true }));
-    dot.scale.set(0.035, 0.035, 1); dot.renderOrder = 8; one.add(dot); AR.pins.add(one);
+    const dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: arPinTex(p.color, 'dot'), sizeAttenuation: false, transparent: true, depthTest: true, depthWrite: false, toneMapped: false, premultipliedAlpha: true }));
+    dot.scale.set(0.035, 0.035, 1); dot.position.y = 0.8; dot.renderOrder = 8; one.add(dot); AR.pins.add(one); // 足元の丸は山の陰なら隠す(光の柱だけ見える)
   }
   // 道筋: 地面の上 0.5m、勾配の色。陰の所も薄く透かす
   if (ROUTE && ROUTE.P) { const P = ROUTE.P;
@@ -1655,8 +1660,10 @@ function arBuildPins() {
 function arPinsFrame() {
   if (!AR.pins) return; const c = arCam.position;
   for (const one of AR.pins.children) {
-    const d = Math.hypot(one.position.x - c.x, one.position.z - c.z), w = Math.max(5, d * 0.045), H = Math.max(300, d * 0.3), ry = Math.atan2(c.x - one.position.x, c.z - one.position.z);
-    for (const b of one.children) if (b.userData.beam) { b.scale.set(w, H, 1); b.rotation.y = ry; }
+    // 遠いほど細く・小さく見せる(遠くても消えない太さは残す)。幅 2m+距離の1.2%: 20m で画面の約1割、1km で細い線
+    const d = Math.hypot(one.position.x - c.x, one.position.z - c.z), w = 2 + d * 0.012, H = Math.max(300, d * 0.3), ry = Math.atan2(c.x - one.position.x, c.z - one.position.z);
+    const ds = Math.min(0.045, Math.max(0.014, 0.035 * Math.sqrt(150 / Math.max(d, 1))));
+    for (const b of one.children) if (b.userData.beam) { b.scale.set(w, H, 1); b.rotation.y = ry; } else if (b.isSprite) b.scale.set(ds, ds, 1);
   }
 }
 function arFrame() {
@@ -1738,9 +1745,20 @@ function arTapMark(v) {
   }
   AR.tapMk.position.copy(arCam.position).addScaledVector(v.clone().normalize(), 200);
 }
+/** AR で画面を押す: ピンの足元の近くなら消す。ほかは押した先の地面にピンを立てる */
+function arPinTap(cx, cy, v) {
+  if (AR.eye == null) { arMsg('現在地を取得中です', 2500); return; }
+  let near = null, bd = 34 * 34;
+  for (const p of PINS) { const m = pinInModel(p.lat, p.lon); if (!m) continue; const [x, z] = toScene(p.lat, p.lon), s = new THREE.Vector3(x, m.h, z).project(arCam);
+    if (s.z > 1) continue; const dx = (s.x + 1) / 2 * innerWidth - cx, dy = (1 - s.y) / 2 * innerHeight - cy, d = dx * dx + dy * dy; if (d < bd) { bd = d; near = p; } }
+  if (near) { removePin(near); arMsg('ピンを消しました', 2000); return; }
+  const r = arHit(v); if (!r || !pinInModel(r.lat, r.lon)) { buzz(4); arMsg('押した先に、作った範囲の地面がありません', 2500); return; }
+  addPin(r.lat, r.lon);
+  arMsg(`ピンを立てました（約 ${r.dist >= 1000 ? fmt(r.dist / 1000, 2) + ' km' : fmt(r.dist, 0) + ' m'} 先・標高 ${fmt(r.h, 0)} m）`, 3500);
+}
 function arTap(cx, cy) {
-  if (AR.two !== 'cam' && AR.two !== 'mark') return;
   const v = new THREE.Vector3(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1, 0.5).unproject(arCam).sub(arCam.position);
+  if (AR.two !== 'cam' && AR.two !== 'mark') { arPinTap(cx, cy, v); return; }
   AR.markAz = Math.atan2(v.x, -v.z); arTapMark(v); buzz(8);
   if (AR.two === 'cam') arTwo('mark');
 }
@@ -1781,7 +1799,7 @@ async function arStart(test) {
   Object.assign(AR, { on: true, test: !!test, stream, sens: null, qOk: false, absSeen: false, offC: null, x: null, z: null, eye: null, skyAt: null, builtAt: null, manual: false, two: null, yaw: 0, pitch: 0,
     decl: magDecl(G.midLat, G.midLon), toF: arAffine(), parent: R.domElement.parentNode, next: R.domElement.nextSibling });
   arScene = new THREE.Scene(); arCam = arCam || new THREE.PerspectiveCamera(60, 1, 1, 30000);
-  const occ = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 8 }));
+  const occ = new THREE.Mesh(arOccGeo(), new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 8 }));
   occ.renderOrder = -1; arScene.add(occ); AR.pins = null; arBuildPins();
   box.hidden = false; $('arGL').appendChild(R.domElement);
   const v = $('arVid'); v.srcObject = stream; if (stream) { v.onloadedmetadata = arResize; v.play().catch(() => {}); }
@@ -1802,6 +1820,18 @@ function arStop() {
   arDispose(arScene); arScene = null; AR.lines = AR.sky = AR.pins = null; AR.mats = [];
   for (const k of Object.keys(AR.tex)) AR.tex[k].tx.dispose(); AR.tex = {};
   resize3d();
+}
+/** 隠すための地形: 間引いた点の高さを、まわり(点の間隔ぶん)の一番低い地面にする。
+   間引いた面は谷で本当の地面より浮くので、そのままだと手前のピンの根元や線まで隠してしまう */
+function arOccGeo() {
+  const g = geo.clone(), pos = g.attributes.position, { nx, ny, ci, cj, GW, GH, H } = G;
+  const r = Math.max(1, Math.ceil(Math.max(ci(1) - ci(0), cj(1) - cj(0)))), st = Math.max(1, Math.floor(r / 4));
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const c = ci(i), rr = cj(j); let m = Infinity;
+    for (let y = Math.max(0, rr - r); y <= Math.min(GH - 1, rr + r); y += st) for (let x = Math.max(0, c - r); x <= Math.min(GW - 1, c + r); x += st) { const v = H[y * GW + x]; if (v < m) m = v; }
+    if (m < Infinity) pos.setY(j * nx + i, Math.min(pos.getY(j * nx + i), m));
+  }
+  pos.needsUpdate = true; g.computeBoundingSphere(); return g;
 }
 const AR_OK = !!(LITE && navigator.mediaDevices && window.DeviceOrientationEvent); // スマホ・タブレットだけ(3D を作ったら出す)
 $('bAR').onclick = () => { if (!mesh) return; buzz(8); arStart(false); };
