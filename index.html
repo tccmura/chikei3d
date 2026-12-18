@@ -455,7 +455,7 @@ td{font-variant-numeric:tabular-nums}
         <li><b>流域を出す</b>　「流域」を押して、横断管の位置などを 3D の地表か地図で押すと、そこより上流で水が集まる範囲と面積が出ます。何か所でも出せます。出口の印の近く（15m 以内）をもう一度押すとその流域だけ、「流域」をもう一度押すと全部消えます。
           <div class="sub">押した所は、近く（15m 以内）で一番水が集まる所に合わせます。法面や崖の途中など近くに谷が無いときは、そこから水が流れていく先の谷（100m 以内）に合わせます。地面の形だけで決めるので、側溝・管渠・盛土の下の横断管や、選んだ範囲の外の上流は入りません。書き出しの DXF に入れられます。</div></li>
         <li><b>ピンを立てる</b>　3D の地表か地図を2回続けて押すと、色付きのピンが立ちます（作った範囲の中だけ）。同じピンを2回押すと消えます。AR では光の柱で出て、山の陰の所も薄く見えます。AR の画面で景色を1回押すと、押した先の地面にピンが立ちます（何 m 先か出ます）。柱の足元を押すと消えます。ピンの横には、まっすぐ測った距離が出ます（3D は選んだ出発から、なければ今いる所から。AR は立っている所から）。
-          <div class="sub">「ピンへの道筋」を押すと、今いる所（作った範囲の外なら最初のピン）からピンを全部回る道筋を、3D・地図・AR に出します。「出発を選ぶ」を押して 3D か地図を押すと、そこから出発にできます（電波のあるうちに道筋を作っておけます）。勾配20%以上の所はなるべく避けて、一番短い道にします。避けると大きく遠回りになる所だけは20%以上を通り、その区間を赤で示します。色は勾配（緑 10%未満・黄 〜15%・橙 〜20%・赤 20%以上）です。地面の形だけで決めるので、藪・川・崖の小さな段差・道や柵は入っていません。</div></li>
+          <div class="sub">「ピンへの道筋」を押すと、今いる所（作った範囲の外なら最初のピン）からピンを全部回る道筋を、3D・地図・AR に出します。「出発を選ぶ」を押して 3D か地図を押すと、そこから出発にできます（電波のあるうちに道筋を作っておけます）。勾配20%以上の所はなるべく避けて、一番短い道にします。避けると大きく遠回りになる所だけは20%以上を通り、その区間を赤で示します。崖（細かい標高で隣との勾配が45°以上の所）は通りません。崖を通らないと行けないピンがあるときは、道筋を出さずにそのピンを示します。色は勾配（緑 10%未満・黄 〜15%・橙 〜20%・赤 20%以上）です。地面の形だけで決めるので、藪・川・崖の小さな段差・道や柵は入っていません。</div></li>
         <li><b>AR で景色に重ねる</b>（スマホ）　「AR」を押すと、カメラの景色に等高線（計曲線は黄色と標高の数字）・流域・谷筋・断面（地面の下は半透明の壁）を重ねます。中央の十字の先の標高と水平距離が下に出ます。
           <div class="sub">ずれていたら画面をなぞって、水色の線（いる所から見た稜線）を実際の稜線に重ねます。2本指で大きさを合わせます。立っている所はふだん GPS で決まります。近くを合わせたいときは「位置補正」で、立っている所（GPS のままでも可）と、見えている目印1つを地図で押します。押した所に印が出るので、よければ「決定」を押します。作った範囲の外の地形は入りません。上の「等高線」「道筋」で線を出す・消すを切り替えられます（両方消すとピンだけ）。合わせたあとは「画面ロック」を押しておくと、うっかり画面に触っても線が動きません。</div></li>
         <li><b>ここから見る</b>　現場にいなくても、立つ所を地図で押すと、そこに立ったときの見え方を出します。地面は 3D と同じ色（航空写真など）で描き、等高線・ピンの光の柱・道筋を重ねます。スマホを向けて見回すほか、画面をなぞっても見回せます（「スマホの向き」を消すと指だけ）。「高さ」で目の高さを 1.5m・10m・30m・100m に変えられます。「地面」を消すと、等高線などの線だけになります（山の陰の線は隠れたまま）。「立つ所」で別の所へ移れます。
@@ -1353,7 +1353,7 @@ const pctOf = deg => Math.tan(deg * Math.PI / 180) * 100, slopeCol = deg => SLOP
 /* 20%以上は極力避ける: 20%以上の所を通る長さを、きついほど重く数えた一番短い道。
    勾配 s(≧20%)の所は 長さ × K × (s/20%)^E に数える。遠回りがそれより長くなる時だけ、きつい所を通る(本人「めちゃくちゃ距離がのびるなら妥協」)。
    通るときも、きつい所ほど重いので、なるべく緩い所を選ぶ */
-const ROUTE_STEEP = 0.2, ROUTE_OPT = { K: 3, E: 2 };
+const ROUTE_STEEP = 0.2, ROUTE_OPT = { K: 3, E: 2 }, ROUTE_CLIFF = 1.0; // 崖 = 元の格子で隣との勾配 100%(45°)以上
 let ROUTE = null, routeObj = null, routeMap = [], routeMats = [], RG = null, routeTok = 0;
 function routeGrid() {
   if (RG && RG.G === G) return RG;
@@ -1364,8 +1364,19 @@ function routeGrid() {
     for (let j = y * st; j < j1; j++) for (let i = x * st; i < i1; i++) { if (!pIn(i, j)) continue; const v = G.H[j * G.GW + i]; if (v === v) { s += v; n++; } }
     if (n && n * 2 >= (j1 - y * st) * (i1 - x * st)) { const k = y * W + x; ok[k] = 1; h[k] = s / n; }
   }
+  // 崖: 元の細かい格子で、隣(右・下)との勾配が ROUTE_CLIFF 以上の所。区画の平均ではならされて緩く見えるので、元の格子で見る。
+  // 崖を含む区画は歩いて登れないので通さない(本人「急に角度ついたら崖判定で登れないでしょ」)
+  // 比べる間隔は約5m(元の標高は5m間隔。細かい格子で隣どうしを比べると、データの継ぎ目の段差を崖と取り違える)
+  const cliff = new Uint8Array(N), GW = G.GW, GH = G.GH, HH = G.H, sp = Math.max(1, Math.round(5 / G.mpp)), lim = ROUTE_CLIFF * sp * G.mpp, hs = sp >> 1;
+  const mark = (i, j) => { const k = Math.floor(j / st) * W + Math.floor(i / st); if (ok[k]) { ok[k] = 0; cliff[k] = 1; } };
+  const sd = Math.max(1, Math.round(sp / Math.SQRT2)), limD = ROUTE_CLIFF * sd * Math.SQRT2 * G.mpp, hd = sd >> 1; // 斜め(約5m)も見る
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const a = HH[j * GW + i]; if (a !== a) continue;
+    const r = i + sp < GW ? HH[j * GW + i + sp] : NaN, b = j + sp < GH ? HH[(j + sp) * GW + i] : NaN;
+    if (r === r && Math.abs(r - a) >= lim) mark(i + hs, j); if (b === b && Math.abs(b - a) >= lim) mark(i, j + hs);
+    if (j + sd < GH) { const d1 = i + sd < GW ? HH[(j + sd) * GW + i + sd] : NaN, d2 = i - sd >= 0 ? HH[(j + sd) * GW + i - sd] : NaN;
+      if (d1 === d1 && Math.abs(d1 - a) >= limD) mark(i + hd, j + hd); if (d2 === d2 && Math.abs(d2 - a) >= limD) mark(i - hd, j + hd); } }
   const d = st * G.mpp, DX = [1, 1, 0, -1, -1, -1, 0, 1], DY = [0, 1, 1, 1, 0, -1, -1, -1], DL = DX.map((x, q) => Math.hypot(x, DY[q]) * d);
-  return RG = { G, st, W, Hh, N, h, ok, DX, DY, DL };
+  return RG = { G, st, W, Hh, N, h, ok, cliff, DX, DY, DL };
 }
 /** 番号つきの最小ヒープ(値を下げられる) */
 function makeHeap(N) {
@@ -1398,8 +1409,16 @@ function rgCost(R, s) {
   const { W, Hh, N, h, ok, DX, DY, DL } = R, dist = new Float64Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), H = makeHeap(N), { K, E } = ROUTE_OPT; dist[s] = 0; H.set(s, 0);
   while (H.size) { const u = H.pop(), x = u % W, y = (u - x) / W;
     for (let q = 0; q < 8; q++) { const xx = x + DX[q], yy = y + DY[q]; if (xx < 0 || yy < 0 || xx >= W || yy >= Hh) continue; const v = yy * W + xx; if (!ok[v] || H.done(v)) continue;
-      const dh = h[v] - h[u], l = Math.hypot(DL[q], dh), sl = Math.abs(dh) / DL[q], k = dist[u] + (sl >= ROUTE_STEEP ? l * K * (sl / ROUTE_STEEP) ** E : l); if (k < dist[v]) { dist[v] = k; prev[v] = u; H.set(v, k); } } }
+      if ((q & 1) && (!ok[y * W + xx] || !ok[yy * W + x])) continue; // 斜めに進むとき、崖などの区画の角をかすめない
+      const dh = h[v] - h[u], l = Math.hypot(DL[q], dh), sl = Math.abs(dh) / DL[q]; if (sl >= ROUTE_CLIFF) continue; // 区画どうしの間が崖
+      const k = dist[u] + (sl >= ROUTE_STEEP ? l * K * (sl / ROUTE_STEEP) ** E : l); if (k < dist[v]) { dist[v] = k; prev[v] = u; H.set(v, k); } } }
   return { dist, prev };
+}
+/** 緯度経度の区画、またはそのまわり 6 区画に崖があるか(通れない理由の名指し用) */
+function rgCliffAt(R, lat, lon) {
+  const cx = Math.floor((lon2px(lon, G.z) - G.px0) / R.st), cy = Math.floor((lat2py(lat, G.z) - G.py0) / R.st);
+  for (let y = cy - 6; y <= cy + 6; y++) for (let x = cx - 6; x <= cx + 6; x++) if (x >= 0 && y >= 0 && x < R.W && y < R.Hh && R.cliff[y * R.W + x]) return true;
+  return false;
 }
 /** 緯度経度 → 通れる一番近い区画(なければ -1) */
 function rgCell(R, lat, lon) {
@@ -1418,10 +1437,10 @@ async function routeRun() {
   const pts = (here ? [{ lat: here.lat, lon: here.lon, here: true }] : []).concat(PINS.map(p => ({ lat: p.lat, lon: p.lon, color: p.color })));
   if (pts.length < 2) { ROUTE = { err: START || hereLL ? '今いる所が作った範囲の外です。ピンを2本以上立てるか、「出発を変える」で出発を決めてください' : '今いる所を調べています（GPS がつかめたら道筋を出します）', waitHere: !START && !hereLL }; drawRoute(); if (ROUTE.waitHere) askHere(); return; }
   const cells = pts.map(p => rgCell(R, p.lat, p.lon));
+  const CN = ['赤', '青', '緑', '紫', '青緑', '桃'], nm = p => p.here ? (START ? '出発' : '今いる所') : `${CN[PIN_COLS.indexOf(p.color)] || ''}のピン`;
   if (cells.some(c => c < 0)) { // どれが通れない所にあるかを名指しする(出発なのにピンと言わない)
-    const CN = ['赤', '青', '緑', '紫', '青緑', '桃'], nm = p => p.here ? (START ? '出発' : '今いる所') : `${CN[PIN_COLS.indexOf(p.color)] || ''}のピン`;
-    const bad = pts.filter((p, i) => cells[i] < 0), out = bad.filter(p => !pinInModel(p.lat, p.lon)), sea = bad.filter(p => !out.includes(p));
-    ROUTE = { err: [out.length ? `${out.map(nm).join('・')}が、作った範囲の外にあります` : '', sea.length ? `${sea.map(nm).join('・')}が、道筋を出せない所（海など標高のデータがない所）にあります` : ''].filter(Boolean).join('。') }; drawRoute(); return; }
+    const bad = pts.filter((p, i) => cells[i] < 0), out = bad.filter(p => !pinInModel(p.lat, p.lon)), cl = bad.filter(p => !out.includes(p) && rgCliffAt(R, p.lat, p.lon)), sea = bad.filter(p => !out.includes(p) && !cl.includes(p));
+    ROUTE = { err: [out.length ? `${out.map(nm).join('・')}が、作った範囲の外にあります` : '', cl.length ? `${cl.map(nm).join('・')}が、崖（歩いて登れない所）の中にあります` : '', sea.length ? `${sea.map(nm).join('・')}が、道筋を出せない所（海など標高のデータがない所）にあります` : ''].filter(Boolean).join('。') }; drawRoute(); return; }
   // 各2点の間: 20%以上を ROUTE_K 倍に数えた一番短い道(len はその数え方の長さ)
   const n = pts.length, len = [...Array(n)].map(() => new Float64Array(n)), path = [...Array(n)].map(() => Array(n));
   for (let i = 0; i < n; i++) {
@@ -1443,7 +1462,9 @@ async function routeRun() {
       if (bj < 0) break; used[bj] = 1; seq.push(bj); l += len[cur][bj]; }
     if (seq.length === n) best = { l, seq };
   }
-  if (!best) { ROUTE = { err: '回れないピンがあります（データのない所や形の外で途切れています）' }; drawRoute(); return; }
+  if (!best) { // 出発から行けないピンを名指しする(崖を通らないと行けない、など)
+    const no = pts.filter((p, j) => j > 0 && len[0][j] === Infinity);
+    ROUTE = { err: no.length ? `${no.map(nm).join('・')}へは、崖（歩いて登れない所）や標高のない所を通らないと行けません` : '回れないピンがあります（崖や標高のない所でさえぎられています）' }; drawRoute(); return; }
   // 道をつなぎ、区画の中心の点(緯度経度・標高)にする
   const cs = []; for (let k = 0; k + 1 < n; k++) { const pa = path[best.seq[k]][best.seq[k + 1]]; for (let q = k ? 1 : 0; q < pa.length; q++) cs.push(pa[q]); }
   const P = cs.map(c => { const x = c % R.W, y = (c - x) / R.W, fx = Math.min(G.GW, x * R.st + R.st / 2), fy = Math.min(G.GH, y * R.st + R.st / 2);
@@ -1532,7 +1553,7 @@ const startSvg = '<svg viewBox="0 0 30 30" width="30" height="30"><circle cx="15
 function setStartPick(on) { startPick = on; routeUI(); if (on) pinHint('出発にする所を、3D の地表か地図で押してください'); }
 function setStart(ll) {
   // 標高のデータがない所(海など)は道筋が通れないので、出発にしない
-  if (ll) { const la = ll.lat, lo = ll.lon ?? ll.lng; if (mesh && pinInModel(la, lo) && rgCell(routeGrid(), la, lo) < 0) { pinHint('そこは標高のデータがない所（海など）なので、出発にできません。陸を押してください'); return; } }
+  if (ll) { const la = ll.lat, lo = ll.lon ?? ll.lng, RG0 = mesh && routeGrid(); if (mesh && pinInModel(la, lo) && rgCell(RG0, la, lo) < 0) { pinHint(rgCliffAt(RG0, la, lo) ? 'そこは崖（歩いて登れない所）の中なので、出発にできません。ほかの所を押してください' : 'そこは標高のデータがない所（海など）なので、出発にできません。陸を押してください'); return; } }
   START = ll ? { lat: ll.lat, lon: ll.lon ?? ll.lng } : null; startPick = false; drawStart(); saveState(); if (PINS.length && (ROUTE || START)) routeRun(); else routeUI(); }
 function drawStart() {
   pinLabels3D(); // 出発が変わったら、ピンの横の距離も
