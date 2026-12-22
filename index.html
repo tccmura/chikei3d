@@ -171,7 +171,7 @@ nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;
 #p3d:is(.cut,.prof) #basinBox{bottom:calc(var(--sectH,194px) + 192px)}
 #basinBox .brow{display:flex;align-items:center;gap:7px}#basinBox .brow .bx{margin-left:auto}
 #basinBox .all{display:block;width:calc(100% + 6px);margin:3px 0 3px -6px;min-height:var(--h1);font-size:13px}
-#basinBox .bdot{width:10px;height:10px;border-radius:50%;flex:none}
+#basinBox .bdot{width:10px;height:10px;border-radius:50%;flex:none}#basinBox small{display:block;font-size:12px}
 
 #p3d.picking canvas{cursor:crosshair}
 #p3d.prof #sect{display:none}
@@ -640,7 +640,7 @@ td{font-variant-numeric:tabular-nums}
           <dt>点の一覧 CSV・全点 CSV</dt>
           <dd>「X（北）, Y（東）, Z（標高）」の順に並べた表です（測量の座標の並び）。標高のない点（海など）は入れません。全点 CSV は、点が多すぎるときは押せません。</dd>
           <dt>流域</dt>
-          <dd>3D で出した流域を、地形 DXF と等高線 DXF の両方に入れます。境界は画層 RYUIKI、面積の文字（No.1 A=12.34ha）は RYUIKI_TXT、谷筋は TANISUJI で、どれも地面に沿う 3D ポリラインです。</dd>
+          <dd>3D で出した流域を、地形 DXF と等高線 DXF の両方に入れます。境界は画層 RYUIKI、面積の文字（No.1 A=12.34ha。上流が範囲の外にも続くときは A&gt;=12.34ha）は RYUIKI_TXT、谷筋は TANISUJI で、どれも地面に沿う 3D ポリラインです。</dd>
           <dt>囲んで選んだとき</dt>
           <dd>どれも囲んだ形の中だけを書き出します。</dd>
         </dl>
@@ -663,7 +663,7 @@ td{font-variant-numeric:tabular-nums}
         <li><b>水の流れを見る</b>　「雨」を押すと雨が降り、水が谷を流れてくぼ地にたまります（早送り）。もう一度押すと雨が止み、水は流れ続けます。「水を消す」で元に戻ります。
           <div class="sub">色の「水」では、雨水が集まる谷筋を青い筋で、たまるくぼ地を水色で表示します。地表を押すと、水深や、そこへ集まる面積が出ます。地面の形だけで流れを決めた目安で、側溝・水路・管渠や、しみ込む量は入っていません。</div></li>
         <li><b>流域を出す</b>　横断管の位置などを 3D の地表で押して「ここの流域」を選ぶと、そこより上流で水が集まる範囲と面積が出ます。何か所でも出せます。面積の横の × でその流域だけ、「流域を全部消す」で全部消えます。
-          <div class="sub">押した所は、近く（15m 以内）で一番水が集まる所に合わせます。法面や崖の途中など近くに谷が無いときは、そこから水が流れていく先の谷（100m 以内）に合わせます。地面の形だけで決めるので、側溝・管渠・盛土の下の横断管や、選んだ範囲の外の上流は入りません。書き出しの DXF に入れられます。</div></li>
+          <div class="sub">押した所は、近く（15m 以内）で一番水が集まる所に合わせます。法面や崖の途中など近くに谷が無いときは、そこから水が流れていく先の谷（100m 以内）に合わせます。地面の形だけで決めるので、側溝・管渠・盛土の下の横断管や、選んだ範囲の外の上流は入りません。上流が範囲の外にも続くときは、面積に「以上」と付けて知らせるので、範囲を広げて作り直してください。書き出しの DXF に入れられます。</div></li>
         <li><b>2点間を測る</b>　3D の地表やピンを押して「ここから測る」を選び、もう一方を押すと、水平距離・高低差・勾配が出ます。</li>
         <li><b>写真を撮る</b>　3D の画面の右下のカメラのボタンで撮ると、位置（GPS）と向き（方位計）が付き、3D と地図に番号と矢印が出ます。番号を押すと写真が開きます。縦向き・横向きはスマホの傾きで見分けるので、画面の向きをロックしたままでも正しい向きで残ります。違っていたら、写真の「回す」で直せます。
           <div class="sub">位置が取れないとき・粗いときは、「終わる」を押すと1枚ずつ聞くので、地図か 3D の撮った所を押し、印の近くから撮った向きへなぞります。後からでも直せます。GPS は電波がなくても使えますが、Wi-Fi モデルの iPad には GPS がないので、位置は手で選びます。</div></li>
@@ -818,7 +818,10 @@ $('fSearch').addEventListener('submit', async e => {
   if (!q || !map) return;
   try {
     const r = await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(q));
-    const js = (await r.json()).slice(0, 6);
+    const key = s => String(s).normalize('NFKC').replace(/\s/g, ''), hit = f => key(f.properties.title) === key(q), all = await r.json();
+    // 入れた言葉とぴったり同じ名前を先に出す(同じ所の重なりは1つに)。「金沢」のように同じ名前が3か所以上ある時は、市町村名の付いた候補が見えるよう、地理院の順のまま
+    const top = []; for (const f of all.filter(hit)) { const [x, y] = f.geometry.coordinates; if (!top.some(({ geometry: { coordinates: c } }) => Math.hypot(c[0] - x, c[1] - y) < 0.05)) top.push(f); }
+    const js = (top.length && top.length < 3 ? [...top, ...all.filter(f => !hit(f))] : all).slice(0, 6);
     if (!js.length) { const p = document.createElement('div'); p.className = 'note'; p.style.padding = '8px 10px'; p.textContent = '見つかりませんでした。'; box.appendChild(p); }
     js.forEach(f => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = f.properties.title;
@@ -3259,6 +3262,14 @@ function basinFor(lat, lon, exact) {
   }
   const U = upIndex(F), mask = new Uint8Array(W * Hh), q = [c]; mask[c] = 1;
   for (let i = 0; i < q.length; i++) { const k = q[i]; for (let a = U.off[k]; a < U.off[k + 1]; a++) { const m = U.list[a]; if (!mask[m]) { mask[m] = 1; q.push(m); } } }
+  // 上流が範囲の外にも続くか: 端の升(流れ先なし)が、流域の中の隣へ一番低く下っていれば、外の水もそこから入ってくる
+  let out = false;
+  const nb8 = (k, fn) => { const x = k % W, y = (k - x) / W; for (let a = 0; a < 8; a++) { const xx = x + F.DX[a], yy = y + F.DY[a]; if (xx >= 0 && yy >= 0 && xx < W && yy < Hh && F.ok[yy * W + xx]) fn(yy * W + xx); } };
+  for (let i = 0; i < q.length && !out; i++) nb8(q[i], e => {
+    if (out || mask[e] || F.dir[e] >= 0) return; let lo = Infinity, inn = false;
+    nb8(e, m => { if (F.h[m] < lo) { lo = F.h[m]; inn = !!mask[m]; } else if (F.h[m] === lo && mask[m]) inn = true; });
+    if (inn && lo <= F.h[e]) out = true;
+  });
   // 面積は平面直角座標で測る(図面で測った面積と合わせる)。升1つの大きさを押した所で測る
   const z = +zs.value, g0 = (fx, fy) => { const p = basinPt(F, fx, fy); return bl2xy(p.lat, p.lon, z); };
   const P0 = g0(cx, cy), P1 = g0(cx + 1, cy), P2 = g0(cx, cy + 1);
@@ -3297,7 +3308,7 @@ function basinFor(lat, lon, exact) {
   let far = c;
   for (let i = 0; i < dq.length; i++) { const k = dq[i], x = k % W, y = (k - x) / W; far = k;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = x + dx, yy = y + dy; if (!v(xx, yy)) continue; const m = yy * W + xx; if (dist[m] < 0) { dist[m] = dist[k] + 1; dq.push(m); } } }
-  return { c, cx: c % W, cy: (c - c % W) / W, n, area, mask, rings, valleys, label: [far % W, (far - far % W) / W], F };
+  return { c, cx: c % W, cy: (c - c % W) / W, n, area, out, mask, rings, valleys, label: [far % W, (far - far % W) / W], F };
 }
 /** 線の点を、ずれが tol(升) 以内で間引く(ダグラス・ポーカー) */
 function thinLine(p, tol, closed) {
@@ -3336,9 +3347,10 @@ function addBasin(lat, lon, exact) {
   if (old) { BASINS = BASINS.filter(o => o !== old); buzz(8); drawBasins(); basinList(); $('cutHint').textContent = `流域${old.no}を消しました`; return; }
   b.no = (BASINS.reduce((m, o) => Math.max(m, o.no), 0)) + 1; b.color = BASIN_C[(b.no - 1) % BASIN_C.length];
   BASINS.push(b); buzz(10); drawBasins(); basinList();
-  $('cutHint').textContent = `流域${b.no}　${fmtArea(b.area)}（出口の印をもう一度押すと消えます）`;
+  $('cutHint').textContent = `流域${b.no}　${basinArea(b)}${b.out ? `　${BASIN_OUT}` : '（出口の印をもう一度押すと消えます）'}`;
 }
 const fmtArea = a => a >= 1e4 ? fmt(a / 1e4, 2) + ' ha' : fmt(a, 0) + ' m²';
+const BASIN_OUT = '範囲の外にも続いています', basinArea = b => fmtArea(b.area) + (b.out ? ' 以上' : ''); // 外の分は面積に入らないので「以上」を付ける
 /** 3D(地形に重ねる色・境界・谷筋・出口の印)と地図の線を描き直す */
 function drawBasins() {
   if (basinObj) { scene.remove(basinObj); basinObj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); basinObj = null; }
@@ -3371,7 +3383,7 @@ function basinList() {
   box.hidden = !BASINS.length;
   for (const b of BASINS) {
     const r = document.createElement('div'); r.className = 'brow';
-    r.innerHTML = `<span class="bdot" style="background:${b.color}"></span>流域${b.no}　<b>${fmtArea(b.area)}</b>`;
+    r.innerHTML = `<span class="bdot" style="background:${b.color}"></span><span>流域${b.no}　<b>${basinArea(b)}</b>${b.out ? `<small class="warn">${BASIN_OUT}</small>` : ''}</span>`;
     const x = document.createElement('button'); x.type = 'button'; x.className = 'bx'; x.title = 'この流域を消す'; x.setAttribute('aria-label', `流域${b.no}を消す`); x.innerHTML = '<svg class="ic"><use href="#i-x"/></svg>';
     x.onclick = () => { BASINS = BASINS.filter(o => o !== b); drawBasins(); basinList(); };
     r.appendChild(x); box.appendChild(r);
@@ -3380,7 +3392,7 @@ function basinList() {
     const a = document.createElement('button'); a.type = 'button'; a.className = 'all'; a.textContent = '流域を全部消す'; a.onclick = () => { buzz(8); BASINS = []; drawBasins(); basinList(); }; box.appendChild(a);
   }
   $('cBasin').disabled = !BASINS.length;
-  $('basinNote').textContent = BASINS.length ? `${BASINS.length} か所（${BASINS.map(b => `No.${b.no} ${fmtArea(b.area)}`).join('、')}）` : '（まだ出していません）';
+  $('basinNote').textContent = BASINS.length ? `${BASINS.length} か所（${BASINS.map(b => `No.${b.no} ${basinArea(b)}`).join('、')}）` : '（まだ出していません）';
 }
 /** DXF に入れる流域の部分(境界・面積の文字・谷筋。地面に沿う 3D ポリライン)。画層の表は呼ぶ側で入れる */
 const BASIN_LAYERS = [['RYUIKI', 6], ['RYUIKI_TXT', 6], ['TANISUJI', 5]];
@@ -3392,7 +3404,7 @@ function basinDxf(f, dp, dz, zone) {
   for (const b of BASINS) {
     for (const r of b.rings) out.push(pl(b.F, 'RYUIKI', r, true));
     for (const l of b.valleys) out.push(pl(b.F, 'TANISUJI', l, false));
-    const th = Math.min(20, Math.max(2, Math.sqrt(b.area) / 15)) * f, t = `No.${b.no} A=${(b.area / 1e4).toFixed(2)}ha`, p = xyz(b.F, b.label[0], b.label[1]);
+    const th = Math.min(20, Math.max(2, Math.sqrt(b.area) / 15)) * f, t = `No.${b.no} A${b.out ? '>' : ''}=${(b.area / 1e4).toFixed(2)}ha`, p = xyz(b.F, b.label[0], b.label[1]);
     out.push(`0\nTEXT\n8\nRYUIKI_TXT\n${p}40\n${th.toFixed(dp)}\n1\n${t}\n72\n1\n${p.replace('10\n', '11\n').replace('\n20\n', '\n21\n').replace('\n30\n', '\n31\n')}`);
   }
   return out.join('');
