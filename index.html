@@ -59,6 +59,7 @@ button[aria-pressed=true],button[aria-pressed=true]:is(:hover,:active):not(:disa
 #phV{position:fixed;inset:0;z-index:2200;background:var(--panel);display:flex;flex-direction:column;overflow:auto;padding:calc(8px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));gap:10px}#phV>*{width:100%;max-width:760px;margin:0 auto;flex:none}
 #phV .ph{display:flex;align-items:center;gap:10px}#phV .ph b{font-size:20px;font-weight:700}#phV .ph span{flex:1;color:var(--sub);font-size:13px;font-variant-numeric:tabular-nums}#phV .ph button{width:var(--h2);padding:0}
 #phV .im{position:relative;background:#1f1f1f;border-radius:var(--r2);overflow:hidden;height:min(50vh,560px)}#phVi{width:100%;height:100%;object-fit:contain;display:block}
+#phVt2{position:absolute;right:8px;bottom:8px;background:#1f1f1fcc;color:#fff;font-size:13px}
 #phV p{margin:0 auto;font-size:13px;color:var(--sub)}#phMemo{font:inherit;font-size:16px;line-height:1.5;border:0;border-radius:var(--r2);background:var(--fill);color:var(--ink);padding:10px 12px;resize:none}#phMemo:focus{outline:2px solid var(--pri)}
 #phV .rw{display:flex;gap:8px;flex-wrap:wrap}#phV .rw button{flex:1 1 auto}#phV .del{color:#c62828}
 #phBar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:1500;max-width:440px;margin:0 auto;background:var(--panel);border-radius:var(--r3);box-shadow:0 0 0 1px #0000000d,0 10px 30px #00000040;padding:12px}#phBar b{font-size:14px;font-weight:600}#phBs{font-size:13px;color:var(--sub);margin-top:2px}#phBar .hd{display:flex;gap:12px;align-items:center;margin-bottom:10px}#phBi{width:52px;height:52px;object-fit:cover;border-radius:var(--r1);flex:none}
@@ -410,6 +411,7 @@ td{font-variant-numeric:tabular-nums}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-sel" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="3 2.5"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-rot" viewBox="0 0 24 24"><path d="M20 4v5h-5M20 9a8.5 8.5 0 1 0 .3 5.5"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></symbol>
   <symbol id="i-man" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3.4"/><path d="M12 9.5v6M7 12.5l5-1.5 5 1.5M8.5 21l3.5-5.5 3.5 5.5"/></symbol>
@@ -447,11 +449,11 @@ td{font-variant-numeric:tabular-nums}
 </nav>
 <div id="pinEd" hidden role="dialog" aria-modal="true" aria-label="ピンの名前とメモ"><div><b>ピンの名前とメモ</b><input id="peName" type="text" maxlength="30" placeholder="名前（例: 横断管の候補）" aria-label="名前" enterkeyhint="done" autocomplete="off"><textarea id="peMemo" rows="3" maxlength="200" placeholder="メモ" aria-label="メモ"></textarea><div class="row"><button id="peX" type="button">やめる</button><button id="peOk" type="button" class="pri">決定</button></div></div></div>
 <div id="cam" hidden role="dialog" aria-label="写真を撮る"><video id="camV" playsinline muted autoplay></video><div id="camFl"></div>
-  <div class="ct"><button id="camX" type="button">終わる</button><span id="camPos"></span><span id="camDir"></span></div>
+  <div class="ct"><button id="camX" type="button">終わる</button><span id="camPos"></span><span id="camDir"></span><span id="camUp"></span></div>
   <div id="camNew" hidden><img id="camTh" alt=""><div><b id="camT"></b><small id="camS2"></small></div><button id="camPl" type="button">位置を選ぶ</button><button id="camMe" type="button">コメント</button></div>
   <div class="cb"><button id="camS" type="button" aria-label="撮る"></button></div></div>
 <div id="phV" hidden role="dialog" aria-label="写真"><div class="ph"><b id="phVt"></b><span id="phVd"></span><button id="phPrev" type="button" aria-label="前の写真"><svg class="ic"><use href="#i-lt"/></svg></button><button id="phNext" type="button" aria-label="次の写真"><svg class="ic"><use href="#i-rt"/></svg></button><button id="phVx" type="button" aria-label="閉じる"><svg class="ic"><use href="#i-x"/></svg></button></div>
-  <div class="im"><img id="phVi" alt=""></div><p id="phVp"></p><textarea id="phMemo" rows="4" maxlength="2000" placeholder="コメント（キーボードのマイクで話しても入ります）" aria-label="コメント"></textarea>
+  <div class="im"><img id="phVi" alt=""><button id="phVt2" type="button"><svg class="ic"><use href="#i-rot"/></svg>回す</button></div><p id="phVp"></p><textarea id="phMemo" rows="4" maxlength="2000" placeholder="コメント（キーボードのマイクで話しても入ります）" aria-label="コメント"></textarea>
   <div class="rw"><button id="phVl" type="button"><svg class="ic"><use href="#i-pin"/></svg>位置と向きを直す</button><button id="phVs" type="button">写真を送る</button><button id="phVr" type="button" class="del">消す</button><button id="phVo" type="button" class="pri">決定</button></div></div>
 <div id="phBar" hidden><div class="hd"><img id="phBi" alt=""><div><b id="phBt"></b><div id="phBs"></div></div></div><div class="rw"><button id="phBm" type="button">地図</button><button id="phB3" type="button">3D</button><i></i><button id="phNo" type="button">やめる</button><button id="phOk" type="button" class="pri">決定</button></div></div>
 <div id="dw" hidden role="dialog" aria-label="図面の位置を合わせる"><div class="hd"><b>図面の位置を合わせる</b><button id="dwX" type="button">やめる</button></div><p id="dwS" role="status"></p>
@@ -583,7 +585,8 @@ td{font-variant-numeric:tabular-nums}
         <span class="ol">写真位置図（PDF）</span>
         <div class="rw"><select id="phBg" aria-label="下地"><option value="map">地図</option><option value="photo">航空写真</option><option value="cont">等高線</option><option value="dw" disabled hidden>図面</option></select><select id="phSize" aria-label="用紙"><option>A4</option><option>A3</option></select><button id="bPhMap" type="button">作る</button></div>
         <span class="ol">写真一覧（PDF）</span>
-        <div class="rw"><select id="phPer" aria-label="1ページの枚数"><option value="3">1ページに 3枚</option><option value="6">1ページに 6枚</option></select><button id="bPhList" type="button">作る</button></div>
+        <div class="rw"><select id="phSt" aria-label="様式"><option value="A">表の様式</option><option value="B">写真を大きく</option><option value="C">位置の地図つき</option></select><select id="phSd" aria-label="写真の置き場所"><option value="L">写真を左</option><option value="R">写真を右</option></select></div>
+        <div class="rw"><select id="phPer" aria-label="1ページの枚数"><option value="1">1ページに 1枚</option><option value="2">1ページに 2枚</option><option value="3" selected>1ページに 3枚</option><option value="4">1ページに 4枚</option><option value="6">1ページに 6枚</option><option value="8">1ページに 8枚</option></select><button id="bPhList" type="button">作る</button></div>
         <p class="note">番号と矢印の DXF は「情報・書き出し」から出せます。</p>
         <div class="chk"><label><input type="checkbox" id="cPhS" checked> 地図と 3D に番号を出す</label></div>
         <div class="rw"><button id="bPhBk2" type="button">控えを保存</button><button id="phDelAll" type="button">この現場の写真を消す</button></div>
@@ -662,9 +665,9 @@ td{font-variant-numeric:tabular-nums}
         <li><b>流域を出す</b>　横断管の位置などを 3D の地表で押して「ここの流域」を選ぶと、そこより上流で水が集まる範囲と面積が出ます。何か所でも出せます。面積の横の × でその流域だけ、「流域を全部消す」で全部消えます。
           <div class="sub">押した所は、近く（15m 以内）で一番水が集まる所に合わせます。法面や崖の途中など近くに谷が無いときは、そこから水が流れていく先の谷（100m 以内）に合わせます。地面の形だけで決めるので、側溝・管渠・盛土の下の横断管や、選んだ範囲の外の上流は入りません。書き出しの DXF に入れられます。</div></li>
         <li><b>2点間を測る</b>　3D の地表やピンを押して「ここから測る」を選び、もう一方を押すと、水平距離・高低差・勾配が出ます。</li>
-        <li><b>写真を撮る</b>　3D の画面の右下のカメラのボタンで撮ると、位置（GPS）と向き（方位計）が付き、3D と地図に番号と矢印が出ます。番号を押すと写真が開きます。
+        <li><b>写真を撮る</b>　3D の画面の右下のカメラのボタンで撮ると、位置（GPS）と向き（方位計）が付き、3D と地図に番号と矢印が出ます。番号を押すと写真が開きます。縦向き・横向きはスマホの傾きで見分けるので、画面の向きをロックしたままでも正しい向きで残ります。違っていたら、写真の「回す」で直せます。
           <div class="sub">位置が取れないとき・粗いときは、「終わる」を押すと1枚ずつ聞くので、地図か 3D の撮った所を押し、印の近くから撮った向きへなぞります。後からでも直せます。GPS は電波がなくても使えますが、Wi-Fi モデルの iPad には GPS がないので、位置は手で選びます。</div></li>
-        <li><b>写真位置図と写真一覧</b>　出す番号を「1,3,5-8」のように入れるか、写真の下の印で選んで、PDF を作ります。何も入れなければ全部出ます。</li>
+        <li><b>写真位置図と写真一覧</b>　出す番号を「1,3,5-8」のように入れるか、写真の下の印で選んで、PDF を作ります。何も入れなければ全部出ます。写真一覧は、様式と1ページの枚数を選べます。</li>
         <li><b>図面を入れる</b>　「写真」の「図面を入れる」で PDF を選び、図面で離れた2点を押して、それぞれの座標 X・Y を入れます。CAD から作った PDF なら、近くの交点や線の端に合います。地図・3D の地面・写真位置図の下地に使えます。
           <div class="sub">座標が分からなければ、同じ場所を地図で押しても合わせられます。電波のある所で先に入れておくと、現場では電波がなくても使えます。パソコンで合わせた図面は、保存した地形の「送る」→「ファイルで送る」で、地形・ピン・道筋と一緒に送れます。受け取った端末では「送られてきたファイルから開く」で開きます。保存した地形を開くと、その場所の図面に切り替わります。</div></li>
         <li><b>写真を残す</b>　撮り終えて「終わる」を押すと保存の画面が開くので、「画像を保存」を選びます。番号・位置・コメントも写真の中に入るので、「写真を読み込む」で元に戻せます。後から直した写真には「まだ保存していない」と出るので、もう一度保存してください。現場ごと1つのファイルで渡すときは「控えを保存」です。</li>
@@ -3941,10 +3944,14 @@ async function phLoad() {
 }
 async function phNewSet(name) { const s = { id: 's' + Date.now().toString(36), name: name || '現場 ' + phDate(Date.now()).slice(5, 10), at: Date.now() }; PH.sets.unshift(s); PH.cur = s.id; PH.pick = null; try { await phSets(); } catch (e) {} phUI(); drawPhotos(); dwShow(); return s; }
 /** 絵(カメラの映像・読み込んだ写真)を JPEG にして残す。長い辺は 2560px まで */
-async function phAdd(src, w, h, m) {
+/** 長い辺を L までに縮め、右回りに rot 度(0・90・180・270)回した絵 */
+function phTurn(src, w, h, L, rot = 0) {
+  const k = Math.min(1, L / Math.max(w, h)), W = Math.round(w * k), H = Math.round(h * k), c = document.createElement('canvas'), g = c.getContext('2d'), s = rot % 180 !== 0; c.width = s ? H : W; c.height = s ? W : H;
+  g.translate(c.width / 2, c.height / 2); g.rotate(rot * RAD); g.drawImage(src, -W / 2, -H / 2, W, H); return c;
+}
+async function phAdd(src, w, h, m, rot = 0) {
   if (!PH.cur) await phNewSet();
-  const mk = async (L, q) => { const k = Math.min(1, L / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return [c, q]; };
-  const [c] = await mk(2560), [t] = await mk(260), b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88)); if (!b) throw new Error('jpeg');
+  const c = phTurn(src, w, h, 2560, rot), t = phTurn(src, w, h, 260, rot), b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88)); if (!b) throw new Error('jpeg');
   const now = Date.now(), p = Object.assign({ id: now.toString(36) + Math.random().toString(36).slice(2, 6), set: PH.cur, no: phCur().reduce((a, q) => Math.max(a, q.no), 0) + 1, at: now, w: c.width, h: c.height, lat: null, lon: null, az: null, memo: '' }, m, { th: t.toDataURL('image/jpeg', 0.75), mod: now, bk: 0 });
   try { await IDB.put('ph:' + p.id, await b.arrayBuffer()); await phKeep(p); }
   catch (e) { IDB.del('ph:' + p.id).catch(() => {}); phMsg('写真を残せませんでした。端末の空きが足りない可能性があります', 10000); throw e; }
@@ -3952,19 +3959,31 @@ async function phAdd(src, w, h, m) {
   PH.list.push(p); phUI(); drawPhotos(); return p;
 }
 async function phChange(p, o) { Object.assign(p, o, { mod: Date.now() }); try { await phKeep(p); } catch (e) { phMsg('保存できませんでした'); } phUI(); drawPhotos(); }
+/** 写真を右に 90度 回して残す */
+async function phRot(p) {
+  const buf = await IDB.get('ph:' + p.id); if (!buf) return; const m = await createImageBitmap(new Blob([buf], { type: 'image/jpeg' })), c = phTurn(m, m.width, m.height, 2560, 90), t = phTurn(m, m.width, m.height, 260, 90); if (m.close) m.close();
+  const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92)); if (!b) return; await IDB.put('ph:' + p.id, await b.arrayBuffer()); await phChange(p, { w: c.width, h: c.height, th: t.toDataURL('image/jpeg', 0.75) });
+}
 async function phDel(p) { PH.list = PH.list.filter(q => q !== p); if (PH.pick) PH.pick.delete(p.no); try { await IDB.del('pm:' + p.id); await IDB.del('ph:' + p.id); } catch (e) {} phUI(); drawPhotos(); }
 
 /* ---- 撮る ---- */
 /** 端末の向きから、カメラの向いている方位(真北から右回り、度)。真下・真上を向けた時は、画面の上の向き */
 const phV = new THREE.Vector3(), phE = new THREE.Euler(), phQ = new THREE.Quaternion();
-function phAz(s, decl) {
-  phE.set(s.b * RAD, (s.a + decl) * RAD, -s.g * RAD, 'YXZ'); phQ.setFromEuler(phE).multiply(arQ1).multiply(arQ0.setFromAxisAngle(arZee, -arScreenAng() * RAD));
+function phAz(s, decl, up = arScreenAng()) {
+  phE.set(s.b * RAD, (s.a + decl) * RAD, -s.g * RAD, 'YXZ'); phQ.setFromEuler(phE).multiply(arQ1).multiply(arQ0.setFromAxisAngle(arZee, -up * RAD));
   phV.set(0, 0, -1).applyQuaternion(phQ); const vy = phV.y; if (Math.abs(vy) > 0.85) phV.set(0, vy < 0 ? 1 : -1, 0).applyQuaternion(phQ);
   return (Math.atan2(phV.x, -phV.z) / RAD + 360) % 360;
 }
-function camAbs(e) { const C = PH.cam; if (!C || e.alpha == null) return; C.abs = true; C.s = { a: e.alpha, b: e.beta, g: e.gamma }; }
+/** 端末のどの辺が上か(0=縦、90=右の辺、180=逆さ、270=左の辺)。画面の向きをロックしていても分かる。真下・真上を向けている間は、直前のまま */
+function camTilt(e) {
+  const C = PH.cam; if (!C || e.beta == null || e.gamma == null) return; const b = e.beta * RAD, g = e.gamma * RAD, x = -Math.cos(b) * Math.sin(g), y = Math.sin(b); if (Math.hypot(x, y) < 0.4) return;
+  const a = (Math.atan2(x, y) / RAD + 360) % 360; if (C.up == null || Math.abs((a - C.up + 540) % 360 - 180) > 55) C.up = Math.round(a / 90) % 4 * 90; // 斜めに持った時に、ぱたぱた替わらないように
+}
+/** 映像を右回りに何度回せば、撮った時の上が上になるか */
+const camRot = C => C.up == null ? 0 : (arScreenAng() - C.up + 720) % 360;
+function camAbs(e) { const C = PH.cam; camTilt(e); if (!C || e.alpha == null) return; C.abs = true; C.s = { a: e.alpha, b: e.beta, g: e.gamma }; }
 function camRel(e) {
-  const C = PH.cam; if (!C || e.alpha == null) return;
+  const C = PH.cam; camTilt(e); if (!C || e.alpha == null) return;
   if (e.webkitCompassHeading != null) { if (e.webkitCompassAccuracy < 0) { C.s = null; return; } // 方位計がまだ合っていない
     const o = (e.alpha + e.webkitCompassHeading) * RAD, c = C.off; C.off = c ? [c[0] * 0.9 + Math.cos(o) * 0.1, c[1] * 0.9 + Math.sin(o) * 0.1] : [Math.cos(o), Math.sin(o)];
     C.s = { a: e.alpha - Math.atan2(C.off[1], C.off[0]) / RAD, b: e.beta, g: e.gamma }; }
@@ -3973,9 +3992,10 @@ const PH_ACC = 30; // これより粗い位置(m)は、自動では入れない
 const camFix = () => { const g = PH.cam && PH.cam.gps; return g && Date.now() - g.t < 20000 ? g : null; };
 function camInfo() {
   const C = PH.cam; if (!C) return; const g = camFix(), ok = g && g.acc <= PH_ACC;
-  C.az = C.s ? phAz(C.s, g || C.gps ? magDecl((g || C.gps).lat, (g || C.gps).lon) : 7.5) : null;
+  C.az = C.s ? phAz(C.s, g || C.gps ? magDecl((g || C.gps).lat, (g || C.gps).lon) : 7.5, C.up == null ? undefined : C.up) : null;
   $('camPos').textContent = ok ? `位置 ±${Math.max(1, Math.round(g.acc))} m` : g ? `位置が粗い ±${fmt(g.acc, 0)} m` : C.noGps ? '位置なし' : '位置を調べています'; $('camPos').classList.toggle('ng', !ok);
   $('camDir').textContent = C.az == null ? '向きなし' : phDir(C.az); $('camDir').classList.toggle('ng', C.az == null);
+  const v = $('camV'); $('camUp').hidden = !v.videoWidth; $('camUp').textContent = v.videoWidth > v.videoHeight === (camRot(C) % 180 === 0) ? '横向き' : '縦向き';
 }
 async function camStream() {
   const f = { facingMode: { ideal: 'environment' } }; let err;
@@ -4004,7 +4024,7 @@ async function camShoot() {
   const g = camFix(), ok = g && g.acc <= PH_ACC, m = { az: C.az == null ? null : Math.round(C.az * 10) / 10, azSrc: C.az == null ? null : 'sensor' };
   if (ok) Object.assign(m, { lat: g.lat, lon: g.lon, acc: Math.round(g.acc), src: 'gps' }); else if (g) m.near = { lat: g.lat, lon: g.lon };
   const fl = $('camFl'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
-  try { const p = await phAdd(v, v.videoWidth, v.videoHeight, m); C.last = p; (C.shot = C.shot || []).push(p); $('camNew').hidden = false; $('camTh').src = p.th; $('camT').textContent = `${p.no}番を撮りました`; $('camS2').textContent = ok ? '位置と向きを記録' : '位置がまだです'; $('camPl').textContent = ok ? '位置を直す' : '位置を選ぶ'; $('camPl').classList.toggle('pri', !ok); } catch (e) {}
+  try { const p = await phAdd(v, v.videoWidth, v.videoHeight, m, camRot(C)); C.last = p; (C.shot = C.shot || []).push(p); $('camNew').hidden = false; $('camTh').src = p.th; $('camT').textContent = `${p.no}番を撮りました`; $('camS2').textContent = ok ? '位置と向きを記録' : '位置がまだです'; $('camPl').textContent = ok ? '位置を直す' : '位置を選ぶ'; $('camPl').classList.toggle('pri', !ok); } catch (e) {}
   C.busy = false;
 }
 /** 撮り終えたら: 位置のない写真を順に選んでもらい、元の画面に番号を出す */
@@ -4110,7 +4130,7 @@ async function phOpen(p, fromCam) {
   $('phVp').textContent = `位置: ${!phHas(p) ? 'まだ選んでいません' : p.src === 'hand' ? '手で選んだ所' : `${p.src === 'exif' ? '写真の記録' : 'GPS'}${p.acc ? `（±${p.acc} m）` : ''}`}　向き: ${phDir(p.az)}`;
   $('phVl').lastChild.textContent = phHas(p) ? '位置と向きを直す' : '位置と向きを選ぶ'; $('phVl').classList.toggle('pri', !phHas(p));
   const im = $('phVi'); if (im.src.startsWith('blob:')) URL.revokeObjectURL(im.src); im.src = p.th;
-  if (fromCam) $('phMemo').focus();
+  if (fromCam === true) $('phMemo').focus();
   try { const b = await IDB.get('ph:' + p.id); if (PH.view === p && b) im.src = URL.createObjectURL(new Blob([b], { type: 'image/jpeg' })); } catch (e) {}
 }
 async function phMemoKeep() { const p = PH.view, v = $('phMemo').value.trim(); if (p && v !== (p.memo || '')) await phChange(p, { memo: v }); }
@@ -4119,6 +4139,7 @@ $('phMemo').onchange = phMemoKeep; $('phVx').onclick = $('phVo').onclick = phShu
 for (const [id, d] of [['phPrev', -1], ['phNext', 1]]) $(id).onclick = async () => { await phMemoKeep(); const a = phCur(), q = a[a.indexOf(PH.view) + d]; if (q) phOpen(q); };
 $('phVl').onclick = () => { const p = PH.view, c = !!PH.cam, tab = document.body.dataset.tab; phShut(); if (c) $('cam').hidden = true; phPlace(p, () => { if (PH.cam) $('cam').hidden = false; else { showTab(tab); if (tab === 'photo') phOpen(p); } }); };
 $('phVs').onclick = async () => { const p = PH.view; await phMemoKeep(); try { await phOut(`${phFile(phName())}_${p.no}.jpg`, [jpegExif(await IDB.get('ph:' + p.id), p)], 'image/jpeg'); } catch (e) { phMsg('送れませんでした'); } };
+$('phVt2').onclick = async () => { const p = PH.view, b = $('phVt2'); if (!p || b.disabled) return; b.disabled = true; buzz(8); try { await phMemoKeep(); await phRot(p); if (PH.cam && PH.cam.last === p) $('camTh').src = p.th; if (PH.view === p) await phOpen(p, PH.cam ? 2 : false); } catch (e) { phMsg('回せませんでした'); } b.disabled = false; };
 $('phVr').onclick = () => { const p = PH.view; if (!confirm(`${p.no}番の写真を消しますか？`)) return; $('phMemo').value = p.memo || ''; phShut(); phDel(p); };
 
 /* ---- 一覧の画面 ---- */
@@ -4340,26 +4361,70 @@ const PMM = 200 / 25.4, PFN = '"Noto Sans JP","Hiragino Sans","Yu Gothic UI","Me
 const phPage = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w * PMM); c.height = Math.round(h * PMM); const g = c.getContext('2d'); g.scale(PMM, PMM); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#1f1f1f'; return { c, g, w, h }; };
 const phFont = (g, mm, b) => { g.font = `${b ? 700 : 400} ${mm}px ${PFN}`; };
 function phWrap(g, s, w, max) {
-  const o = []; for (const l of s.split(/\r?\n/)) { let t = ''; for (const ch of l) { if (t && g.measureText(t + ch).width > w) { o.push(t); t = ''; } t += ch; } o.push(t); }
+  const o = []; for (const l of s.split(/\r?\n/)) { let t = ''; for (const ch of l) { if (t && g.measureText(t + ch).width > w) { const n = t.length > 2 && /[、。，．・」』）)？！?!ー…ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/.test(ch) ? t.slice(-1) : ''; o.push(n ? t.slice(0, -1) : t); t = n; } t += ch; } o.push(t); } // 句読点や小さい字が行の頭に来ないように、前の1字ごと送る
   if (o.length > max) { o.length = max; o[max - 1] = o[max - 1].replace(/.$/u, '') + '…'; } return o;
 }
 const phD8 = p => p.az == null ? '' : DIR8[Math.round(p.az / 45) % 8];
-async function phListPages(a, per) {
-  const pages = [], N = Math.ceil(a.length / per), big = per === 3;
+/** 写真一覧の割り付け(mm)。様式 → 1ページの枚数 → [列, 写真の高さ, 説明の高さ, 文字の大きさの倍率]。A・C の3枚だけは説明を写真の横に置く */
+const PH_LAY = {
+  A: { 1: [1, 215, 46, 1.4], 2: [1, 98, 31, 1.25], 3: [1, 84, 84, 1.1], 4: [2, 92, 37, 1.1], 6: [2, 59, 25, 1], 8: [2, 45, 18, 0.85] },
+  B: { 1: [1, 249, 12, 1.6], 2: [1, 118, 10.5, 1.3], 3: [1, 76, 9, 1.1], 4: [2, 119, 9.5, 1], 6: [2, 76, 9, 1], 8: [2, 54.5, 8.5, 0.95] },
+  C: { 1: [1, 185, 76, 1.4], 2: [1, 78, 51, 1.2], 3: [1, 84, 84, 1.05], 4: [2, 78, 51, 1] }
+};
+/** 撮った所の小さな地図。1:5000 で真北が上。地図を取れなければ false(番号と向きだけ描く) */
+async function phMini(g, p, x, y, w, h, z, tiles) {
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = '#f4f4f4'; g.fillRect(x, y, w, h); let ok = true; const mx = x + w / 2, my = y + h / 2;
+  if (!phHas(p)) { phFont(g, 3 * z); g.fillStyle = '#777'; g.textAlign = 'center'; g.fillText('位置なし', mx, my + z); }
+  else {
+    const k = mPerPx(p.lat, 18) / 5, Z = 17, T = 512, cx = lon2px(p.lon, 18), cy = lat2py(p.lat, 18); ok = false;
+    for (let ty = Math.floor((cy - h / 2 / k) / T); ty <= (cy + h / 2 / k) / T; ty++) for (let tx = Math.floor((cx - w / 2 / k) / T); tx <= (cx + w / 2 / k) / T; tx++) {
+      const u = `${GSI}std/${Z}/${tx}/${ty}.png`; if (!tiles.has(u)) tiles.set(u, fetchTile(u).catch(() => null)); const m = await tiles.get(u); if (m) { g.drawImage(m, mx + (tx * T - cx) * k, my + (ty * T - cy) * k, T * k + 0.05, T * k + 0.05); ok = true; }
+    }
+    const o = { x: mx, y: my }; phSym(g, o, o, 3 * z, p.no, p.az);
+  }
+  g.restore(); g.strokeStyle = '#555'; g.lineWidth = 0.2; g.strokeRect(x, y, w, h); return ok;
+}
+/** st = 様式(A 表 / B 写真を大きく / C 位置の地図つき)、right = 写真を右に置く(説明が横に来る時だけ) */
+async function phListPages(a, per, st = 'A', right = false) {
+  if (!PH_LAY[st][per]) per = 4;
+  const pages = [], N = Math.ceil(a.length / per), side = per === 3 && st !== 'B', [co, ph, th, z] = PH_LAY[st][per], tiles = new Map(); let miss = false;
   for (let k = 0; k < N; k++) {
-    const P = phPage(210, 297), g = P.g; phFont(g, 5, true); g.fillText(`${phName()}　写真一覧`, 15, 17); phFont(g, 3.6); g.textAlign = 'center'; g.fillText(`- ${k + 1} -`, 105, 289); g.textAlign = 'left';
+    const P = phPage(210, 297), g = P.g, ink = () => { g.fillStyle = '#1f1f1f'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; }; phFont(g, 5, true); g.fillText(`${phName()}　写真一覧`, 15, 17); phFont(g, 3.6); g.textAlign = 'center'; g.fillText(`- ${k + 1} -`, 105, 289); g.textAlign = 'left';
+    if (st === 'C') { phFont(g, 2.4); g.fillStyle = '#555'; g.fillText('地図: 国土地理院（地理院タイル）を加工して作成', 15, 289); }
+    const cell = (s, x, y, w, h, lab, f) => { if (lab) { g.fillStyle = '#efefef'; g.fillRect(x, y, w, h); } g.strokeStyle = '#555'; g.lineWidth = 0.2; g.strokeRect(x, y, w, h); ink(); phFont(g, f); if (lab) { g.textAlign = 'center'; g.fillText(s, x + w / 2, y + h / 2 + f * 0.36); g.textAlign = 'left'; } else g.fillText(s, x + 2, y + h / 2 + f * 0.36); };
+    const memo = (s, x, y, w, h, f) => { ink(); phFont(g, f); const l = Math.max(1, Math.floor((h - 1.2) / (f * 1.42))); phWrap(g, s || '', w, l).forEach((t, q) => g.fillText(t, x, y + f * (1.1 + q * 1.42))); };
+    const top = []; if (st === 'B') { // 枠がないので、段の高さは写真に合わせて上から詰め、余りは段の間に少しだけ配る
+      const hs = []; for (let i = 0; i < per && k * per + i < a.length; i++) { const p = a[k * per + i], w = p.w || 4, h = p.h || 3, r = Math.floor(i / co); hs[r] = Math.max(hs[r] || 0, Math.min((co === 1 ? 180 : 88.5) / w, ph / h) * h); }
+      const gap = hs.length > 1 ? Math.min(12, (261 - hs.reduce((s, h) => s + h + th, 0)) / (hs.length - 1)) : 0; let y = 22; for (const h of hs) { top.push([y, h]); y += h + th + gap; }
+    }
     for (let i = 0; i < per && k * per + i < a.length; i++) {
-      const p = a[k * per + i], bx = big ? 15 : 15 + (i % 2) * 91.5, by = 22 + (big ? i : Math.floor(i / 2)) * 87, pw = big ? 108 : 88.5, ph = big ? 84 : 59, tx = big ? bx + pw : bx, ty = big ? by : by + ph, tw = big ? 72 : pw, th = big ? 84 : 25, R = big ? 5 : 3.2;
-      g.fillStyle = '#f4f4f4'; g.fillRect(bx, by, pw, ph); const b = await IDB.get('ph:' + p.id);
-      if (b) { const m = await createImageBitmap(new Blob([b], { type: 'image/jpeg' })), s = Math.min((pw - 2) / m.width, (ph - 2) / m.height); g.drawImage(m, bx + (pw - m.width * s) / 2, by + (ph - m.height * s) / 2, m.width * s, m.height * s); if (m.close) m.close(); }
-      g.strokeStyle = '#555'; g.lineWidth = 0.2; g.strokeRect(bx, by, pw, ph); g.strokeRect(tx, ty, tw, th); const o = { x: tx + 3 + R, y: ty + 3 + R }; phSym(g, o, o, R, p.no, null); g.fillStyle = '#1f1f1f'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-      if (big) { phFont(g, 3.4); g.fillText(phDate(p.at), tx + 17, ty + 7.4); g.fillText(`撮影方向 ${phD8(p) || '—'}`, tx + 17, ty + 12.6); g.beginPath(); g.moveTo(tx, ty + 17); g.lineTo(tx + tw, ty + 17); g.stroke(); phFont(g, 3.8); phWrap(g, p.memo || '', tw - 6, 11).forEach((l, q) => g.fillText(l, tx + 3, ty + 23.5 + q * 5.6)); }
-      else { phFont(g, 2.9); g.fillText(`${phDate(p.at)}　${phD8(p)}`, tx + 12, ty + 7.2); phFont(g, 3.2); phWrap(g, p.memo || '', tw - 6, 3).forEach((l, q) => g.fillText(l, tx + 3, ty + 14 + q * 4.6)); }
+      const p = a[k * per + i], sw = st === 'A' ? 72 : 68, pw = side ? 180 - sw : co === 1 ? 180 : 88.5, x0 = 15 + (i % co) * 91.5, row = Math.floor(i / co), by = st === 'B' ? top[row][0] + top[row][1] - ph : 22 + row * ((side ? ph : ph + th) + 3), bx = side && right ? x0 + sw : x0;
+      const tx = side && !right ? x0 + pw : x0, ty = side ? by : by + ph, tw = side ? sw : pw, day = phDate(p.at).slice(0, 10), b = await IDB.get('ph:' + p.id), fr = st === 'B' ? 0 : 2;
+      if (fr) { g.fillStyle = '#f4f4f4'; g.fillRect(bx, by, pw, ph); }
+      if (b) { const m = await createImageBitmap(new Blob([b], { type: 'image/jpeg' })), s = Math.min((pw - fr) / m.width, (ph - fr) / m.height), w = m.width * s, h = m.height * s; g.drawImage(m, bx + (pw - w) / 2, fr ? by + (ph - h) / 2 : by + ph - h, w, h); if (m.close) m.close(); }
+      if (fr) { g.strokeStyle = '#555'; g.lineWidth = 0.2; g.strokeRect(bx, by, pw, ph); }
+      if (st === 'A') {
+        const f = 3 * z;
+        if (side) { const lw = 20, r = 9; [['写真番号', String(p.no)], ['撮影日', day], ['撮影方向', phD8(p) || '—']].forEach(([s, v], q) => { cell(s, tx, ty + q * r, lw, r, true, f); cell(v, tx + lw, ty + q * r, tw - lw, r, false, f * 1.1); }); cell('内容', tx, ty + 3 * r, lw, th - 3 * r, true, f); cell('', tx + lw, ty + 3 * r, tw - lw, th - 3 * r, false, f); memo(p.memo, tx + lw + 2, ty + 3 * r + 1.5, tw - lw - 4, th - 3 * r - 2, f * 1.1); }
+        else { const r = 6.6 * z, u = tw / 88.5, W = [11, 9, 13, 24.5, 13, 18].map(v => v * u); let x = tx; ['番号', String(p.no), '撮影日', day, '方向', phD8(p) || '—'].forEach((s, q) => { cell(s, x, ty, W[q], r, q % 2 === 0, f * 0.95); x += W[q]; }); cell('内容', tx, ty + r, W[0], th - r, true, f * 0.95); cell('', tx + W[0], ty + r, tw - W[0], th - r, false, f); memo(p.memo, tx + W[0] + 2, ty + r + 0.8 * z, tw - W[0] - 4, th - r - 0.8 * z, f * 1.05); }
+      } else if (st === 'B') {
+        const R = 2.7 * z, o = { x: tx + R + 0.2, y: ty + 1.4 + R }, y = o.y + 1.1 * z, s = `${day.slice(5)}　${phD8(p)}`.trim(); phSym(g, o, o, R, p.no, null); ink(); phFont(g, 2.7 * z); g.fillStyle = '#666'; g.textAlign = 'right'; g.fillText(s, tx + tw, y); const sl = g.measureText(s).width; ink(); phFont(g, 3.1 * z); g.fillText(phWrap(g, (p.memo || '').replace(/\s*\r?\n\s*/g, '　'), tw - 2 * R - 5 - sl, 1)[0], tx + 2 * R + 2, y);
+      } else {
+        const mw = side ? tw : Math.min(tw * 0.5, th * 1.3), mh = side ? 46 : th, qx = side ? tx : tx + mw, qy = side ? ty + mh : ty, qw = side ? tw : tw - mw, qh = side ? th - mh : th, R = 3.2 * z, o = { x: qx + 2.5 + R, y: qy + 2.5 + R };
+        if (!await phMini(g, p, tx, ty, mw, mh, z, tiles)) miss = true; g.strokeStyle = '#555'; g.lineWidth = 0.2; g.strokeRect(qx, qy, qw, qh); phSym(g, o, o, R, p.no, null); ink(); phFont(g, 2.8 * z);
+        g.fillText(day, o.x + R + 2, qy + 2.5 + 2.5 * z); g.fillText(`撮影方向 ${phD8(p) || '—'}`, o.x + R + 2, qy + 2.5 + 6.3 * z); memo(p.memo, qx + 2.5, qy + 3 + 2 * R + 1.5 * z, qw - 5, qh - 3.5 - 2 * R - 1.5 * z, 3.2 * z);
+      }
     }
     pages.push(P);
   }
-  return pages;
+  for (const t of tiles.values()) { const m = await t; if (m && m.close) m.close(); } phListPages.miss = miss; return pages;
 }
+/** 様式・枚数・左右の欄。選んだ物を覚えておく */
+function phListUI(e) {
+  const st = $('phSt').value, per = $('phPer'); for (const o of per.options) o.disabled = o.hidden = !PH_LAY[st][o.value]; if (per.selectedOptions[0].disabled) per.value = '4';
+  $('phSd').hidden = per.value !== '3' || st === 'B'; if (e) store.set('phList', [st, per.value, $('phSd').value]);
+}
+{ const v = store.get('phList', null); if (Array.isArray(v) && PH_LAY[v[0]] && PH_LAY[v[0]][v[1]]) { $('phSt').value = v[0]; $('phPer').value = v[1]; $('phSd').value = v[2] === 'R' ? 'R' : 'L'; } phListUI(); for (const i of ['phSt', 'phPer', 'phSd']) $(i).onchange = phListUI; }
 /** 写真位置図: 真北が上。縮尺は紙の上でそのとおりになる */
 async function phMapPage(a, size, bg) {
   const Z = 18, mid = a.reduce((s, p) => s + p.lat, 0) / a.length, mpp = mPerPx(mid, Z), xs = a.map(p => lon2px(p.lon, Z)), ys = a.map(p => lat2py(p.lat, Z)), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -4388,7 +4453,7 @@ async function phMapPage(a, size, bg) {
   g.lineWidth = 0.3; g.strokeRect(bx, by + 10.5, bl, 1.4); g.fillRect(bx, by + 10.5, bl / 2, 1.4); phFont(g, 2.8); g.fillText(`${u} m`, bx - 1.5, by + 12.2); g.textAlign = 'left';
   return { P, warn, sc: S0, pt, c, frame: [mg, mg, fw, fh] };
 }
-$('bPhList').onclick = e => phBusy(e.currentTarget, async () => { await phOut(`${phFile(phName())}_写真一覧_${stamp()}.pdf`, await pdfMake(await phListPages(phSel(), +$('phPer').value)), 'application/pdf'); });
+$('bPhList').onclick = e => phBusy(e.currentTarget, async () => { await phOut(`${phFile(phName())}_写真一覧_${stamp()}.pdf`, await pdfMake(await phListPages(phSel(), +$('phPer').value, $('phSt').value, $('phSd').value === 'R')), 'application/pdf'); if (phListPages.miss) phMsg('地図を取れない写真があったので、そこは番号と向きだけにしました', 7000); });
 $('bPhMap').onclick = e => phBusy(e.currentTarget, async () => { const r = $('phBg').value === 'dw' ? await dwMapPage(phSel().filter(phHas), $('phSize').value) : await phMapPage(phSel().filter(phHas), $('phSize').value, $('phBg').value); if (r.warn) phMsg(r.warn, 7000); await phOut(`${phFile(phName())}_写真位置図_${stamp()}.pdf`, await pdfMake([r.P]), 'application/pdf'); });
 
 /* ---- DXF: 番号の丸と矢印。大きさは紙の上で半径 5mm(縮尺は選ぶ) ---- */
@@ -5004,7 +5069,7 @@ window.T3 = {
   get skirt() { return skirt; }, get slopeSel() { return slopeSel; }, slopeCalc,
   route: { run: routeRun, opt: ROUTE_OPT, get R() { return ROUTE; }, grid: routeGrid, cell: rgCell, off: rgOff, get obj() { return routeObj; }, get map() { return routeMap; } },
   dw: { imp: dwImport, tap: dwTap, T: dwT, LL: dwLL, XY: dwXY, cur: dwCur, page: dwMapPage, info: dwInfo, inv: xy2bl, mats: skinMats, snap: dwSnap },
-  ph: { PH, add: phAdd, open: phOpen, place: phPlace, at: phPlaceAt, az: phAz, layout: phLayout, parse: phParse, fmt: phFmt, backup: phBackup, restore: phRestore, importF: phImport, exif: jpegExif, read: exifRead, mapPage: phMapPage, list: phListPages, pdf: pdfMake, dxf: phDxf, cont: () => contourDxfParts(), pin: pinDxf, cur: phCur, sel: phSel },
+  ph: { PH, add: phAdd, cam: { tilt: camTilt, rot: camRot, abs: camAbs, info: camInfo, shoot: camShoot, open: camOpen, close: camClose }, turn: phRot, open: phOpen, place: phPlace, at: phPlaceAt, az: phAz, layout: phLayout, parse: phParse, fmt: phFmt, backup: phBackup, restore: phRestore, importF: phImport, exif: jpegExif, read: exifRead, mapPage: phMapPage, list: phListPages, pdf: pdfMake, dxf: phDxf, cont: () => contourDxfParts(), pin: pinDxf, cur: phCur, sel: phSel },
   meas: { get v() { return MEAS; }, val: measVal, clear: measClear }, shot: shotCanvas,
   pins: { add: addPin, get list() { return PINS; }, clear() { PINS = []; drawPins(); }, near: pinNear3D, click: pinClick, get obj() { return pinObj; }, get mks() { return pinMks; }, get ar() { return AR.pins; } },
   setHere(lat, lon) { hereLL = { lat, lon, acc: 5 }; updatePin(); }, get pin() { return pin; }, toScene, hBil,
