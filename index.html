@@ -79,6 +79,7 @@ nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;
 #dwPk{position:fixed;inset:0;z-index:2310;background:var(--panel);overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 12px 20px}#dwPk .hd{display:flex;align-items:center;margin-bottom:12px}#dwPk .hd b{flex:1}#dwPg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}#dwPg button{height:auto;min-height:80px;padding:8px;border-radius:var(--r2);display:flex;flex-direction:column;gap:6px;align-items:center}#dwPg canvas{max-width:100%;max-height:150px;background:#fff}
 #phGo{position:fixed;inset:0;z-index:3200;background:#0005;display:grid;place-items:center;padding:16px}#phGo>div{background:var(--panel);border-radius:var(--r3);padding:18px;width:min(340px,100%)}#phGo p{margin:4px 0 14px;font-size:13px;color:var(--sub);overflow-wrap:anywhere}#phGo .rw{display:flex;gap:8px;justify-content:flex-end}
 #phCard .rw{display:flex;gap:8px;margin-bottom:10px;align-items:center}#phCard .rw>button{flex:1}#phCard .rw>button.sm{flex:none;padding:0 14px}#phCard .rw select{flex:1;min-height:var(--h2);border:0;border-radius:var(--rb);background:var(--fill);color:var(--ink);padding:0 12px;font-size:14px}
+#phLk{background:var(--fill);border-radius:var(--r2);padding:8px 8px 8px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;line-height:1.45;margin-bottom:12px}#phLk[hidden]{display:none}#phLk span{flex:1 0 auto;max-width:100%}#phLk button{flex:none;margin-left:auto;background:#fff;font-size:13px}
 #phBk{background:#fff4e0;border-radius:var(--r2);padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;font-size:13px;margin-bottom:12px}#phBk[hidden]{display:none}#phBk span{flex:1;color:#7a4300}#phBk button{flex:none;font-size:13px}
 #phGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-bottom:12px}.pt button{position:relative;display:block;width:100%;aspect-ratio:1;min-height:0;padding:0;border-radius:var(--r2);overflow:hidden}.pt img{width:100%;height:100%;object-fit:cover;display:block}
 .pt b{position:absolute;left:6px;top:6px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:#fff;color:#e0201b;box-shadow:0 0 0 2px #e0201b;font-size:13px;line-height:24px;text-align:center}.pt i{position:absolute;left:0;right:0;bottom:0;background:#b45309e0;color:#fff;font-style:normal;font-size:12px;line-height:22px;text-align:center}
@@ -613,6 +614,7 @@ td{font-variant-numeric:tabular-nums}
     <div class="card" id="phCard">
       <h2>写真</h2>
       <div class="rw"><select id="phSet" aria-label="現場"></select><button id="phRen" class="sm" type="button">名前</button><button id="phNew" class="sm" type="button">新しい現場</button></div>
+      <div id="phLk" hidden><span id="phLkT"></span><button id="bPhLk" type="button" class="sm">この地形の現場にする</button></div>
       <div class="rw"><button id="bPhIn" type="button"><svg class="ic"><use href="#i-img"/></svg>写真を読み込む</button><button id="bDw" type="button"><svg class="ic"><use href="#i-open"/></svg>図面を入れる</button></div>
       <input type="file" id="fDw" accept="application/pdf,.pdf,image/*" hidden>
       <div id="dwRow" hidden>
@@ -647,7 +649,7 @@ td{font-variant-numeric:tabular-nums}
       <div id="savedList" class="slist"></div>
       <button id="bOpenFile" class="sub2"><svg class="ic"><use href="#i-open"/></svg>送られてきたファイルから開く</button>
       <input type="file" id="fOpen" hidden>
-      <p class="note" id="savedNote">保存すると、ピン・道筋・流域・断面ごと、このスマホに残ります。一度電波のある所でこのページを開いておけば、電波がなくても開けます。</p>
+      <p class="note" id="savedNote">保存すると、ピン・道筋・流域・断面ごと、このスマホに残ります。撮った写真は、地形ごとに分かれます。一度電波のある所でこのページを開いておけば、電波がなくても開けます。</p>
     </div>
     <div class="card">
       <h2>書き出し</h2>
@@ -1256,7 +1258,7 @@ async function buildRun() {
   const D = { z, px0, py0, GW, GH, H, SRC, M, poly: P.poly, bb: { N: P.N, S: P.S, W: P.W, E: P.E }, fails };
   stopChk(); $('progX').hidden = true;
   const old = restoring ? null : workNow(); // 送られてきたリンクを開く時は、中の物を後で入れる
-  CUR_SAVED = null; await finishBuild(D); savedUI(); const told = workBack(old);
+  const e0 = savedNow(); CUR_SAVED = null; await finishBuild(D); savedUI(); if (!restoring) phLeave(e0); const told = workBack(old);
   const say = [fails ? `標高のタイルを ${fails} 枚取れませんでした。その所は粗い標高か空白です。電波のよい所で作り直してください` : '', ...told].filter(Boolean); if (say.length) pinHint(say.join('。'), 10000);
   saveTerrain(D); // 次に開いたときに戻せるよう、端末に残す
 }
@@ -4073,7 +4075,7 @@ $('bCont').onclick = () => busy($('bCont'), () => {
 
 /* ---------- 写真: 撮った瞬間の位置(GPS)と向き(方位計)を付けて残し、写真位置図・写真一覧・DXF にする ----------
    IndexedDB の 'ph:番号' に写真(JPEG)、'pm:番号' に位置・向き・コメント。写真1枚ごとに分けて入れ、1つ壊れてもほかに響かないようにする */
-const PH = { list: [], sets: [], cur: null, mks: [], obj: null, place: null, cam: null, pick: null, view: null };
+const PH = { list: [], sets: [], cur: null, work: null, ready: null, mks: [], obj: null, place: null, cam: null, pick: null, view: null };
 const phCur = () => PH.list.filter(p => p.set === PH.cur).sort((a, b) => a.no - b.no);
 const phHas = p => isNum(p.lat) && isNum(p.lon);
 const phDir = a => a == null ? '—' : `${DIR8[Math.round(a / 45) % 8]} ${Math.round(a) % 360}°`;
@@ -4084,18 +4086,54 @@ const phName = () => { const s = PH.sets.find(s => s.id === PH.cur); return s ? 
 const phFile = s => s.replace(/[\\/:*?"<>|\s]/g, '') || '現場';
 function phMsg(t, ms = 4000) { const h = $('phMsg'); h.textContent = t; h.hidden = false; clearTimeout(phMsg.t); phMsg.t = setTimeout(() => { h.hidden = true; }, ms); }
 const phKeep = p => IDB.put('pm:' + p.id, p);
-const phSets = () => IDB.put('phSets', { cur: PH.cur, sets: PH.sets });
+const phSets = () => IDB.put('phSets', { cur: PH.cur, sets: PH.sets, work: PH.work });
 async function phLoad() {
   try {
     const db = await IDB.open(); PH.list = await new Promise((r, j) => { const q = db.transaction('kv').objectStore('kv').getAll(IDBKeyRange.bound('pm:', 'pm:\uffff')); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); });
-    const s = await IDB.get('phSets'); if (s) { PH.cur = s.cur; PH.sets = s.sets; }
+    const s = await IDB.get('phSets'); if (s) { PH.cur = s.cur; PH.sets = s.sets; PH.work = s.work || null; }
     for (const p of PH.list) if (!PH.sets.some(q => q.id === p.set)) PH.sets.push({ id: p.set, name: '現場 ' + phDate(p.at).slice(5, 10), at: p.at });
     PH.dws = await new Promise((r, j) => { const q = db.transaction('kv').objectStore('kv').getAll(IDBKeyRange.bound('dm:', 'dm:\uffff')); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); });
-    if (!PH.sets.some(q => q.id === PH.cur)) PH.cur = PH.sets.length ? PH.sets[0].id : null;
+    if (!(s && s.cur === null) && !PH.sets.some(q => q.id === PH.cur)) PH.cur = PH.sets.length ? PH.sets[0].id : null; // null は、作ったばかりの地形で、写真がまだ無い時
   } catch (e) {}
   phUI(); drawPhotos(); dwShow(); const n = PH.list.filter(phNeed).length; if (n) phMsg(`まだ保存していない写真が ${n}枚あります。「写真」から保存できます`, 7000);
 }
-async function phNewSet(name) { const s = { id: 's' + Date.now().toString(36), name: name || '現場 ' + phDate(Date.now()).slice(5, 10), at: Date.now() }; PH.sets.unshift(s); PH.cur = s.id; PH.pick = null; try { await phSets(); } catch (e) {} phUI(); drawPhotos(); dwShow(); return s; }
+const phShow = () => { phUI(); drawPhotos(); return dwShow(); };
+const phMake = (name, auto) => { let id = 's' + Date.now().toString(36); while (PH.sets.some(q => q.id === id)) id += 'a'; const s = { id, name: (name || '現場 ' + phDate(Date.now()).slice(5, 10)).slice(0, 40), at: Date.now() }; if (auto) s.auto = 1; PH.sets.unshift(s); return s; };
+/** 現場を足して、そこへ切り替える。保存した地形を開いている時は、その地形の現場にする(apart なら結び付けない) */
+function phNewSet(name, apart) {
+  const s = phMake(name, !name), e = !apart && savedNow(); PH.cur = s.id; PH.pick = null;
+  if (e) { delete s.auto; e.set = s.id; savedKeep(); } else PH.work = s.id; phSets().catch(() => {}); phShow(); return s;
+}
+/* 地形と現場: 保存した地形1つに、現場を1つ結び付ける。印は保存の一覧の set(現場の番号)で、前の形の記録には無い。
+   PH.work は、まだ保存していない地形で使っている現場(保存した時に、その地形の現場になる)。現場の auto は、自動で付けた名前の印 */
+const savedNow = () => CUR_SAVED && SAVED.find(s => s.id === CUR_SAVED) || null, savedKeep = () => IDB.put('savedList', SAVED).catch(() => {});
+const phLinked = id => SAVED.some(e => e.set === id), phSetById = id => PH.sets.find(q => q.id === id) || null;
+/** 地形 e の現場。無ければ作る。work なら、いま使っている現場をそのまま使う */
+function phLink(e, work) {
+  let s = phSetById(e.set); if (s) return s;
+  s = work && PH.cur && PH.work === PH.cur && phSetById(PH.cur); if (!s) { s = phMake(null, true); PH.nw = s.id; } e.set = s.id; if (PH.work === s.id) PH.work = null; phNamed(e, null); phSets().catch(() => {}); return s;
+}
+/** 地形の名前が付いた・変わった時に、現場の名前も合わせる。自分で付けた現場の名前は変えない */
+function phNamed(e, old) { const s = phSetById(e.set); if (!s || e.name === SV_WAIT || !(s.auto || s.name === old)) return; s.name = e.name.slice(0, 40); delete s.auto; phSets().catch(() => {}); phUI(); }
+/** 地形 e の現場へ切り替える */
+async function phFollow(e, work) {
+  await PH.ready; const was = PH.cur, had = !!phSetById(e.set), s = phLink(e, work); if (had && was === s.id) return;
+  PH.cur = s.id; PH.pick = null; if (!had) savedKeep(); phSets().catch(() => {}); const sh = phShow(); // 画面を先に変え、残すのは後ろで進める
+  const tell = PH.nw === s.id && [...PH.list, ...PH.dws].some(q => !phLinked(q.set)); PH.nw = null; if (!tell) return sh; // どの地形の物でもない写真や図面が、前からある時だけ知らせる
+  if (PH.cam) PH.cam.told = true; else phMsg('この地形の写真を入れる現場を作りました。前からある写真や図面は、「写真」の現場の欄で選べます', 9000);
+  await sh;
+}
+/** 新しく作った地形: 前の地形の現場から離れる。ほぼ同じ場所の作り直しなら、そのまま使う */
+function phLeave(e0) {
+  const id = PH.cur; if (!id || !phLinked(id)) return; const a = phCur().filter(phHas), n = a.filter(p => dwInG(p.lat, p.lon)).length;
+  if ((e0 && e0.set === id || PH.work === id) && (a.length ? n * 2 >= a.length : dwList().some(d => d.a && d.a.length === 2 && dwFits(d)))) PH.work = id; else { PH.cur = PH.work = null; PH.pick = null; }
+  phSets().catch(() => {}); phShow();
+}
+/** 写真や図面を入れる前: 入れる現場を決める */
+async function phPut() {
+  await PH.ready; const e = savedNow(); if (!PH.cur) { if (e) await phFollow(e); else phNewSet(); }
+  if (!e && !phLinked(PH.cur)) { PH.work = PH.cur; phSets().catch(() => {}); }
+}
 /** 絵(カメラの映像・読み込んだ写真)を JPEG にして残す。長い辺は 2560px まで */
 /** 長い辺を L までに縮め、右回りに rot 度(0・90・180・270)回した絵 */
 function phTurn(src, w, h, L, rot = 0) {
@@ -4103,7 +4141,7 @@ function phTurn(src, w, h, L, rot = 0) {
   g.translate(c.width / 2, c.height / 2); g.rotate(rot * RAD); g.drawImage(src, -W / 2, -H / 2, W, H); return c;
 }
 async function phAdd(src, w, h, m, rot = 0) {
-  if (!PH.cur) await phNewSet();
+  await phPut();
   const c = phTurn(src, w, h, 2560, rot), t = phTurn(src, w, h, 260, rot), b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88)); if (!b) throw new Error('jpeg');
   const now = Date.now(), p = Object.assign({ id: now.toString(36) + Math.random().toString(36).slice(2, 6), set: PH.cur, no: phCur().reduce((a, q) => Math.max(a, q.no), 0) + 1, at: now, w: c.width, h: c.height, lat: null, lon: null, az: null, memo: '' }, m, { th: t.toDataURL('image/jpeg', 0.75), mod: now, bk: 0 });
   try { await IDB.put('ph:' + p.id, await b.arrayBuffer()); await phKeep(p); }
@@ -4183,19 +4221,20 @@ async function camShoot() {
   const g = camFix(), ok = g && g.acc <= PH_ACC, m = { az: C.az == null ? null : Math.round(C.az * 10) / 10, azSrc: C.az == null ? null : 'sensor' };
   if (ok) Object.assign(m, { lat: g.lat, lon: g.lon, acc: Math.round(g.acc), src: 'gps' }); else if (g) m.near = { lat: g.lat, lon: g.lon };
   const fl = $('camFl'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
-  try { const p = await phAdd(v, v.videoWidth, v.videoHeight, m, camRot(C)); C.last = p; (C.shot = C.shot || []).push(p); $('camNew').hidden = false; $('camTh').src = p.th; $('camT').textContent = `${p.no}番を撮りました`; camSaid(p); } catch (e) {}
+  try { if (G) { await PH.ready; let e = savedNow(); if (!e) { e = savedNew(null, true); saveCurrent(null, true); C.kept = true; } await phFollow(e); } // 保存していない地形なら、写真と一緒に残す
+    const p = await phAdd(v, v.videoWidth, v.videoHeight, m, camRot(C)); C.last = p; (C.shot = C.shot || []).push(p); $('camNew').hidden = false; $('camTh').src = p.th; $('camT').textContent = `${p.no}番を撮りました`; camSaid(p); } catch (e) {}
   C.busy = false;
 }
 /** 撮り終えたら: 位置のない写真を順に選んでもらい、元の画面に番号を出す */
 function camDone() {
-  const shot = ((PH.cam && PH.cam.shot) || []).filter(p => phCur().includes(p)), q = shot.filter(p => !phHas(p)), tab = PH.from || 'photo'; camClose(); showTab(tab);
+  const shot = ((PH.cam && PH.cam.shot) || []).filter(p => phCur().includes(p)), q = shot.filter(p => !phHas(p)), tab = PH.from || 'photo', C = PH.cam || {}, kept = (C.kept && savedNow() ? '地形も保存しました。' : '') + (C.told ? '写真は、この地形の新しい現場に入れました。' : ''); camClose(); showTab(tab);
   const next = ok => {
     const p = ok === false ? null : q.shift(); if (p) { phPlace(p, next, true); return; } showTab(tab); if (!shot.length) return;
     if (LITE) { phSave().then(tell); return; } tell(null); // 押した操作の続きで、保存の画面を開く
   }, tell = n => {
     const no = shot.filter(p => !phHas(p)).length, out = mesh ? shot.filter(p => phHas(p) && !pinInModel(p.lat, p.lon)).length : 0;
     const app = n && phSave.app, more = no ? `位置のない写真が ${no}枚あります。「写真」から後で選べます` : out && tab === 'view' ? `${out}枚は作った範囲の外で撮ったので、地図の方に番号が出ています` : n === 0 ? '' : '番号を押すと写真が開きます';
-    if (app) phTop(phDone(n), more, 6000); else phMsg((n ? `${n}枚を保存しました。` : n === 0 ? 'まだ保存していません。「写真」からいつでも保存できます。' : '') + more, 6000);
+    if (app) phTop(phDone(n), kept + more, 6000); else phMsg(kept + (n ? `${n}枚を保存しました。` : n === 0 ? 'まだ保存していません。「写真」からいつでも保存できます。' : '') + more, 6000);
   }; next();
 }
 $('bCam3').onclick = camOpen; $('camX').onclick = camDone; $('camS').onclick = camShoot;
@@ -4326,7 +4365,9 @@ function phCell(p, a) {
 }
 function phUI() {
   const a = phCur(), s = $('phSet');
-  s.replaceChildren(...PH.sets.map(q => { const o = document.createElement('option'); const u = q.id === PH.cur ? 0 : PH.list.filter(p => p.set === q.id && phNeed(p)).length; o.value = q.id; o.textContent = q.name + (u ? `（未保存 ${u}枚）` : ''); return o; })); s.value = PH.cur || ''; s.hidden = $('phRen').hidden = !PH.sets.length;
+  s.replaceChildren(...PH.sets.map(q => { const o = document.createElement('option'); const u = q.id === PH.cur ? 0 : PH.list.filter(p => p.set === q.id && phNeed(p)).length; o.value = q.id; o.textContent = q.name + (u ? `（未保存 ${u}枚）` : ''); return o; }));
+  if (!PH.cur) { const o = document.createElement('option'); o.value = ''; o.textContent = '（まだありません）'; o.disabled = true; s.prepend(o); } s.value = PH.cur || ''; s.hidden = !PH.sets.length; $('phRen').hidden = !PH.cur;
+  const e = savedNow(), o1 = e && phSetById(e.set); $('phLk').hidden = !e || !PH.cur || e.set === PH.cur; if (e) $('phLkT').textContent = o1 ? '開いている地形とは別の現場です' : '開いている地形の現場がまだありません';
   $('phGrid').replaceChildren(...a.map(p => phCell(p, a)));
   if (document.activeElement !== $('phPick')) $('phPick').value = PH.pick ? phFmt(PH.pick) : '';
   const n = a.filter(phNeed).length, sel = phSel(), u = sel.filter(p => !phHas(p)).length, pl = a.some(phHas);
@@ -4338,12 +4379,13 @@ function phUI() {
 $('phPick').oninput = () => { const q = phParse($('phPick').value); PH.pick = q && q.size < phCur().length ? q : null; phUI(); }; $('phPick').onblur = () => setTimeout(phUI, 0);
 $('phSet').onchange = () => { PH.cur = $('phSet').value; PH.pick = null; phSets().catch(() => {}); phUI(); drawPhotos(); dwShow(); };
 $('phNew').onclick = () => { const n = prompt('現場の名前', ''); if (n != null) phNewSet(n.trim().slice(0, 40)); };
-$('phRen').onclick = () => { const s = PH.sets.find(q => q.id === PH.cur), n = s && prompt('現場の名前', s.name); if (n && n.trim()) { s.name = n.trim().slice(0, 40); phSets().catch(() => {}); phUI(); } };
+$('phRen').onclick = () => { const s = PH.sets.find(q => q.id === PH.cur), n = s && prompt('現場の名前', s.name); if (n && n.trim()) { s.name = n.trim().slice(0, 40); delete s.auto; phSets().catch(() => {}); phUI(); } };
+$('bPhLk').onclick = () => { const e = savedNow(); if (!e || !PH.cur) return; buzz(8); e.set = PH.cur; if (PH.work === PH.cur) PH.work = null; savedKeep(); phSets().catch(() => {}); phUI(); phMsg(`「${e.name}」で撮る写真は、現場「${phName()}」に入ります`, 6000); };
 $('cPhS').onchange = () => drawPhotos();
 $('phDelAll').onclick = async () => {
   const a = phCur(), s = PH.sets.find(q => q.id === PH.cur); if (!s) return; const n = a.filter(phNeed).length;
   if (!confirm(`「${s.name}」の写真 ${a.length}枚${dwList().length ? 'と図面' : ''}を、この端末から消しますか？${n ? `\nまだ保存していない写真が ${n}枚あります。` : ''}`)) return;
-  for (const p of a) await phDel(p); for (const d of dwList()) await dwDel(d); PH.sets = PH.sets.filter(q => q !== s); PH.cur = PH.sets.length ? PH.sets[0].id : null; PH.pick = null; phSets().catch(() => {}); phUI(); drawPhotos(); dwShow();
+  for (const p of a) await phDel(p); for (const d of dwList()) await dwDel(d); PH.sets = PH.sets.filter(q => q !== s); const e = savedNow(), h = e && phSetById(e.set); PH.cur = h ? h.id : !G && PH.sets.length ? PH.sets[0].id : null; if (PH.work === s.id) PH.work = null; PH.pick = null; phSets().catch(() => {}); phShow();
 };
 
 /* ---- 写真を読み込む: 写真に記録された位置・向き・日時があれば使う ---- */
@@ -4381,7 +4423,7 @@ async function phImport(files) {
     if (r && r.app === 'chikei3d-photo' && /^\w{1,30}$/.test(r.id)) { // このアプリで撮った写真: 番号・コメントごと元に戻す
       const sid = phSetOf(r.set); if (await phTake(Object.assign({}, r, { bk: r.mod }), sid, () => f.arrayBuffer())) back++; else same++; bs = sid; continue; }
     const b = await createImageBitmap(f), p = await phAdd(b, b.width, b.height, m); if (b.close) b.close(); ok++; if (!phHas(p)) np++; } catch (e) { ng++; } }
-  if (bs) { if (!ok) { PH.cur = bs; PH.pick = null; } await phSets().catch(() => {}); phUI(); drawPhotos(); }
+  if (bs) { if (!ok) { PH.cur = bs; PH.pick = null; if (!savedNow() && !phLinked(bs)) PH.work = bs; } await phSets().catch(() => {}); phUI(); drawPhotos(); }
   phMsg([ok || !(back + same) ? `${ok}枚を入れました` : '', back ? `${back}枚を番号・コメントごと元に戻しました` : '', same ? `${same}枚はもう入っています` : ''].filter(Boolean).join('。') + `${np ? `。${np}枚は位置の記録がないので、写真を開いて選んでください` : ''}${ng ? `。${ng}枚は読めませんでした` : ''}`, 7000);
 }
 $('bPhIn').onclick = () => { $('fPh').value = ''; $('fPh').click(); }; $('fPh').onchange = () => { if ($('fPh').files.length) phImport([...$('fPh').files]); };
@@ -4511,7 +4553,7 @@ async function phRestore(f) {
     if (r && /^\w{1,30}$/.test(r.id) && byId.has(r.id) && await phTake(r, sid, m.get(byId.get(r.id)))) n++;
   }
   let nd = 0; for (const d of Array.isArray(J.dws) ? J.dws : []) if (await dwTake(d, sid, d && m.get(`図面_${d.id}.${d.type === 'image/png' ? 'png' : 'jpg'}`))) nd++; // 図面
-  PH.cur = sid; PH.pick = null; if (nd) dwSet().dw = J.set && PH.dws.some(d => d.id === J.set.dw && d.set === sid) ? J.set.dw : dwList()[0].id; await phSets(); phUI(); drawPhotos(); dwShow(); phMsg(n || nd ? `${[n ? `写真 ${n}枚` : '', nd ? `図面 ${nd}枚` : ''].filter(Boolean).join('と')}を戻しました` : '全部、もう入っています', 6000); return n + nd;
+  PH.cur = sid; PH.pick = null; if (!savedNow() && !phLinked(sid)) PH.work = sid; if (nd) dwSet().dw = J.set && PH.dws.some(d => d.id === J.set.dw && d.set === sid) ? J.set.dw : dwList()[0].id; await phSets(); phUI(); drawPhotos(); dwShow(); phMsg(n || nd ? `${[n ? `写真 ${n}枚` : '', nd ? `図面 ${nd}枚` : ''].filter(Boolean).join('と')}を戻しました` : '全部、もう入っています', 6000); return n + nd;
 }
 $('bPhRe').onclick = () => { $('fPhRe').value = ''; $('fPhRe').click(); }; $('fPhRe').onchange = () => { const f = $('fPhRe').files[0]; if (f) phRestore(f).catch(() => phMsg('戻せませんでした', 6000)); };
 
@@ -4699,18 +4741,15 @@ async function dwTake(d, sid, get) {
   if (!get) return false; const D = { id: d.id, set: sid, name: typeof d.name === 'string' ? d.name.slice(0, 50) : '図面', w: d.w, h: d.h, pw: isNum(d.pw) ? d.pw : null, ph: isNum(d.ph) ? d.ph : null, type: d.type, at: isNum(d.at) ? d.at : Date.now(), aat, a: d.a };
   await IDB.put('dw:' + D.id, await get()); await IDB.put('dm:' + D.id, D); PH.dws.push(D); return true;
 }
-/** この範囲にかかる図面(1つの現場の分)。今の現場を先に見る */
-function dwOf(bb) { const a = PH.dws.filter(d => d.a && d.a.length === 2 && dwFits(d, bb)).sort((x, y) => y.at - x.at), f = a.find(d => d.set === PH.cur) || a[0]; return f ? a.filter(d => d.set === f.set) : []; }
+/** この範囲にかかる図面(1つの現場の分)。地形の現場 set が決まっていればその分だけ、無ければ今の現場を先に見る */
+function dwOf(bb, set) { const a = PH.dws.filter(d => (!phSetById(set) || d.set === set) && d.a && d.a.length === 2 && dwFits(d, bb)).sort((x, y) => y.at - x.at), f = a.find(d => d.set === PH.cur) || a[0]; return f ? a.filter(d => d.set === f.set) : []; }
 const dwInG = (la, lo) => la > G.bb.S && la < G.bb.N && lo > G.bb.W && lo < G.bb.E;
 /** 図面が、今の 3D の範囲にかかっているか */
 function dwFits(D, bb = G && G.bb) { if (!bb) return true; const T = dwT(D.a); return L.latLngBounds([[0, 0], [D.w, 0], [0, D.h], [D.w, D.h]].map(q => dwLL(T, ...q))).intersects([[bb.S, bb.W], [bb.N, bb.E]]); }
-/** 保存した地形を開いた時: 今の現場がその場所のものでなければ、そこに図面のある現場へ切り替える */
+/** 保存した地形を開いた時: その地形の現場の図面から、場所の合う物を出す */
 async function dwFollow(skin) {
   if (!G) return; const c = dwCur();
-  if (!(c && dwFits(c)) && !phCur().some(p => phHas(p) && dwInG(p.lat, p.lon))) {
-    const a = PH.dws.filter(d => d.a && d.a.length === 2 && dwFits(d)).sort((x, y) => y.at - x.at), d = a.find(d => d.set === PH.cur) || a[0];
-    if (d) { const ch = d.set !== PH.cur; PH.cur = d.set; PH.pick = null; dwSet().dw = d.id; phSets().catch(() => {}); phUI(); drawPhotos(); if (ch) phMsg(`写真と図面の現場を「${dwSet().name}」に切り替えました`, 5000); }
-  }
+  if (!(c && dwFits(c))) { const d = dwList().filter(d => d.a && d.a.length === 2 && dwFits(d)).sort((x, y) => y.at - x.at)[0]; if (d) { dwSet().dw = d.id; phSets().catch(() => {}); phUI(); } }
   await dwShow(); const D = dwCur(), b = document.querySelector('#skinSeg button[data-v=dwg]'); if (skin === 'dwg' && D && dwFits(D) && $('skin').value !== 'dwg' && b) b.click();
 }
 /** 今の図面を地図と 3D に出し直す */
@@ -4862,7 +4901,8 @@ $('dwOk').onclick = async () => {
   if (!PH.dwa.T) { phMsg(PH.dwa.st, 6000); return; } if ($('dwZn').value) store.set('dwzn', $('dwZn').value);
   const S = PH.dwa, D = S.D, T0 = [0, 1].map(i => [...S.P[i], ...S.M[i]]); buzz(10); dwEnd(true); D.a = T0; D.aat = Date.now();
   try {
-    if (!PH.cur) await phNewSet(); D.set = D.set || PH.cur; if (!PH.dws.includes(D)) { await IDB.put('dw:' + D.id, await S.blob.arrayBuffer()); PH.dws.push(D); } if (S.sg && S.sg.length) await IDB.put('dg:' + D.id, S.sg).catch(() => {}); await IDB.put('dm:' + D.id, D); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    if (!D.set) { if (mesh && !dwFits(D) && phLinked(PH.cur)) phNewSet(null, true); else await phPut(); D.set = PH.cur; } // 開いている地形の外の図面は、別の現場に入れる
+    if (!PH.dws.includes(D)) { await IDB.put('dw:' + D.id, await S.blob.arrayBuffer()); PH.dws.push(D); } if (S.sg && S.sg.length) await IDB.put('dg:' + D.id, S.sg).catch(() => {}); await IDB.put('dm:' + D.id, D); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   } catch (e) { PH.dws = PH.dws.filter(d => d !== D); IDB.del('dw:' + D.id).catch(() => {}); phMsg('図面を残せませんでした。端末の空きが足りない可能性があります', 10000); return; }
   const s = dwSet(); s.dw = D.id; if (s.dwm === 'off') s.dwm = 'mul'; phSets().catch(() => {}); $('phBg').querySelector('[value=dw]').disabled = false; $('phBg').value = 'dw'; phUI(); await dwShow();
   const b = document.querySelector('#skinSeg button[data-v=dwg]'); if (b) { if ($('skin').value === 'dwg') { if (mesh) dwgSkin(); } else b.click(); }
@@ -5001,7 +5041,7 @@ async function restoreLast() {
   try { D = await loadTerrain(); } catch (e) { savedUI(); return; }
   if (!D || G) { savedUI(); return; }
   try { st = await IDB.get('state'); } catch (e) {}
-  await openTerrain(D, st, '前回の地形を開いています');
+  await openTerrain(D, st, '前回の地形を開いています'); const e = savedNow(); if (e && e.set) await phFollow(e); else phUI(); // 前の形の記録なら、撮るか開き直すまで今の現場のまま
 }
 /* ---------- 保存した地形: 「保存」を押したものを名前を付けて残し、一覧から開く ---------- */
 let CUR_SAVED = null, SAVED = [];
@@ -5018,21 +5058,24 @@ async function placeName(lat, lon) {
 }
 const fmtDate = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const sizeOf = B => { const w = (B.E - B.W) * 111320 * Math.cos((B.N + B.S) / 2 * RAD), h = (B.N - B.S) * 110940; return `${fmt(w / 1000, 2)} × ${fmt(h / 1000, 2)} km`; };
-async function saveCurrent(name, quiet) {
-  if (!G) return; const btn = $('bSave'); btn.disabled = true; if (!quiet) buzz(10);
+const SV_WAIT = '名前を付けています…';
+/** 保存の一覧に、今の地形を足す。work なら、いま使っている現場をこの地形の現場にする */
+function savedNew(name, work) {
+  const e = { id: 't' + Date.now().toString(36), name: typeof name === 'string' && name ? name : SV_WAIT, at: Date.now(), size: sizeOf(G.bb), mpp: G.mpp };
+  SAVED.unshift(e); CUR_SAVED = e.id; phLink(e, work); savedUI(); return e;
+}
+/** 今の地形を保存する。apart は、送られてきたリンクの地形(今の現場を使わない) */
+async function saveCurrent(name, quiet, apart) {
+  await PH.ready; if (!G) return; const btn = $('bSave'); btn.disabled = true; if (!quiet) buzz(10);
   try {
-    let id = CUR_SAVED, e = id && SAVED.find(s => s.id === id);
-    if (!e) { id = 't' + Date.now().toString(36);
-      e = { id, name: typeof name === 'string' && name ? name : '名前を付けています…', at: Date.now(), size: sizeOf(G.bb), mpp: G.mpp };
-      SAVED.unshift(e); savedUI(); }
-    CUR_SAVED = id; const st = stateNow(); geoEnsure().catch(() => {}); // 地質図も残す(電波がない所で使うため)
+    const e = savedNow() || savedNew(name, !apart), id = e.id; await phFollow(e); const st = stateNow(); geoEnsure().catch(() => {}); // 地質図も残す(電波がない所で使うため)
     await IDB.put('sv:' + id, { terrain: await packTerrain(curD()), state: st });
     e.at = Date.now(); await IDB.put('savedList', SAVED); saveStateNow(); savedUI(id);
     if (!quiet) pinHint('保存しました');
-    if (e.name === '名前を付けています…') { const n = await placeName(G.midLat, G.midLon);
-      if (e.name === '名前を付けています…') { e.name = n ? n + '付近' : '地形 ' + fmtDate(e.at); await IDB.put('savedList', SAVED); // 待っている間に自分で付けた名前は変えない
+    if (e.name === SV_WAIT) { const n = await placeName(G.midLat, G.midLon);
+      if (e.name === SV_WAIT) { e.name = n ? n + '付近' : '地形 ' + fmtDate(e.at); phNamed(e, null); await IDB.put('savedList', SAVED); // 待っている間に自分で付けた名前は変えない
         const f = document.activeElement; if (!(f && f.dataset.sv === id)) savedUI(); } } // 名前を書いている途中なら、欄を作り直さない
-  } catch (err) { pinHint('保存できませんでした（このスマホの空きが足りない可能性があります）'); await savedLoad(); savedUI(); }
+  } catch (err) { pinHint('保存できませんでした（このスマホの空きが足りない可能性があります）'); const id = (savedNow() || {}).set; await savedLoad(); if (!savedNow() && id) PH.work = id; savedUI(); phUI(); }
   finally { btn.disabled = !G; }
 }
 /** 今の地形(ページを開いた直後は、前回の続き)に、まだ保存していないピン・出発・流域・断面があるか */
@@ -5050,11 +5093,11 @@ async function openSaved(id) {
   let r = null; try { r = await IDB.get('sv:' + id); } catch (x) {}
   const D = r && await unpackTerrain(r.terrain); if (!D) { pinHint('開けませんでした'); return; }
   const st = Object.assign({}, r.state, { savedId: id }); await openTerrain(D, st, e.name + ' を開いています');
-  await dwFollow(st.skin); saveTerrain(D); // 次に開いたときはこれが出る
+  await phFollow(e); await dwFollow(st.skin); saveTerrain(D); // 次に開いたときはこれが出る
 }
 async function deleteSaved(id) {
   const e = SAVED.find(s => s.id === id); if (!e || !confirm(`「${e.name}」を消しますか？`)) return;
-  SAVED = SAVED.filter(s => s !== e); if (CUR_SAVED === id) CUR_SAVED = null;
+  SAVED = SAVED.filter(s => s !== e); if (CUR_SAVED === id) { CUR_SAVED = null; if (e.set && e.set === PH.cur) PH.work = e.set; phSets().catch(() => {}); } phUI(); // 写真は消さない
   try { await IDB.del('sv:' + id); await IDB.put('savedList', SAVED); } catch (x) {} buzz(8); savedUI(); saveStateNow();
 }
 function savedUI(flash) {
@@ -5065,7 +5108,7 @@ function savedUI(flash) {
     const row = document.createElement('div'); row.className = 'si' + (e.id === CUR_SAVED ? ' now' : '');
     const tx = document.createElement('div'); tx.className = 'tx';
     const nm = document.createElement('input'); nm.value = e.name; nm.setAttribute('aria-label', '名前'); nm.enterKeyHint = 'done'; nm.dataset.sv = e.id;
-    nm.onchange = async () => { e.name = nm.value.trim() || e.name; nm.value = e.name; try { await IDB.put('savedList', SAVED); } catch (x) {} };
+    nm.onchange = async () => { const old = e.name; e.name = nm.value.trim() || e.name; nm.value = e.name; phNamed(e, old); try { await IDB.put('savedList', SAVED); } catch (x) {} };
     nm.onblur = () => { nm.value = e.name; };
     nm.onkeydown = ev => { if (ev.key === 'Enter') nm.blur(); };
     const sm = document.createElement('small'); sm.textContent = `${fmtDate(e.at)}・${e.size}${e.id === CUR_SAVED ? '・開いています' : ''}`;
@@ -5114,7 +5157,7 @@ async function openShared() {
   try { PINS = st.pins || []; START = st.start || null; BASINS = []; ROUTE = null; CUR_SAVED = null;
     const g0 = G; await build(); if (G === g0) throw new Error('build'); await applyState(st); }
   catch (x) { [PINS, START, BASINS, ROUTE, CUR_SAVED] = old; restoring = false; if (x.stop) { showTab('map'); pinHint('やめました。リンクを開き直すと、もう一度作れます', 6000); return true; } pinHint('地形を作れませんでした。電波のある所でリンクを開き直してください', 10000); return true; }
-  restoring = false; histNote(); await saveCurrent(d.n || null, true);
+  restoring = false; histNote(); await saveCurrent(d.n || null, true, true);
   pinHint(`「${d.n || '送られてきた地形'}」を開いて、このスマホに保存しました`); return true;
 }
 /* ファイル: 先頭 'CK3D' + 見出しの長さ(4バイト) + 見出し(JSON) + 標高などの中身 */
@@ -5123,7 +5166,7 @@ async function shareFile(id) {
   const T = r.terrain, parts = [], at = {}; let off = 0;
   for (const k of ['H', 'SRC', 'M']) if (T[k]) { at[k] = [off, T[k].byteLength]; parts.push(T[k]); off += T[k].byteLength; }
   const meta = Object.assign({}, T); delete meta.H; delete meta.SRC; delete meta.M;
-  let dw = null; for (const D of dwOf(T.bb)) { const b = await IDB.get('dw:' + D.id).catch(() => null); if (!b) continue; const s = PH.sets.find(q => q.id === D.set); if (!s) break; dw = dw || { set: { id: s.id, name: s.name, at: s.at, dw: s.dw, dwm: s.dwm }, list: [] }; dw.list.push(Object.assign({}, D, { pos: [off, b.byteLength] })); parts.push(b); off += b.byteLength; } // 重ねた図面
+  let dw = null; for (const D of dwOf(T.bb, e.set)) { const b = await IDB.get('dw:' + D.id).catch(() => null); if (!b) continue; const s = PH.sets.find(q => q.id === D.set); if (!s) break; dw = dw || { set: { id: s.id, name: s.name, at: s.at, dw: s.dw, dwm: s.dwm }, list: [] }; dw.list.push(Object.assign({}, D, { pos: [off, b.byteLength] })); parts.push(b); off += b.byteLength; } // 重ねた図面
   const hd = new TextEncoder().encode(JSON.stringify({ app: 'chikei3d', v: 1, name: e.name, size: e.size, mpp: e.mpp, meta, state: shareState(r.state), at, dw })), n = new DataView(new ArrayBuffer(4)); n.setUint32(0, hd.length);
   const blob = new Blob([new TextEncoder().encode('CK3D'), n.buffer, hd, ...parts], { type: 'application/octet-stream' });
   const fname = (e.name.replace(/[\\/:*?"<>|\s]/g, '') || 'chikei3d') + '.chikei', file = new File([blob], fname, { type: 'application/octet-stream' });
@@ -5143,7 +5186,7 @@ async function openFile(f) {
     await IDB.put('sv:' + id, { terrain: T, state: cleanState(hd.state) || cleanState({}) }); SAVED.unshift(e); await IDB.put('savedList', SAVED);
     let nd = 0; if (hd.dw && Array.isArray(hd.dw.list) && hd.dw.set) try { // 一緒に送られてきた図面
       const L0 = hd.dw.list.filter(d => d && Array.isArray(d.pos) && d.pos.length === 2 && d.pos.every(isNum)); if (L0.length) { const sid = phSetOf(hd.dw.set); for (const d of L0) { await dwTake(d, sid, async () => buf.slice(base + d.pos[0], base + d.pos[0] + d.pos[1])); if (PH.dws.some(q => q.id === d.id)) nd++; }
-        const got = PH.dws.filter(q => q.set === sid && L0.some(d => d.id === q.id)); if (got.length) { PH.cur = sid; PH.pick = null; dwSet().dw = (got.find(q => q.id === hd.dw.set.dw) || got[0]).id; } await phSets(); phUI(); drawPhotos(); } } catch (x) { nd = -1; }
+        const got = PH.dws.filter(q => q.set === sid && L0.some(d => d.id === q.id)); if (got.length) { e.set = sid; await savedKeep(); PH.cur = sid; PH.pick = null; dwSet().dw = (got.find(q => q.id === hd.dw.set.dw) || got[0]).id; } await phSets(); phUI(); drawPhotos(); } } catch (x) { nd = -1; }
     await openSaved(id); pinHint(nd < 0 ? `「${e.name}」を開きました。図面は入れられませんでした（端末の空きが足りない可能性があります）` : `「${e.name}」を${nd ? '図面ごと' : ''}開いて、このスマホに保存しました`, 6000);
   } catch (x) { pinHint('このファイルは開けませんでした（地形3D で送ったファイルを選んでください）'); }
 }
@@ -5268,7 +5311,7 @@ window.T3 = {
 };
 // 電波がなくても開けるよう、ページと部品をこの端末に残す(sw.js)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').then(() => caches.open('chikei3d-v1')).then(c => c.add(location.href.split('#')[0].split('?')[0])).catch(() => {}); // 開いたこのページも残す
-phLoad();
+PH.ready = phLoad();
 savedLoad().then(async () => { if (!(await openShared())) await restoreLast(); if (!G && !SAVED.length && map && !store.get('tour', false)) { TOUR = true; tourUpd(); } }); // 送られてきたリンクなら、その地形を作る
 addEventListener('hashchange', () => openShared()); // 保存した地形の一覧を読み、前回作った地形があれば戻す
 }
