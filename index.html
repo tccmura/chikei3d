@@ -65,12 +65,13 @@ button[aria-pressed=true],button[aria-pressed=true]:is(:hover,:active):not(:disa
 nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#e07a00;margin-left:5px;vertical-align:middle}#phBar .rw{display:flex;gap:8px}#phBar .rw button{padding:0 13px}#phBar i{flex:1}
 .mxT span{position:absolute;left:0;bottom:11px;transform:translateX(-50%);white-space:nowrap;background:#1f1f1f;color:#fff;border:1.5px solid #fff;border-radius:12px;padding:1px 8px;font-size:12px;font-weight:700;line-height:18px}
 #phMsg{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3100;width:max-content;max-width:calc(100% - 24px);background:#1f1f1ff0;color:#fff;border-radius:var(--r2);padding:10px 14px;font-size:14px;line-height:1.45;pointer-events:none}
-#dw{position:fixed;inset:0;z-index:2300;background:var(--panel);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));gap:8px}#dw[hidden],#dwPk[hidden],#dwC[hidden],#dwRow[hidden]{display:none}
+#dw{position:fixed;inset:0;z-index:2300;background:var(--panel);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));gap:8px}#dw[hidden],#dwPk[hidden],#dwRow[hidden]{display:none}
 #dw .hd{display:flex;align-items:center;gap:8px}#dw .hd b{flex:1;font-size:16px;font-weight:700}#dwS{font-size:14px;line-height:1.45;min-height:41px;margin:0}
 #dw .pn{flex:1;min-height:0;display:flex;gap:8px;flex-direction:column}#dw .pn>div{flex:1;min-height:0;position:relative;border-radius:var(--r2);overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--line)}#dw .pn>div:has(.on){box-shadow:0 0 0 3px #1f5fe0}#dwA,#dwB{position:absolute;inset:0;background:#e9e9e9}
 #dw .pn span.lb{position:absolute;right:8px;top:8px;z-index:500;background:#1f1f1fcc;color:#fff;border-radius:var(--rb);padding:3px 10px;font-size:12px;font-weight:600;pointer-events:none}#dwPh{position:absolute;right:8px;bottom:24px;z-index:500;font-size:13px;min-height:36px;padding:0 12px;background:var(--btn);box-shadow:var(--sh)}#dwPh[aria-pressed=true]{background:var(--pri);color:#fff}
-#dw .ft,#dwC{display:flex;gap:8px;align-items:center}#dw .ft i{flex:1}#dw .ft button{padding:0 14px}#dwC{flex-wrap:wrap}#dwC input,#dwC select{min-height:var(--h2);border:0;border-radius:var(--rb);background:var(--fill);color:var(--ink);padding:0 12px;font-size:16px;width:0;flex:1 1 108px}#dwC select{font-size:14px;flex:1 1 150px}
-@media(min-width:760px) and (orientation:landscape){#dw .pn{flex-direction:row}}.dwM{filter:drop-shadow(0 1px 2px #0006)}
+#dw .ft,#dwC .r,#dwC .z{display:flex;gap:8px;align-items:center}#dw .ft i{flex:1}#dw .ft button,#dwC .z button{padding:0 14px}#dwOk.dim{opacity:.45}#dwC{display:flex;flex-direction:column;gap:6px}
+#dwC .r b{flex:none;width:26px;height:26px;border-radius:50%;background:#e0201b;color:#fff;display:grid;place-items:center;font-size:14px}#dwR1 b{background:#1f5fe0!important}#dwC input,#dwC select{min-height:40px;border:0;border-radius:var(--rb);background:var(--fill);color:var(--ink);padding:0 14px;font-size:16px;width:0;flex:1 1 100px;min-width:0}#dwC .r.on input{box-shadow:0 0 0 2px #1f5fe0}#dwC select{font-size:14px}
+@media(min-width:760px) and (orientation:landscape){#dw .pn{flex-direction:row}#dwC{flex-direction:row;flex-wrap:wrap;gap:8px 16px}#dwC .r{flex:1 1 300px}#dwC .z{flex:0 1 300px}#dwS{min-height:0}}@media(max-height:480px){#dw .hd b{display:none}#dw .hd{position:absolute;right:10px;top:8px;z-index:2}#dwS{padding-right:90px;min-height:42px;font-size:13px}}.dwM{filter:drop-shadow(0 1px 2px #0006)}
 #dwPk{position:fixed;inset:0;z-index:2310;background:var(--panel);overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 12px 20px}#dwPk .hd{display:flex;align-items:center;margin-bottom:12px}#dwPk .hd b{flex:1}#dwPg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}#dwPg button{height:auto;min-height:80px;padding:8px;border-radius:var(--r2);display:flex;flex-direction:column;gap:6px;align-items:center}#dwPg canvas{max-width:100%;max-height:150px;background:#fff}
 #phGo{position:fixed;inset:0;z-index:3200;background:#0005;display:grid;place-items:center;padding:16px}#phGo>div{background:var(--panel);border-radius:var(--r3);padding:18px;width:min(340px,100%)}#phGo p{margin:4px 0 14px;font-size:13px;color:var(--sub);overflow-wrap:anywhere}#phGo .rw{display:flex;gap:8px;justify-content:flex-end}
 #phCard .rw{display:flex;gap:8px;margin-bottom:10px;align-items:center}#phCard .rw>button{flex:1}#phCard .rw>button.sm{flex:none;padding:0 14px}#phCard .rw select{flex:1;min-height:var(--h2);border:0;border-radius:var(--rb);background:var(--fill);color:var(--ink);padding:0 14px;font-size:14px}
@@ -455,8 +456,10 @@ td{font-variant-numeric:tabular-nums}
 <div id="phBar" hidden><div class="hd"><img id="phBi" alt=""><div><b id="phBt"></b><div id="phBs"></div></div></div><div class="rw"><button id="phBm" type="button">地図</button><button id="phB3" type="button">3D</button><i></i><button id="phNo" type="button">やめる</button><button id="phOk" type="button" class="pri">決定</button></div></div>
 <div id="dw" hidden role="dialog" aria-label="図面の位置を合わせる"><div class="hd"><b>図面の位置を合わせる</b><button id="dwX" type="button">やめる</button></div><p id="dwS" role="status"></p>
   <div class="pn"><div><div id="dwA"></div><span class="lb">図面</span></div><div><div id="dwB"></div><span class="lb">地図</span><button id="dwPh" type="button" aria-pressed="false">航空写真</button></div></div>
-  <div id="dwC" hidden><input id="dwCx" type="text" inputmode="text" placeholder="X（北）" aria-label="X（北）"><input id="dwCy" type="text" inputmode="text" placeholder="Y（東）" aria-label="Y（東）"><select id="dwZn" aria-label="座標の系"></select><button id="dwCo" type="button" class="pri">入れる</button></div>
-  <div class="ft"><button id="dwBk" type="button">1つ戻す</button><button id="dwXy" type="button">座標で入れる</button><i></i><button id="dwOk" type="button" class="pri">決定</button></div></div>
+  <div id="dwC"><div class="r" id="dwR0"><b>1</b><input id="dwX0" type="text" autocomplete="off" enterkeyhint="next" placeholder="X（北）" aria-label="①の X（北）"><input id="dwY0" type="text" autocomplete="off" enterkeyhint="done" placeholder="Y（東）" aria-label="①の Y（東）"></div>
+    <div class="r" id="dwR1"><b>2</b><input id="dwX1" type="text" autocomplete="off" enterkeyhint="next" placeholder="X（北）" aria-label="②の X（北）"><input id="dwY1" type="text" autocomplete="off" enterkeyhint="done" placeholder="Y（東）" aria-label="②の Y（東）"></div>
+    <div class="z"><select id="dwZn" aria-label="座標の系"></select><button id="dwSw" type="button">X・Y を入れ替え</button></div></div>
+  <div class="ft"><button id="dwBk" type="button">1つ戻す</button><i></i><button id="dwOk" type="button" class="pri">決定</button></div></div>
 <div id="dwPk" hidden role="dialog" aria-label="ページを選ぶ"><div class="hd"><b>入れるページを押してください</b><button id="dwPkX" type="button">やめる</button></div><div id="dwPg"></div></div>
 <div id="phMsg" hidden role="status"></div>
 <div id="phGo" hidden role="dialog" aria-label="ファイルができました"><div><b id="phGoH"></b><p id="phGoT"></p><div class="rw"><button id="phGoNo" type="button">やめる</button><button id="phGoOk" type="button" class="pri">送る・保存する</button></div></div></div>
@@ -662,8 +665,8 @@ td{font-variant-numeric:tabular-nums}
         <li><b>写真を撮る</b>　3D の画面の右下のカメラのボタンで撮ると、位置（GPS）と向き（方位計）が付き、3D と地図に番号と矢印が出ます。番号を押すと写真が開きます。
           <div class="sub">位置が取れないとき・粗いときは、「終わる」を押すと1枚ずつ聞くので、地図か 3D の撮った所を押し、印の近くから撮った向きへなぞります。後からでも直せます。GPS は電波がなくても使えますが、Wi-Fi モデルの iPad には GPS がないので、位置は手で選びます。</div></li>
         <li><b>写真位置図と写真一覧</b>　出す番号を「1,3,5-8」のように入れるか、写真の下の印で選んで、PDF を作ります。何も入れなければ全部出ます。</li>
-        <li><b>図面を入れる</b>　「写真」の「図面を入れる」で PDF を選び、同じ場所を図面と地図で1つずつ、離れた2か所で押します。地図・3D の地面・写真位置図の下地に使えます。
-          <div class="sub">図面に座標が書いてあれば、地図を押す代わりに「座標で入れる」で X・Y を打ち込めます。電波のある所で先に入れておくと、現場では電波がなくても使えます。パソコンで合わせた図面は「ほかの端末へ」で送り、受け取った端末の「控えから戻す」で開きます。保存した地形を開くと、その場所の図面に切り替わります。</div></li>
+        <li><b>図面を入れる</b>　「写真」の「図面を入れる」で PDF を選び、図面で離れた2点を押して、それぞれの座標 X・Y を入れます。CAD から作った PDF なら、近くの交点や線の端に合います。地図・3D の地面・写真位置図の下地に使えます。
+          <div class="sub">座標が分からなければ、同じ場所を地図で押しても合わせられます。電波のある所で先に入れておくと、現場では電波がなくても使えます。パソコンで合わせた図面は「ほかの端末へ」で送り、受け取った端末の「控えから戻す」で開きます。保存した地形を開くと、その場所の図面に切り替わります。</div></li>
         <li><b>写真を残す</b>　撮り終えて「終わる」を押すと保存の画面が開くので、「画像を保存」を選びます。番号・位置・コメントも写真の中に入るので、「写真を読み込む」で元に戻せます。後から直した写真には「まだ保存していない」と出るので、もう一度保存してください。現場ごと1つのファイルで渡すときは「控えを保存」です。</li>
         <li><b>画像で保存</b>　「表示」の「画像で保存」で、今の見え方を方位・出典入りの1枚にします。</li>
         <li><b>ピンに名前を付ける</b>　ピンを押して「名前とメモを付ける」を選びます。名前とメモは、ピンを押したときに出ます。</li>
@@ -4493,7 +4496,7 @@ function pdfjs() {
 }
 async function dwRender(pg, max) { // 用紙を max 画素までの絵にする
   const v1 = pg.getViewport({ scale: 1 }), k = Math.min(Math.sqrt(max / (v1.width * v1.height)), 8000 / Math.max(v1.width, v1.height)), v = pg.getViewport({ scale: k }), c = document.createElement('canvas'); c.width = Math.round(v.width); c.height = Math.round(v.height);
-  await pg.render({ canvasContext: c.getContext('2d'), viewport: v }).promise; return { c, pw: v1.width / 72 * 25.4, ph: v1.height / 72 * 25.4 };
+  await pg.render({ canvasContext: c.getContext('2d'), viewport: v }).promise; return { c, k, pw: v1.width / 72 * 25.4, ph: v1.height / 72 * 25.4 };
 }
 /** 何枚もある PDF は、入れる1枚を選んでもらう */
 function dwPick(doc) {
@@ -4503,61 +4506,117 @@ function dwPick(doc) {
   });
 }
 async function dwImport(file) {
-  phMsg('図面を読んでいます', 60000); let q, name = file.name.replace(/\.\w+$/, '').slice(0, 40) || '図面'; const max = LITE ? 12e6 : 16e6;
+  phMsg('図面を読んでいます', 60000); let q, segs = null, name = file.name.replace(/\.\w+$/, '').slice(0, 40) || '図面'; const max = LITE ? 12e6 : 16e6;
   try {
     if (/pdf/i.test(file.type) || /\.pdf$/i.test(file.name)) {
       const lib = await pdfjs(), doc = await lib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false, cMapUrl: PDFJS + 'cmaps/', cMapPacked: true, standardFontDataUrl: PDFJS + 'standard_fonts/' }).promise; let n = 1;
       if (doc.numPages > 1) { $('phMsg').hidden = true; n = await dwPick(doc); if (!n) { doc.destroy(); return null; } phMsg('図面を読んでいます', 60000); name = `${name.slice(0, 34)} ${n}ページ`; }
-      q = await dwRender(await doc.getPage(n), max); doc.destroy();
+      const pg = await doc.getPage(n); q = await dwRender(pg, max); segs = dwSegs(pg, q.k).catch(() => null).then(g => { doc.destroy(); return g; });
     } else { const b = await createImageBitmap(file), k = Math.min(1, Math.sqrt(max / (b.width * b.height))), c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); if (b.close) b.close(); q = { c, pw: null, ph: null }; }
   } catch (e) { phMsg(e && e.message === 'net' ? '図面を読む部品を取れませんでした。電波のある所でもう一度入れてください' : e && e.name === 'PasswordException' ? 'パスワードのかかった PDF は入れられません' : 'この図面は読めませんでした', 8000); return null; }
   const { c } = q; let b = await new Promise(r => c.toBlob(r, 'image/png')); if (!b || b.size > 8e6) b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88)); // 線だけなら PNG、写真入りは JPEG
-  $('phMsg').hidden = true; return dwAlign({ id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, w: c.width, h: c.height, pw: q.pw, ph: q.ph, type: b.type, at: Date.now(), a: null }, b);
+  $('phMsg').hidden = true; return dwAlign({ id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, w: c.width, h: c.height, pw: q.pw, ph: q.ph, type: b.type, at: Date.now(), a: null }, b, segs);
 }
 
-/* ---- 位置を合わせる画面: 図面と地図を並べて、同じ場所を1つずつ押す ---- */
-function dwAlign(D, blob) {
-  if (!map) return null; const url = URL.createObjectURL(blob), S = PH.dwa = { D, url, P: [], M: [], pm: [], mm: [], lay: null }; $('dw').hidden = false; $('dwC').hidden = true;
+/* ---- 位置を合わせる画面: 図面で点を2つ押し、それぞれの座標を入れる(座標がなければ、同じ場所を地図で押す)。順番は問わない ---- */
+const DWF = [['dwX0', 'dwY0'], ['dwX1', 'dwY1']], DWN = ['①', '②'];
+/** PDF の線を拾う(吸い付く先)。1本5つ: x1,y1,x2,y2(絵の画素), 端点の印(1=始点 2=終点。曲線の途中は付けない) */
+async function dwSegs(pg, k) {
+  const O = pdfjsLib.OPS, ol = await pg.getOperatorList(), out = [], MAX = 2e6, mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+  let m = pg.getViewport({ scale: k }).transform, pend = []; const st = [], X = (x, y) => m[0] * x + m[2] * y + m[4], Y = (x, y) => m[1] * x + m[3] * y + m[5], seg = (a, b, c, d, f) => pend.push(X(a, b), Y(a, b), X(c, d), Y(c, d), f);
+  for (let i = 0; i < ol.fnArray.length && out.length < MAX; i++) {
+    const f = ol.fnArray[i], a = ol.argsArray[i];
+    if (f === O.save) st.push(m); else if (f === O.restore) m = st.pop() || m; else if (f === O.transform) m = mul(m, a); else if (f === O.paintFormXObjectBegin) { st.push(m); if (a && a[0]) m = mul(m, a[0]); } else if (f === O.paintFormXObjectEnd) m = st.pop() || m;
+    else if (f === O.constructPath) {
+      const c = a[1]; let j = 0, x = 0, y = 0, sx = 0, sy = 0; for (const op of a[0]) {
+        if (op === O.moveTo) { x = sx = c[j++]; y = sy = c[j++]; } else if (op === O.lineTo) { seg(x, y, c[j], c[j + 1], 3); x = c[j++]; y = c[j++]; }
+        else if (op === O.curveTo || op === O.curveTo2 || op === O.curveTo3) {
+          const q = op === O.curveTo ? c.slice(j, j += 6) : op === O.curveTo2 ? [x, y, ...c.slice(j, j += 4)] : (() => { const t = c.slice(j, j += 4); return [...t, t[2], t[3]]; })(); let px = x, py = y;
+          for (let n = 1; n <= 8; n++) { const t = n / 8, u = 1 - t, A = u * u * u, B = 3 * u * u * t, C = 3 * u * t * t, D = t * t * t, nx = A * x + B * q[0] + C * q[2] + D * q[4], ny = A * y + B * q[1] + C * q[3] + D * q[5]; seg(px, py, nx, ny, (n === 1 ? 1 : 0) | (n === 8 ? 2 : 0)); px = nx; py = ny; } x = q[4]; y = q[5];
+        } else if (op === O.closePath) { if (x !== sx || y !== sy) seg(x, y, sx, sy, 3); x = sx; y = sy; }
+        else if (op === O.rectangle) { const rx = c[j++], ry = c[j++], w = c[j++], h = c[j++]; seg(rx, ry, rx + w, ry, 3); seg(rx + w, ry, rx + w, ry + h, 3); seg(rx + w, ry + h, rx, ry + h, 3); seg(rx, ry + h, rx, ry, 3); x = sx = rx; y = sy = ry; }
+      }
+    } else if (f >= O.stroke && f <= O.closeEOFillStroke) { for (const v of pend) out.push(v); pend = []; } else if (f === O.endPath) pend = []; // 切り抜きの枠は、見えない線なので拾わない
+  }
+  return new Float32Array(out);
+}
+/** 押した近くの交点か端点。px は画面での届く距離 */
+function dwSnap(S, v, px) {
+  const g = S.sg; if (!g || !g.length) return null; const r = px / 2 ** S.A.getZoom(), [x, y] = v, near = []; let e = null, de = r, c = null, dc = r;
+  for (let i = 0; i < g.length && near.length < 500; i += 5) {
+    const x1 = g[i], y1 = g[i + 1], x2 = g[i + 2], y2 = g[i + 3]; if ((x1 < x - r && x2 < x - r) || (x1 > x + r && x2 > x + r) || (y1 < y - r && y2 < y - r) || (y1 > y + r && y2 > y + r)) continue;
+    const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy; if (!l2) continue; const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / l2)); if (Math.hypot(x1 + t * dx - x, y1 + t * dy - y) > r) continue; near.push([x1, y1, dx, dy, Math.sqrt(l2), g[i + 4]]);
+    if (g[i + 4] & 1) { const d = Math.hypot(x1 - x, y1 - y); if (d < de) { de = d; e = [x1, y1]; } } if (g[i + 4] & 2) { const d = Math.hypot(x2 - x, y2 - y); if (d < de) { de = d; e = [x2, y2]; } }
+  }
+  for (let i = 0; i < near.length; i++) for (let j = i + 1; j < near.length; j++) {
+    const p = near[i], q = near[j], k = p[2] * q[3] - p[3] * q[2]; if (Math.abs(k) < 0.08 * p[4] * q[4]) continue; // ほぼ平行
+    const ex = q[0] - p[0], ey = q[1] - p[1], t = (ex * q[3] - ey * q[2]) / k, u = (ex * p[3] - ey * p[2]) / k, a = 1 / p[4], b = 1 / q[4]; if (t < -a || t > 1 + a || u < -b || u > 1 + b) continue;
+    const end = (w, z, m) => w < z ? !(m[5] & 1) : w > 1 - z ? !(m[5] & 2) : false; if (end(t, a, p) && end(u, b, q)) continue; // 曲線を分けた継ぎ目
+    const X = p[0] + t * p[2], Y = p[1] + t * p[3], d = Math.hypot(X - x, Y - y); if (d < dc) { dc = d; c = [X, Y, (t < a || t > 1 - a) && (u < b || u > 1 - b)]; }
+  }
+  if (c && !(e && de < dc * 0.5 && Math.hypot(e[0] - c[0], e[1] - c[1]) > 1)) return { p: [c[0], c[1]], t: c[2] ? '線の角' : '交点' }; return e ? { p: e, t: '線の端' } : null;
+}
+function dwAlign(D, blob, segs) {
+  if (!map) return null; const url = URL.createObjectURL(blob), S = PH.dwa = { D, url, P: [null, null], M: [null, null], ty: [false, false], bad: [false, false], sn: [null, null], h: [], pm: [], lay: null, sg: null, T: null }; $('dw').hidden = false;
+  Promise.resolve(segs).then(g => { S.sg = g || null; if (PH.dwa === S) dwDraw(); }).catch(() => {});
   const A = S.A = L.map('dwA', { crs: L.CRS.Simple, minZoom: -6, maxZoom: 3, zoomSnap: 0.25, zoomControl: !LITE, attributionControl: false, doubleClickZoom: false }), ib = [[-D.h, 0], [0, D.w]]; L.imageOverlay(url, ib).addTo(A); A.fitBounds(ib); A.setMaxBounds(L.latLngBounds(ib).pad(0.5));
   const B = S.B = L.map('dwB', { zoomSnap: 0.5, maxZoom: 21, zoomControl: !LITE, doubleClickZoom: false }), tl = (k, x) => L.tileLayer(`${GSI}${k}/{z}/{x}/{y}.${x}`, { maxNativeZoom: 18, maxZoom: 21, attribution: att }), base = [tl('std', 'png'), tl('seamlessphoto', 'jpg')]; base[0].addTo(B);
   $('dwPh').setAttribute('aria-pressed', 'false'); $('dwPh').onclick = () => { const on = $('dwPh').getAttribute('aria-pressed') !== 'true'; $('dwPh').setAttribute('aria-pressed', on); base[+!on].remove(); base[+on].addTo(B); };
-  if (D.a) { D.a.forEach(q => { S.P.push([q[0], q[1]]); S.M.push([q[2], q[3]]); }); B.fitBounds(L.latLngBounds(S.M).pad(0.6)); } else if (G) B.fitBounds([[G.bb.S, G.bb.W], [G.bb.N, G.bb.E]]); else { const p = phCur().find(phHas); if (p) B.setView([p.lat, p.lon], 17); else B.setView(map.getCenter(), map.getZoom()); }
+  const ph = phCur().find(phHas); if (D.a) { D.a.forEach((q, i) => { S.P[i] = [q[0], q[1]]; S.M[i] = [q[2], q[3]]; }); B.fitBounds(L.latLngBounds(S.M).pad(0.6)); } else if (G) B.fitBounds([[G.bb.S, G.bb.W], [G.bb.N, G.bb.E]]); else if (ph) B.setView([ph.lat, ph.lon], 17); else B.setView(map.getCenter(), map.getZoom());
   A.on('click', e => dwTap('P', [e.latlng.lng, -e.latlng.lat])); B.on('click', e => dwTap('M', [e.latlng.lat, e.latlng.lng]));
-  const c = B.getCenter(); $('dwZn').innerHTML = zs.innerHTML; $('dwZn').value = G ? zs.value : nearestZone(c.lat, c.lng); dwDraw(); setTimeout(() => { A.invalidateSize(); B.invalidateSize(); if (!D.a) A.fitBounds(ib); }, 60);
+  if (!LITE) { let raf = 0; A.on('mousemove', e => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (PH.dwa === S) dwHov(S, dwSnap(S, [e.latlng.lng, -e.latlng.lat], 14)); }); }); A.on('mouseout', () => { cancelAnimationFrame(raf); dwHov(S, null); }); }
+  const c = B.getCenter(), zn = $('dwZn'), no = document.createElement('option'); zn.innerHTML = zs.innerHTML; no.value = ''; no.textContent = '系を選ぶ'; zn.prepend(no); zn.value = D.a || ph ? nearestZone(c.lat, c.lng) : G ? zs.value : store.get('dwzn', '');
+  for (const f of DWF.flat()) $(f).value = ''; dwFill(); dwDraw(); setTimeout(() => { if (PH.dwa !== S) return; A.invalidateSize(); B.invalidateSize(); if (!D.a) A.fitBounds(ib); }, 60);
   return new Promise(r => { S.done = r; S.blob = blob; });
 }
+/** 吸い付く先の印(マウスを動かしている時) */
+function dwHov(S, q) { if (S.hv) { S.hv.remove(); S.hv = null; } if (q) S.hv = L.marker([-q.p[1], q.p[0]], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'dwH', iconSize: [18, 18], iconAnchor: [9, 9], html: `<svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="#12a150" stroke-width="2.5">${q.t === '交点' ? '<path d="M2 2 16 16M16 2 2 16"/>' : '<path d="M2 2h14v14H2z"/>'}</svg>` }) }).addTo(S.A); }
 function dwTap(k, v) {
-  const S = PH.dwa, a = S[k], o = S[k === 'P' ? 'M' : 'P']; if (k === 'P' && (v[0] < 0 || v[1] < 0 || v[0] > S.D.w || v[1] > S.D.h)) return; buzz(10);
-  if (a.length < 2 && a.length <= o.length) a.push(v); // 片方だけ先へは進めない。押し直しは、近い方の印を動かす
-  else { const L1 = k === 'P' ? S.A : S.B, pt = q => L1.latLngToContainerPoint(k === 'P' ? [-q[1], q[0]] : q), t = pt(v), i = a.length - 1 && a.length === 2 && o.length === 2 ? (pt(a[0]).distanceTo(t) < pt(a[1]).distanceTo(t) ? 0 : 1) : a.length - 1; a[i] = v; }
-  dwDraw();
+  const S = PH.dwa, a = S[k], L1 = k === 'P' ? S.A : S.B, pt = q => L1.latLngToContainerPoint(k === 'P' ? [-q[1], q[0]] : q); if (k === 'P' && (v[0] < 0 || v[1] < 0 || v[0] > S.D.w || v[1] > S.D.h)) return;
+  const t = pt(v), ds = a.map(q => q ? pt(q).distanceTo(t) : Infinity); let i = !a[0] ? 0 : !a[1] ? (ds[0] < 24 ? 0 : 1) : ds[0] < ds[1] ? 0 : 1; if (k === 'M' && a[i] && S.ty[i]) return; // 数字で入れた所は、地図を押しても動かさない
+  dwPut(k, i, v); if (k === 'P' && !S.M[i] && !LITE) $(DWF[i][0]).focus();
 }
+/** 点を置く(押した・つまんで動かした)。図面の点は、近くの交点や線の端に合わせる */
+function dwPut(k, i, v) {
+  const S = PH.dwa; buzz(10); S.h.push({ k, i, v: S[k][i], ty: S.ty[i], sn: S.sn[i], f: DWF[i].map(f => $(f).value) });
+  if (k === 'P') { const q = dwSnap(S, v, LITE ? 24 : 14); S.sn[i] = q ? q.t : null; S.P[i] = q ? q.p : v; } else { S.M[i] = v; S.ty[i] = S.bad[i] = false; dwFill(); } dwHov(S, null); dwDraw();
+}
+/** 地図で押した点の座標を、欄に出す */
+function dwFill() { const S = PH.dwa, z = $('dwZn'); S.M.forEach((q, i) => { if (!q || S.ty[i]) return; if (!z.value) z.value = nearestZone(...q); bl2xy(q[0], q[1], +z.value).forEach((n, j) => { $(DWF[i][j]).value = n.toFixed(2); }); }); }
+const dwNum = v => parseFloat(v.normalize('NFKC').replace(/[,\s]/g, '').replace(/[−ー―‐–]/g, '-').replace(/^[XYxy=:]+/, ''));
+/** 欄の数字 → 地図の点。大きすぎる数字は mm とみなす */
+function dwRead(i) {
+  const S = PH.dwa, z = +$('dwZn').value; let [X, Y] = DWF[i].map(f => dwNum($(f).value)); S.M[i] = null; S.ty[i] = true; S.bad[i] = false; if (!isNum(X) || !isNum(Y) || !z) return; if (Math.max(Math.abs(X), Math.abs(Y)) > 1e6) { X /= 1000; Y /= 1000; }
+  const q = xy2bl(X, Y, z); if (q && q[0] > 20 && q[0] < 46 && q[1] > 122 && q[1] < 154) S.M[i] = q; else S.bad[i] = true;
+}
+function dwView() { const S = PH.dwa; if (!S) return; if (S.T) { const { w, h } = S.D; S.B.fitBounds(L.latLngBounds([[0, 0], [w, 0], [0, h], [w, h]].map(q => dwLL(S.T, ...q))).extend(S.M[0]).extend(S.M[1]), { animate: false }); } else { const m = S.M.filter(Boolean); if (m.length === 2) S.B.fitBounds(L.latLngBounds(m).pad(0.6), { animate: false }); else if (m.length) S.B.setView(m[0], 17, { animate: false }); } }
 function dwDraw() {
-  const S = PH.dwa; for (const m of [...S.pm, ...S.mm]) m.remove(); S.pm = []; S.mm = [];
-  const mk = (M, k, i, ll) => { const m = L.marker(ll, { draggable: true, autoPan: true, icon: L.divIcon({ className: 'dwM', iconSize: [34, 44], iconAnchor: [17, 43], html: `<svg viewBox="0 0 34 44" width="34" height="44"><path d="M17 43C15 34 3 27 3 16a14 14 0 0 1 28 0c0 11-12 18-14 27z" fill="${i ? '#1f5fe0' : '#e0201b'}" stroke="#fff" stroke-width="2"/><text x="17" y="22" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="Arial">${i + 1}</text></svg>` }) }).addTo(M); m.on('dragend', () => { const q = m.getLatLng(); S[k][i] = k === 'P' ? [Math.min(S.D.w, Math.max(0, q.lng)), Math.min(S.D.h, Math.max(0, -q.lat))] : [q.lat, q.lng]; dwDraw(); }); return m; };
-  S.P.forEach((q, i) => S.pm.push(mk(S.A, 'P', i, [-q[1], q[0]]))); S.M.forEach((q, i) => S.mm.push(mk(S.B, 'M', i, q)));
-  const n = S.P.length, m = S.M.length, full = n === 2 && m === 2; let T = null, s, near = false; if (full) { S.D.a = null; T = dwT([0, 1].map(i => [...S.P[i], ...S.M[i]])); if (T && !(T.k > 1e-6 && L.latLng(S.M[0]).distanceTo(S.M[1]) > 1)) T = null; }
+  const S = PH.dwa, { P, M } = S; for (const m of S.pm) m.remove(); S.pm = [];
+  const mk = (W, k, i, ll, dr) => { const m = L.marker(ll, { draggable: dr, autoPan: dr, icon: L.divIcon({ className: 'dwM', iconSize: [34, 44], iconAnchor: [17, 43], html: `<svg viewBox="0 0 34 44" width="34" height="44"><path d="M17 43C15 34 3 27 3 16a14 14 0 0 1 28 0c0 11-12 18-14 27z" fill="${i ? '#1f5fe0' : '#e0201b'}" stroke="#fff" stroke-width="2"/><text x="17" y="22" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="Arial">${i + 1}</text></svg>` }) }).addTo(W); m.on('dragend', () => { const q = m.getLatLng(); dwPut(k, i, k === 'P' ? [Math.min(S.D.w, Math.max(0, q.lng)), Math.min(S.D.h, Math.max(0, -q.lat))] : [q.lat, q.lng]); }); S.pm.push(m); };
+  P.forEach((q, i) => q && mk(S.A, 'P', i, [-q[1], q[0]], true)); M.forEach((q, i) => q && mk(S.B, 'M', i, q, !S.ty[i]));
+  const full = P[0] && P[1] && M[0] && M[1]; let T = full ? dwT([0, 1].map(i => [...P[i], ...M[i]])) : null; if (T && !(T.k > 1e-6 && L.latLng(M[0]).distanceTo(M[1]) > 1)) T = null; S.T = T;
   if (S.lay) { S.lay.remove(); S.lay = null; } if (T) S.lay = new DwLay(S.D, T, S.url, true).addTo(S.B);
-  if (full && !T) s = '2つの印が同じ所です。離してください';
-  else if (T) { const I = dwInfo(S.D, T); near = Math.hypot(S.P[0][0] - S.P[1][0], S.P[0][1] - S.P[1][1]) < Math.hypot(S.D.w, S.D.h) * 0.2; s = (I.s ? `縮尺は${dwSc(I.s)}（${dwPaper(S.D)}）になりました。図面に書いてある縮尺と近ければ「決定」` : `図面の横幅は約 ${fmt(I.m * S.D.w, 0)}m になりました。よければ「決定」`) + (near ? '。2か所が近いので、離れた所の方が正確に合います' : '。印はつまんで動かせます'); }
-  else if (n === m) s = n ? '2つ目。1つ目から離れた目印を、図面で押してください' : '道の角や建物の角など、地図でも分かる目印を図面で押してください（指で広げると大きくなります）'; else s = n > m ? `同じ場所を、地図で押してください（${n}つ目）` : `同じ場所を、図面で押してください（${m}つ目）`;
-  $('dwS').textContent = s; $('dwOk').disabled = !T; $('dwBk').disabled = !(n + m); $('dwXy').hidden = false; $('dwA').classList.toggle('on', !full && n <= m); $('dwB').classList.toggle('on', !full && n > m);
+  const last = S.h.length ? S.h[S.h.length - 1] : null, sn = last && last.k === 'P' && S.sn[last.i] ? `${DWN[last.i]}を${S.sn[last.i]}に合わせました。` : '', typ = i => DWF[i].some(f => $(f).value.trim()), nz = !$('dwZn').value && (typ(0) || typ(1)), bad = S.bad.indexOf(true), w = [0, 1].find(i => P[i] && !M[i]), np = [0, 1].find(i => !P[i]); let s;
+  if (T) { const I = dwInfo(S.D, T), near = Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]) < Math.hypot(S.D.w, S.D.h) * 0.2; s = sn + (I.s ? `縮尺は${dwSc(I.s)}（${dwPaper(S.D)}）になりました。図面に書いてある縮尺と近く、地図でも場所が合っていれば「決定」` : `図面の横幅は約 ${fmt(I.m * S.D.w, 0)}m になりました。地図でも場所が合っていれば「決定」`) + (near ? '。2点が近いので、離れた点の方が正確に合います' : ''); }
+  else if (full) s = '①と②が同じ所です。離れた点にしてください'; else if (nz) s = '座標の系を選んでください（図面の注記か、測量の資料に書いてあります）'; else if (bad >= 0) s = `${DWN[bad]}の座標が日本の外になります。X（北）と Y（東）の順と、系を確かめてください`;
+  else if (w != null) s = `${sn}${DWN[w]}の座標 X・Y を下に入れてください。分からなければ、同じ場所を地図で押してください`;
+  else s = `${np ? '次は②。①から離れた点を' : '座標の分かる点か、地図でも分かる目印を'}、図面で押してください` + (S.sg && S.sg.length ? '（近くの交点や線の端に合います）' : '（広げて大きくすると押しやすくなります）');
+  $('dwS').textContent = S.st = s; $('dwOk').classList.toggle('dim', !T); $('dwBk').disabled = !S.h.length; $('dwA').classList.toggle('on', !full && w == null); $('dwB').classList.toggle('on', w != null && !typ(w)); [0, 1].forEach(i => $('dwR' + i).classList.toggle('on', i === w));
+  if (T && !S.had) dwView(); S.had = !!T; // 2点そろったら、図面の全体を地図に映す
 }
 function dwEnd(ok) {
-  const S = PH.dwa; if (!S) return; PH.dwa = null; S.A.remove(); S.B.remove(); URL.revokeObjectURL(S.url); $('dw').hidden = true; S.done(ok ? S : null); return S;
+  const S = PH.dwa; if (!S) return; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); PH.dwa = null; S.A.remove(); S.B.remove(); URL.revokeObjectURL(S.url); $('dw').hidden = true; S.done(ok ? S : null); return S;
 }
 $('dwX').onclick = () => dwEnd(false);
-$('dwBk').onclick = () => { const S = PH.dwa; (S.M.length >= S.P.length ? S.M : S.P).pop(); dwDraw(); };
-$('dwXy').onclick = () => { const h = $('dwC').hidden; $('dwC').hidden = !h; if (h) { $('dwCx').value = $('dwCy').value = ''; $('dwCx').focus(); } setTimeout(() => { if (PH.dwa) { PH.dwa.A.invalidateSize(); PH.dwa.B.invalidateSize(); } }, 50); };
-$('dwCo').onclick = () => { // 図面に書いてある座標で入れる
-  const S = PH.dwa, num = v => parseFloat(v.normalize('NFKC').replace(/[,\s]/g, '').replace(/[−ー―‐]/g, '-')), X = num($('dwCx').value), Y = num($('dwCy').value), q = isNum(X) && isNum(Y) ? xy2bl(X, Y, +$('dwZn').value) : null;
-  if (!q || q[0] < 20 || q[0] > 46 || q[1] < 122 || q[1] > 154) { phMsg('座標を読めませんでした。X（北）と Y（東）をメートルで入れてください', 6000); return; }
-  if (S.M.length < 2 && S.M.length <= S.P.length) S.M.push(q); else S.M[S.M.length - 1] = q;
-  $('dwC').hidden = true; S.B.invalidateSize(); if (S.M.length === 2) S.B.fitBounds(L.latLngBounds(S.M).pad(0.6)); else S.B.setView(q, 17); dwDraw(); };
+$('dwBk').onclick = () => { const S = PH.dwa, h = S.h.pop(); if (!h) return; S[h.k][h.i] = h.v; if (h.k === 'P') S.sn[h.i] = h.sn; else { S.ty[h.i] = h.ty; DWF[h.i].forEach((f, j) => { $(f).value = h.f[j]; }); } dwDraw(); };
+DWF.forEach((r, i) => r.forEach((f, j) => { $(f).oninput = () => { dwRead(i); dwDraw(); }; $(f).onchange = dwView; $(f).onkeydown = e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); if (!j) $(r[1]).focus(); else $(f).blur(); }; }));
+$('dwZn').onchange = () => { const S = PH.dwa; [0, 1].forEach(i => { if (S.ty[i]) dwRead(i); }); if ($('dwZn').value) dwFill(); dwDraw(); dwView(); };
+$('dwSw').onclick = () => { DWF.forEach((r, i) => { const [a, b] = r.map(f => $(f).value); if (!a.trim() && !b.trim()) return; $(r[0]).value = b; $(r[1]).value = a; dwRead(i); }); dwDraw(); dwView(); };
 $('dwOk').onclick = async () => {
+  if (!PH.dwa.T) { phMsg(PH.dwa.st, 6000); return; } if ($('dwZn').value) store.set('dwzn', $('dwZn').value);
   const S = PH.dwa, D = S.D, T0 = [0, 1].map(i => [...S.P[i], ...S.M[i]]); buzz(10); dwEnd(true); D.a = T0;
   try {
-    if (!PH.cur) await phNewSet(); D.set = D.set || PH.cur; if (!PH.dws.includes(D)) { await IDB.put('dw:' + D.id, await S.blob.arrayBuffer()); PH.dws.push(D); } await IDB.put('dm:' + D.id, D); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    if (!PH.cur) await phNewSet(); D.set = D.set || PH.cur; if (!PH.dws.includes(D)) { await IDB.put('dw:' + D.id, await S.blob.arrayBuffer()); PH.dws.push(D); } if (S.sg && S.sg.length) await IDB.put('dg:' + D.id, S.sg).catch(() => {}); await IDB.put('dm:' + D.id, D); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   } catch (e) { PH.dws = PH.dws.filter(d => d !== D); IDB.del('dw:' + D.id).catch(() => {}); phMsg('図面を残せませんでした。端末の空きが足りない可能性があります', 10000); return; }
   const s = dwSet(); s.dw = D.id; if (s.dwm === 'off') s.dwm = 'mul'; phSets().catch(() => {}); $('phBg').querySelector('[value=dw]').disabled = false; $('phBg').value = 'dw'; phUI(); await dwShow();
   const b = document.querySelector('#skinSeg button[data-v=dwg]'); if (b) { if ($('skin').value === 'dwg') { if (mesh) dwgSkin(); } else b.click(); }
@@ -4568,8 +4627,8 @@ $('dwOk').onclick = async () => {
 $('bDw').onclick = () => { $('fDw').value = ''; $('fDw').click(); }; $('fDw').onchange = () => { const f = $('fDw').files[0]; if (f) dwImport(f); };
 $('dwSel').onchange = () => { dwSet().dw = $('dwSel').value; phSets().catch(() => {}); phUI(); dwShow(); };
 $('dwMd').onchange = () => { dwSet().dwm = $('dwMd').value; phSets().catch(() => {}); phUI(); dwShow(); };
-$('bDwA').onclick = async () => { const D = dwCur(); if (D) try { const b = await dwBlob(D), old = D.a; if (!(await dwAlign(D, b))) D.a = old; } catch (e) { phMsg('図面を読めませんでした'); } };
-async function dwDel(D) { PH.dws = PH.dws.filter(d => d !== D); try { await IDB.del('dm:' + D.id); await IDB.del('dw:' + D.id); } catch (e) {} }
+$('bDwA').onclick = async () => { const D = dwCur(); if (D) try { const b = await dwBlob(D), old = D.a; if (!(await dwAlign(D, b, IDB.get('dg:' + D.id)))) D.a = old; } catch (e) { phMsg('図面を読めませんでした'); } };
+async function dwDel(D) { PH.dws = PH.dws.filter(d => d !== D); try { await IDB.del('dm:' + D.id); await IDB.del('dw:' + D.id); await IDB.del('dg:' + D.id); } catch (e) {} }
 $('bDwD').onclick = async () => { const D = dwCur(); if (!D || !confirm(`図面「${D.name}」を消しますか？\n写真は消えません。`)) return; await dwDel(D); const s = dwSet(), l = dwList(); s.dw = l.length ? l[0].id : null; phSets().catch(() => {}); phUI(); dwShow(); };
 function dwUI() {
   const l = dwList(), D = dwCur(), o = $('phBg').querySelector('[value=dw]'); $('dwRow').hidden = !D; o.disabled = o.hidden = !D; if (!D && $('phBg').value === 'dw') $('phBg').value = 'map';
@@ -4929,7 +4988,7 @@ window.T3 = {
   selectPoly(lls) { if (rect) rect.remove(); rect = L.polygon(lls, LASSOST).addTo(map); const b = rect.getBounds(); map.invalidateSize(); map.fitBounds(b); setBounds(b, lls.map(p => [p[0], p[1]])); },
   get skirt() { return skirt; }, get slopeSel() { return slopeSel; }, slopeCalc,
   route: { run: routeRun, opt: ROUTE_OPT, get R() { return ROUTE; }, grid: routeGrid, cell: rgCell, off: rgOff, get obj() { return routeObj; }, get map() { return routeMap; } },
-  dw: { imp: dwImport, tap: dwTap, T: dwT, LL: dwLL, XY: dwXY, cur: dwCur, page: dwMapPage, info: dwInfo, inv: xy2bl, mats: skinMats },
+  dw: { imp: dwImport, tap: dwTap, T: dwT, LL: dwLL, XY: dwXY, cur: dwCur, page: dwMapPage, info: dwInfo, inv: xy2bl, mats: skinMats, snap: dwSnap },
   ph: { PH, add: phAdd, open: phOpen, place: phPlace, at: phPlaceAt, az: phAz, layout: phLayout, parse: phParse, fmt: phFmt, backup: phBackup, restore: phRestore, importF: phImport, exif: jpegExif, read: exifRead, mapPage: phMapPage, list: phListPages, pdf: pdfMake, dxf: phDxf, cont: () => contourDxfParts(), pin: pinDxf, cur: phCur, sel: phSel },
   meas: { get v() { return MEAS; }, val: measVal, clear: measClear }, shot: shotCanvas,
   pins: { add: addPin, get list() { return PINS; }, clear() { PINS = []; drawPins(); }, near: pinNear3D, click: pinClick, get obj() { return pinObj; }, get mks() { return pinMks; }, get ar() { return AR.pins; } },
