@@ -125,6 +125,10 @@ nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;
 #p3d:is(.cut,.prof) .compass.arBtn{bottom:calc(var(--sectH,194px) + 62px)}
 #bCam3{bottom:136px;right:10px;width:56px;height:56px;background:var(--pri);color:#fff}#bCam3:is(:hover,:active):not(:disabled){background:#3a3a3a}#bCam3 svg{width:27px;height:27px}#p3d:has(#compass[hidden]) #bCam3{bottom:12px}#p3d.picking #bCam3{display:none}
 #p3d:is(.cut,.prof) #bCam3{bottom:calc(var(--sectH,194px) + 124px)}
+/* 右のボタンを置く高さが足りない時(toolFit): 間を詰める → AR を隠す → 方位も隠してカメラだけ残す → 全部隠す */
+#p3d{--bB:12px}#p3d:is(.cut,.prof){--bB:var(--sectH,194px)}
+#p3d:is(.fit1,.fit2,.fit3,.fit4) #bCam3{width:52px;height:52px;right:12px;bottom:calc(var(--bB) + 112px)}#p3d.fit1 .compass.arBtn{bottom:calc(var(--bB) + 56px)}
+#p3d.fit2 #bCam3{bottom:calc(var(--bB) + 56px)}#p3d.fit3 #bCam3{bottom:var(--bB)}#p3d:is(.fit2,.fit3,.fit4) #bAR,#p3d:is(.fit3,.fit4) #compass,#p3d.fit4 #bCam3{display:none}
 #cutHint{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);background:#1f1f1fe6;color:#fff;border-radius:var(--r2);padding:9px 14px;font-size:14px;line-height:1.45;text-align:center;z-index:2;pointer-events:none}
 #cutHint[hidden]{display:none}
 #basinBox{position:absolute;right:12px;bottom:204px;background:var(--panel);box-shadow:var(--sh);border-radius:var(--r2);padding:3px 3px 3px 12px;font-size:14px;font-variant-numeric:tabular-nums;z-index:2;overflow:auto;overscroll-behavior:contain}
@@ -402,6 +406,8 @@ td{font-variant-numeric:tabular-nums}
   #p3d:is(.cut,.prof,:has(.ctl.open)) #routeBox:has(.sum) :is(.met,.nums,.lg,.sub,.chg){display:none}
   #p3d:is(.cut,.prof,:has(.ctl.open)) #routeBox .sum{display:block}
   #p3d:is(.cut,.prof):has(.ctl.open) #hypLeg{display:none}
+  /* グラフを出したまま「表示」を開いている間は、道筋の欄をしまう */
+  #p3d:is(.cut,.prof):has(.ctl.open) #routeBox{display:none}
   .ctl{gap:8px}
   .seg button{padding:0 2px;font-size:13px}
   h1 .mk{width:26px;height:26px}
@@ -3464,18 +3470,26 @@ function drawBasins() {
   g.traverse(o => { o.userData.noClip = false; }); basinObj = g; scene.add(g);
 }
 /** 3D の右上に、出した流域の一覧(番号・面積・消すボタン) */
-/** 流域の一覧の場所: ふつうは右のボタンの上。上の欄との間に入りきらない時は、ボタンの左へ移して長く取り、それでも足りない分は一覧の中で動かす(スマホの横向きは CSS で決める) */
+const LANDQ = matchMedia('(min-width:560px) and (max-width:999px) and (max-height:480px)'); // スマホの横向き(場所は CSS で決める)
+/** 上の欄(「表示」と道筋)のうち、左から x より右にかかる物の下の端 */
+const topAt = x => Math.max(0, ...[$('ctl'), $('routeBox')].map(e => e.hidden || !e.offsetHeight || e.offsetLeft + e.offsetWidth <= x ? 0 : e.offsetTop + e.offsetHeight));
+/** 下に出ているグラフ(断面・縦断図)の上の端までの高さ */
+const graphH = () => { const c = $('p3d').classList, g = c.contains('prof') ? $('prof') : c.contains('cut') ? $('sect') : null; return g ? g.offsetHeight + 22 : 12; };
+/** 右のボタン(カメラ・AR・方位)が上の欄に重ならないようにする */
+function toolFit() {
+  const p = $('p3d'); if (!p.clientHeight) return; const room = p.clientHeight - graphH() - topAt(p.clientWidth - 66) - 4, ar = !$('bAR').hidden;
+  const n = LANDQ.matches || room >= 180 ? 0 : ar && room >= 164 ? 1 : room >= 108 ? 2 : room >= 52 ? 3 : 4; for (let k = 1; k < 5; k++) p.classList.toggle('fit' + k, n === k);
+}
+/** 流域の一覧の場所: ふつうは右のボタンの上。上の欄との間に入りきらない時は、ボタンの左へ移して長く取り、それでも足りない分は一覧の中で動かす */
 function basinFit() {
   const box = $('basinBox'), p = $('p3d'), st = box.style, off = o => { p.classList.toggle('legOff', !!o); };
-  if (box.hidden || !p.clientHeight || matchMedia('(min-width:560px) and (max-width:999px) and (max-height:480px)').matches) { st.right = st.bottom = st.maxHeight = st.visibility = ''; box.classList.remove('side'); off(); return; }
-  const H = p.clientHeight, W = p.clientWidth, need = box.scrollHeight, left = r => W - r - box.offsetWidth;
-  // 上の欄(「表示」と道筋)のうち、一覧の真上に来る物の下の端
-  const topAt = x => Math.max(2, ...[$('ctl'), $('routeBox')].map(e => e.hidden || !e.offsetHeight || e.offsetLeft + e.offsetWidth < x ? 0 : e.offsetTop + e.offsetHeight)) + 8;
-  const g = p.classList.contains('prof') ? $('prof') : p.classList.contains('cut') ? $('sect') : null, base = g ? g.offsetHeight + 22 : 12, low = !g && innerWidth >= 900 ? 112 : 70; // low = 下に出る案内と標高の欄の分
-  let b = base + 192, top = topAt(left(12)), side = H - top - b < need; if (side) { top = topAt(left(78)); b = base + (H - top - base - low >= Math.min(need, 110) ? low : 0); }
+  if (box.hidden || !p.clientHeight || LANDQ.matches) { st.right = st.bottom = st.maxHeight = st.visibility = ''; box.classList.remove('side'); off(); return; }
+  const H = p.clientHeight, W = p.clientWidth, need = box.scrollHeight, left = r => W - r - box.offsetWidth, tp = x => Math.max(2, topAt(x)) + 8;
+  const base = graphH(), low = base === 12 && innerWidth >= 900 ? 112 : 70; // low = 下に出る案内と標高の欄の分
+  let b = base + 192, top = tp(left(12)), side = H - top - b < need; if (side) { top = tp(left(78)); b = base + (H - top - base - low >= Math.min(need, 110) ? low : 0); }
   const h = H - top - b; st.right = side ? '78px' : ''; st.bottom = b + 'px'; st.maxHeight = Math.max(0, h) + 'px'; st.visibility = h < 40 ? 'hidden' : ''; box.classList.toggle('side', side); off(side && left(78) < 77);
 }
-{ const o = new ResizeObserver(basinFit); for (const id of ['p3d', 'ctl', 'routeBox', 'basinBox', 'sect', 'prof']) o.observe($(id)); }
+{ const o = new ResizeObserver(() => { toolFit(); basinFit(); }); for (const id of ['p3d', 'ctl', 'routeBox', 'basinBox', 'sect', 'prof', 'compass']) o.observe($(id)); }
 function basinList() {
   const box = $('basinBox'), y = box.scrollTop, n0 = box.querySelectorAll('.brow').length; box.textContent = '';
   box.hidden = !BASINS.length;
