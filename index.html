@@ -247,6 +247,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 #arVid,#arGL,#arGL canvas,#arTouch{position:absolute;inset:0;width:100%;height:100%}
 #arVid{object-fit:cover}
 #ar.view #arVid{display:none}
+#ar.view:has(#arGround[aria-pressed=false]) #arGeo{display:none} /* 地面を消している間は、地質を押しても何も変わらない */
 #arRead{white-space:pre!important;text-align:center;line-height:1.45}
 .geoCr{position:absolute;left:10px;bottom:4px;max-width:calc(100% - 90px);font-size:11px;line-height:1.3;color:var(--ink2,#555);background:color-mix(in srgb,var(--panel,#fff) 80%,transparent);border-radius:4px;padding:1px 5px;pointer-events:none}
 .geoCr[hidden]{display:none}
@@ -1451,7 +1452,8 @@ function drawLoop() {
 }
 function resize3d() {
   if (!R || AR.on) return; DRAW.force = true; const v = $('view'), w = v.clientWidth, h = v.clientHeight; if (!w || !h) return;
-  R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); routeMats.forEach(m => m.resolution.set(w, h)); if (measObj) measObj.children.forEach(o => { if (o.userData.line) o.material.resolution.set(w, h); });
+  const m = mesh && VSZ && (VSZ[0] !== w || VSZ[1] !== h) ? fillNow(+$('ex').value) : 9; VSZ = [w, h]; // 大きさが変わる前の、地形の見え方
+  R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); if (m <= FILL_OK) fillKeep(Math.min(1, m), +$('ex').value); routeMats.forEach(m => m.resolution.set(w, h)); if (measObj) measObj.children.forEach(o => { if (o.userData.line) o.material.resolution.set(w, h); });
 }
 const RAMP = [[0, [56, 110, 72]], [0.16, [98, 146, 82]], [0.33, [160, 176, 98]], [0.5, [206, 186, 112]], [0.67, [184, 138, 86]], [0.84, [150, 118, 96]], [1, [196, 190, 184]]];
 function ramp(t) {
@@ -1654,6 +1656,30 @@ function applyEx() {
   if (BASINS.length) drawBasins();
   $('exv').textContent = e + '倍'; setupSun();
 }
+/* ---------- 高さや画面の大きさを変えても、地形の全体が見えたままにする(大きくして見ている時は、そのまま) ---------- */
+const FILL_OK = 1.25; let VSZ = null, FILLP = null; // VSZ = 3D の画面の大きさ、FILLP = 地形の縁と面の点
+/** 地形が画面のどこまで届いているか(1 で端いっぱい、超えるとはみ出し)。e は高さの倍率 */
+function fillNow(e) {
+  if (!FILLP || FILLP.o !== mesh.geometry || FILLP.s !== skirt) {
+    const a = []; for (const [o, n] of [[skirt, 800], [mesh, 1500]]) { if (!o) continue; const P = o.geometry.attributes.position, I = o.geometry.index, c = I ? I.count : P.count; for (let k = 0, d = Math.max(1, Math.floor(c / n)); k < c; k += d) { const i = I ? I.getX(k) : k; a.push(P.getX(i), P.getY(i), P.getZ(i)); } }
+    FILLP = { o: mesh.geometry, s: skirt, a };
+  }
+  const v = new THREE.Vector3(), a = FILLP.a; let m = 0; cam.updateMatrixWorld();
+  for (let k = 0; k < a.length; k += 3) { v.set(a[k], a[k + 1] * e, a[k + 2]).applyMatrix4(cam.matrixWorldInverse); if (v.z > -cam.near) return Infinity; v.applyMatrix4(cam.projectionMatrix); m = Math.max(m, Math.abs(v.x) / 0.95, Math.abs(v.y) / 0.92); }
+  return m;
+}
+/** 見ている向きはそのままで、地形の見え方が m になる所まで寄る・引く */
+function fillKeep(m, e) {
+  compTok++; const off = cam.position.clone().sub(ctl.target), at = f => { cam.position.copy(ctl.target).addScaledVector(off, f); return fillNow(e); };
+  let lo = 0.1, hi = 12; for (let k = 0; k < 18; k++) { const f = Math.sqrt(lo * hi); if (at(f) > m) lo = f; else hi = f; }
+  at(hi); ctl.update(); if (scene.fog) { scene.fog.near *= hi; scene.fog.far *= hi; } // 引いた分、かすみも遠くへ
+}
+/** 高さを変えた時 */
+function exInput() {
+  if (!mesh) return; const e0 = mesh.scale.y, e = +$('ex').value, m = fillNow(e0), dy = ctl.target.y * (e / e0 - 1);
+  if (m <= FILL_OK) { ctl.target.y += dy; cam.position.y += dy; fillKeep(Math.min(1, m), e); }
+  applyEx();
+}
 function fit() {
   if (!mesh) return; compTok++; resize3d(); const e = +$('ex').value, mid = (G.mn + G.mx) / 2 * e; let sp = spanM * Math.max(1, 1 / cam.aspect);
   cam.near = spanM / 5000; cam.far = spanM * 30; cam.updateProjectionMatrix();
@@ -1666,7 +1692,7 @@ function fit() {
   const fc = new THREE.Color(getComputedStyle($('p3d')).backgroundColor).convertSRGBToLinear();
   scene.fog = new THREE.Fog(fc, sp * 1.8, sp * 8);
 }
-$('ex').oninput = applyEx; $('bFit').onclick = fit;
+$('ex').oninput = exInput; $('bFit').onclick = fit;
 new ResizeObserver(() => { const c = $('ctl'); $('p3d').style.setProperty('--ctlB', (c.offsetTop + c.offsetHeight) + 'px'); }).observe($('ctl')); // 道筋の欄を操作欄のすぐ下に
 new ResizeObserver(() => { const h = $('geoCredit').offsetHeight; if (h) $('p3d').style.setProperty('--gH', h + 'px'); }).observe($('geoCredit'));
 { // 色の切り替えボタン: 隠した選択欄を動かす(処理は選択欄の onchange のまま)
@@ -5203,7 +5229,7 @@ async function openTerrain(D, st, msg) {
 /** 地形ができたあとに、表示の設定・流域・視点・出発・道筋を戻す */
 async function applyState(st) {
   if (st.skin && st.skin !== $('skin').value) { const b = document.querySelector(`#skinSeg button[data-v="${st.skin}"]`); if (b) b.click(); }
-  if (st.ex) { $('ex').value = st.ex; applyEx(); }
+  if (st.ex) { $('ex').value = st.ex; applyEx(); fit(); }
   if (st.cInt && [...$('cInt').options].some(o => o.value === st.cInt)) $('cInt').value = st.cInt;
   if (st.cOn != null) $('cOn').checked = st.cOn; drawContours();
   for (const b of st.basins || []) addBasin(b.lat, b.lon, !b.st || b.st === waterFlow().st);
