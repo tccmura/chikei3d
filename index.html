@@ -63,6 +63,7 @@ button[aria-pressed=true],button[aria-pressed=true]:is(:hover,:active):not(:disa
 #phV .rw{display:flex;gap:8px;flex-wrap:wrap}#phV .rw button{flex:1 1 auto}#phV .del{color:#c62828}
 #phBar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:1500;max-width:440px;margin:0 auto;background:var(--panel);border-radius:var(--r3);box-shadow:0 0 0 1px #0000000d,0 10px 30px #00000040;padding:12px}#phBar b{font-size:14px;font-weight:600}#phBs{font-size:13px;color:var(--sub);margin-top:2px}#phBar .hd{display:flex;gap:12px;align-items:center;margin-bottom:10px}#phBi{width:52px;height:52px;object-fit:cover;border-radius:var(--r1);flex:none}
 nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#e07a00;margin-left:5px;vertical-align:middle}#phBar .rw{display:flex;gap:8px}#phBar .rw button{padding:0 13px}#phBar i{flex:1}
+.mxT span{position:absolute;left:0;bottom:11px;transform:translateX(-50%);white-space:nowrap;background:#1f1f1f;color:#fff;border:1.5px solid #fff;border-radius:12px;padding:1px 8px;font-size:12px;font-weight:700;line-height:18px}
 #phMsg{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3100;width:max-content;max-width:calc(100% - 24px);background:#1f1f1ff0;color:#fff;border-radius:var(--r2);padding:10px 14px;font-size:14px;line-height:1.45;pointer-events:none}
 #phGo{position:fixed;inset:0;z-index:3200;background:#0005;display:grid;place-items:center;padding:16px}#phGo>div{background:var(--panel);border-radius:var(--r3);padding:18px;width:min(340px,100%)}#phGo p{margin:4px 0 14px;font-size:13px;color:var(--sub);overflow-wrap:anywhere}#phGo .rw{display:flex;gap:8px;justify-content:flex-end}
 #phCard .rw{display:flex;gap:8px;margin-bottom:10px;align-items:center}#phCard .rw>button{flex:1}#phCard .rw>button.sm{flex:none;padding:0 14px}#phCard .rw select{flex:1;min-height:var(--h2);border:0;border-radius:var(--rb);background:var(--fill);color:var(--ink);padding:0 14px;font-size:14px}
@@ -150,7 +151,7 @@ nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;
 #routeBox .nums{display:flex;flex-wrap:wrap;column-gap:12px;font-size:12px;color:var(--sub);margin-top:4px}#routeBox .nums span{white-space:nowrap}#routeBox .nums .st{color:#c81e1e;font-weight:600}
 .met{display:flex;gap:18px;margin-top:4px}.met>span{display:flex;flex-direction:column;white-space:nowrap}.met i{font-style:normal;font-size:11px;line-height:1.4;color:var(--sub)}
 .met b{font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.01em}.met small{font-size:12px;font-weight:500;margin:0 2px 0 1px;letter-spacing:0}
-#routeBox div.lg{font-size:11px;gap:2px 9px;flex-wrap:nowrap;white-space:nowrap;margin-top:4px}#routeBox div.lg i{width:12px}#routeBox div.lg i.mx{width:8px;height:8px}
+#routeBox div.lg{font-size:11px;gap:2px 9px;flex-wrap:nowrap;white-space:nowrap;margin-top:4px}#routeBox div.lg i{width:12px}
 #routeBox .sum{display:none;flex:1;font-weight:600;white-space:nowrap}
 #routeBox .rs{display:flex;flex-wrap:wrap;gap:8px}
 #routeBox .rs button{font-size:14px}#routeBox .rh button.sm{min-height:var(--h1);padding:0 11px;font-size:13px;border-radius:var(--rb)}
@@ -158,7 +159,6 @@ nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;
 #routeBox .bx,#basinBox .bx{min-height:0;height:var(--h1);width:var(--h1);padding:0;border-radius:var(--rb);background:none;color:var(--sub)}
 #routeBox .lg{display:flex;flex-wrap:wrap;gap:2px 10px;color:var(--sub);font-size:12px}
 #routeBox .lg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
-#routeBox .lg i.mx{width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px #fff,0 0 0 3px #0003}
 #p3d:is(.cut,.prof) #basinBox{bottom:calc(var(--sectH,194px) + 192px)}
 #basinBox .brow{display:flex;align-items:center;gap:7px}#basinBox .brow .bx{margin-left:auto}
 #basinBox .all{display:block;width:calc(100% + 6px);margin:3px 0 3px -6px;min-height:var(--h1);font-size:13px}
@@ -447,7 +447,7 @@ td{font-variant-numeric:tabular-nums}
   <div class="rw"><button id="phVl" type="button"><svg class="ic"><use href="#i-pin"/></svg>位置と向きを直す</button><button id="phVs" type="button">写真を送る</button><button id="phVr" type="button" class="del">消す</button><button id="phVo" type="button" class="pri">決定</button></div></div>
 <div id="phBar" hidden><div class="hd"><img id="phBi" alt=""><div><b id="phBt"></b><div id="phBs"></div></div></div><div class="rw"><button id="phBm" type="button">地図</button><button id="phB3" type="button">3D</button><i></i><button id="phNo" type="button">やめる</button><button id="phOk" type="button" class="pri">決定</button></div></div>
 <div id="phMsg" hidden role="status"></div>
-<div id="phGo" hidden role="dialog" aria-label="ファイルができました"><div><b>ファイルができました</b><p id="phGoT"></p><div class="rw"><button id="phGoNo" type="button">やめる</button><button id="phGoOk" type="button" class="pri">送る・保存する</button></div></div></div>
+<div id="phGo" hidden role="dialog" aria-label="ファイルができました"><div><b id="phGoH"></b><p id="phGoT"></p><div class="rw"><button id="phGoNo" type="button">やめる</button><button id="phGoOk" type="button" class="pri">送る・保存する</button></div></div></div>
 <main>
   <section id="pMap" aria-label="地図">
     <div id="mapWrap"><div id="map"></div><div id="tour" class="tour" role="status" hidden><span class="n"></span><span class="t"></span><button id="tourX" type="button">閉じる</button></div></div>
@@ -549,9 +549,10 @@ td{font-variant-numeric:tabular-nums}
     <div class="card" id="phCard">
       <h2>写真</h2>
       <div class="rw"><select id="phSet" aria-label="現場"></select><button id="phRen" class="sm" type="button">名前</button><button id="phNew" class="sm" type="button">新しい現場</button></div>
-      <div class="rw"><button id="bCam" class="go" type="button"><svg class="ic"><use href="#i-cam"/></svg>写真を撮る</button><button id="bPhIn" type="button">写真を読み込む</button></div>
+      <div class="rw"><button id="bPhIn" type="button"><svg class="ic"><use href="#i-img"/></svg>写真を読み込む</button></div>
+      <p class="note" id="phNo0">撮るときは、3D の画面のカメラのボタンを押します。撮った写真はここに並びます。</p>
       <input type="file" id="fPh" accept="image/*" multiple hidden><input type="file" id="fPhRe" accept=".zip,application/zip" hidden>
-      <div id="phBk" hidden><span id="phBkT"></span><button id="bPhBk" type="button" class="pri">控えを保存</button></div>
+      <div id="phBk" hidden><span id="phBkT"></span><button id="bPhBk" type="button" class="pri"></button></div>
       <div id="phGrid"></div>
       <div id="phOutBox" hidden>
         <span class="ol">出す写真の番号</span>
@@ -566,7 +567,7 @@ td{font-variant-numeric:tabular-nums}
         <div class="rw"><button id="bPhBk2" type="button">控えを保存</button><button id="phDelAll" type="button">この現場の写真を消す</button></div>
       </div>
       <button id="bPhRe" class="sub2" type="button"><svg class="ic"><use href="#i-open"/></svg>控えから戻す</button>
-      <p class="note">写真はこの端末の中に残ります。控えを保存しておけば、消えても元に戻せます。控えはパソコンでも開けます。</p>
+      <p class="note"><span id="phSvN"></span>は、「写真を読み込む」で番号・位置・コメントごと元に戻せます。控えは、現場ごと1つのファイルにまとめて渡すときに使います。</p>
     </div>
     <div class="card">
       <h2>保存した地形</h2>
@@ -639,10 +640,10 @@ td{font-variant-numeric:tabular-nums}
         <li><b>流域を出す</b>　横断管の位置などを 3D の地表で押して「ここの流域」を選ぶと、そこより上流で水が集まる範囲と面積が出ます。何か所でも出せます。面積の横の × でその流域だけ、「流域を全部消す」で全部消えます。
           <div class="sub">押した所は、近く（15m 以内）で一番水が集まる所に合わせます。法面や崖の途中など近くに谷が無いときは、そこから水が流れていく先の谷（100m 以内）に合わせます。地面の形だけで決めるので、側溝・管渠・盛土の下の横断管や、選んだ範囲の外の上流は入りません。書き出しの DXF に入れられます。</div></li>
         <li><b>2点間を測る</b>　3D の地表やピンを押して「ここから測る」を選び、もう一方を押すと、水平距離・高低差・勾配が出ます。</li>
-        <li><b>写真を撮る</b>　3D の画面の右下のカメラのボタン（「写真」にもあります）で撮ると、位置（GPS）と向き（方位計）が付き、3D と地図に番号と矢印が出ます。番号を押すと写真が開きます。
+        <li><b>写真を撮る</b>　3D の画面の右下のカメラのボタンで撮ると、位置（GPS）と向き（方位計）が付き、3D と地図に番号と矢印が出ます。番号を押すと写真が開きます。
           <div class="sub">位置が取れないとき・粗いときは、「終わる」を押すと1枚ずつ聞くので、地図か 3D の撮った所を押し、印の近くから撮った向きへなぞります。後からでも直せます。GPS は電波がなくても使えますが、Wi-Fi モデルの iPad には GPS がないので、位置は手で選びます。</div></li>
         <li><b>写真位置図と写真一覧</b>　出す番号を「1,3,5-8」のように入れるか、写真の下の印で選んで、PDF を作ります。何も入れなければ全部出ます。</li>
-        <li><b>写真の控え</b>　「控えを保存」で、写真・位置・コメントを1つのファイルにします。「控えから戻す」で、ほかの端末でも元に戻せます。ブラウザのデータを消すと端末の写真も消えるので、撮った日のうちに保存してください。</li>
+        <li><b>写真を残す</b>　撮り終えて「終わる」を押すと保存の画面が開くので、「画像を保存」を選びます。番号・位置・コメントも写真の中に入るので、「写真を読み込む」で元に戻せます。後から直した写真には「まだ保存していない」と出るので、もう一度保存してください。現場ごと1つのファイルで渡すときは「控えを保存」です。</li>
         <li><b>画像で保存</b>　「表示」の「画像で保存」で、今の見え方を方位・出典入りの1枚にします。</li>
         <li><b>ピンに名前を付ける</b>　ピンを押して「名前とメモを付ける」を選びます。名前とメモは、ピンを押したときに出ます。</li>
         <li><b>ピンを立てる</b>　3D の地表か地図を2回続けて押すと、色付きのピンが立ちます（作った範囲の中だけ）。3D では1回押して出るメニューからも立てられます。ピンを押すと「ピンを消す」が出ます（2回押しても消えます）。AR では光の柱で出て、山の陰の所も薄く見えます。AR の画面で景色を1回押すと、押した先の地面にピンが立ちます（何 m 先か出ます）。柱の足元を押すと消えます。ピンの横には、まっすぐ測った距離が出ます（3D は選んだ出発から、なければ今いる所から。AR は立っている所から）。
@@ -1965,14 +1966,15 @@ async function drawRoute() {
   const all = []; for (let k = 1; k < P.length; k++) all.push(...xyz(P[k - 1]), ...xyz(P[k])); seg(all, 0x1a1a1a, 7, Object.assign({ opacity: 0.45 }, lineOnce(1)), 4); // 薄い暗い縁(白は強すぎた。色の線が地形から浮く程度に)
   const byC = {}; for (let k = 1; k < P.length; k++) (byC[slopeCol(P[k].cd)] = byC[slopeCol(P[k].cd)] || []).push(...xyz(P[k - 1]), ...xyz(P[k])); // 色ごとに1本
   for (const [c, pos] of Object.entries(byC)) { seg(pos, c, 4.5, { depthWrite: false }, 5); seg(pos, c, 4, Object.assign({ depthTest: false, opacity: 0.3 }, lineOnce(2)), 3); } // 山の陰の所は薄く透かす
-  // 一番きつい所の印(画面の上でいつも同じ大きさ)
-  const mk = P[ROUTE.maxK] || P[0], cv = document.createElement('canvas'), g2 = cv.getContext('2d'); cv.width = cv.height = 64;
-  g2.fillStyle = '#ef4444'; g2.strokeStyle = '#fff'; g2.lineWidth = 8; g2.beginPath(); g2.arc(32, 32, 24, 0, 7); g2.fill(); g2.stroke();
-  g2.fillStyle = '#fff'; g2.font = '700 34px "Noto Sans JP","Hiragino Sans",system-ui,sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('!', 32, 34);
+  // 一番きつい所の札(画面の上でいつも同じ大きさ。下のとがった先がその場所)
+  const mk = P[ROUTE.maxK] || P[0], cv = document.createElement('canvas'), g2 = cv.getContext('2d'), mt = `最急 ${fmt(pctOf(ROUTE.deg), 0)}%`, mf = '700 46px "Noto Sans JP","Hiragino Sans",system-ui,sans-serif'; g2.font = mf;
+  const cw = cv.width = Math.ceil(g2.measureText(mt).width) + 48; cv.height = 100; g2.font = mf; g2.fillStyle = '#1f1f1f'; g2.strokeStyle = '#fff'; g2.lineWidth = 6; g2.lineJoin = 'round';
+  g2.beginPath(); g2.moveTo(cw / 2, 96); g2.lineTo(cw / 2 - 16, 74); g2.lineTo(38, 74); g2.arc(38, 39, 35, Math.PI / 2, Math.PI * 1.5); g2.lineTo(cw - 38, 4); g2.arc(cw - 38, 39, 35, -Math.PI / 2, Math.PI / 2); g2.lineTo(cw / 2 + 16, 74); g2.closePath(); g2.stroke(); g2.fill();
+  g2.fillStyle = '#fff'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText(mt, cw / 2, 41);
   const tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, sizeAttenuation: false, depthTest: false, transparent: true, toneMapped: false }));
-  sp.scale.set(0.03, 0.03, 1); sp.center.set(0.5, 0.5); sp.renderOrder = 6; sp.position.set(...xyz(mk)); g.add(sp);
-  if (map) routeMap.push(L.circleMarker([mk.lat, mk.lon], { radius: 7, color: '#fff', weight: 3, fillColor: '#ef4444', fillOpacity: 1, interactive: false }).addTo(map));
+  sp.userData.r = cw / 100; sp.scale.set(0.03 * sp.userData.r, 0.03, 1); sp.center.set(0.5, 0); sp.renderOrder = 6; sp.position.set(...xyz(mk)); g.add(sp);
+  if (map) routeMap.push(L.circleMarker([mk.lat, mk.lon], { radius: 7, color: '#fff', weight: 3, fillColor: '#1f1f1f', fillOpacity: 1, interactive: false }).addTo(map), L.marker([mk.lat, mk.lon], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'mxT', iconSize: [0, 0], html: `<span>${mt}</span>` }) }).addTo(map));
   g.traverse(o => { o.userData.noClip = true; }); routeObj = g; scene.add(g);
 }
 /** 3D の左上の道筋の欄 */
@@ -2009,7 +2011,7 @@ function routeUI(state) {
   if (ROUTE.note) { const d = document.createElement('div'); d.className = 'warn'; d.textContent = ROUTE.note; box.appendChild(d); }
   const lg = document.createElement('div'); lg.className = 'lg';
   [['〜10%', 0], ['〜15%', 1], ['〜20%', 2], ['20%〜', 3]].forEach(([s, i]) => { const c = document.createElement('span'); const dot = document.createElement('i'); dot.style.background = SLOPE_CLS[i][1]; c.append(dot, s); lg.appendChild(c); });
-  const mkL = document.createElement('span'), mkI = document.createElement('i'); mkI.className = 'mx'; mkL.append(mkI, '一番きつい所'); lg.appendChild(mkL);
+
   box.appendChild(lg);
 }
 /* 表示の操作欄は、ふだん「表示」ボタン1つに畳んでおく(本人「3D作った後ごちゃつく」)。使っている最中のもの(断面・流域を選んでいる間、雨)だけは畳んでも残す */
@@ -3576,20 +3578,20 @@ function labTick() {
   if (!mesh) return; const z = zoomF(), u = 2 * Math.tan(cam.fov * Math.PI / 360) / R.domElement.clientHeight; // u = 画面 1px 分の倍率
   if (pin) { const k = u * cam.position.distanceTo(pin.position) / pin.userData.u; pin.scale.setScalar(Math.min(1, MAN_PX * k)); pin.userData.rimW.value = Math.min(0.12, 1.5 * k / pin.scale.y); } // 近寄っても、画面の上で MAN_PX より大きくしない。ふちはいつも 1.5px
   if (pinObj) { const f = zPx(z, 12, 14), s = f / 34 * 64 * u; for (const one of pinObj.children) for (const o of one.children) if (o.userData.lab) { o.scale.set(s * 4, s, 1); o.material.opacity = f < 7 ? 0 : 1; } }
-  if (routeObj) for (const o of routeObj.children) { if (o.isSprite) { const f = Math.max(9, zPx(z, 22, 26)); o.scale.setScalar(f * u); warnShift(o, f); } else if (o.material && o.material.linewidth) { const m = o.material; m.userData.w = m.userData.w || m.linewidth; m.linewidth = m.userData.w * Math.max(0.35, Math.min(1, z)); } }
+  if (routeObj) for (const o of routeObj.children) { if (o.isSprite) { const f = Math.max(12, zPx(z, 24, 28)); o.scale.set(f * u * o.userData.r, f * u, 1); warnShift(o, f); } else if (o.material && o.material.linewidth) { const m = o.material; m.userData.w = m.userData.w || m.linewidth; m.linewidth = m.userData.w * Math.max(0.35, Math.min(1, z)); } }
   if (profObj) profObj.scale.setScalar(Math.max(10, zPx(z, 20, 24)) * u);
   if (measObj) for (const o of measObj.children) if (o.isSprite) o.scale.setScalar(16 * u);
   if (PH.obj) for (const o of PH.obj.children) o.scale.setScalar((PH.place ? 10 : zPx(z, 7.2, 10)) * u * cam.position.distanceTo(o.position));
 }
-/** 「！」の印が立っている人形に重なる時は、人形の横へよける(右左は、もともとずれている側) */
+/** 「最急」の札が立っている人形に重なる時は、人形の横へよける(右左は、もともとずれている側) */
 function warnShift(o, f) {
   let dx = 0;
   if (pin && pin.visible) {
     const H = R.domElement.clientHeight, W = R.domElement.clientWidth, a = o.position.clone().project(cam), m = pin.position.clone().project(cam), t = pin.position.clone(); t.y += pin.userData.u * pin.scale.y; t.project(cam);
-    const px = (a.x - m.x) * W / 2, py = (a.y - m.y) * H / 2, hh = (t.y - m.y) * H / 2, need = f / 2 + hh * 0.35 + 2; // hh = 人形の背の高さ(px)
-    if (Math.abs(px) < need && py > -f / 2 && py < hh + f / 2) dx = (px < 0 ? -need : need) - px;
+    const px = (a.x - m.x) * W / 2, py = (a.y - m.y) * H / 2, hh = (t.y - m.y) * H / 2, need = f * o.userData.r / 2 + hh * 0.35 + 2; // hh = 人形の背の高さ(px)
+    if (Math.abs(px) < need && py > -f && py < hh) dx = (px < 0 ? -need : need) - px;
   }
-  o.center.set(0.5 - dx / f, 0.5);
+  o.center.set(0.5 - dx / (f * o.userData.r), 0);
 }
 /** 数字の高さ(倍率)・大きさ・出す数を、今の視点に合わせる */
 function contLabTick() {
@@ -3889,7 +3891,8 @@ const PH = { list: [], sets: [], cur: null, mks: [], obj: null, place: null, cam
 const phCur = () => PH.list.filter(p => p.set === PH.cur).sort((a, b) => a.no - b.no);
 const phHas = p => isNum(p.lat) && isNum(p.lon);
 const phDir = a => a == null ? '—' : `${DIR8[Math.round(a / 45) % 8]} ${Math.round(a) % 360}°`;
-const phNeed = p => !p.bk || p.mod > p.bk; // 控えを取ったあとに足した・直した
+const phNeed = p => !p.bk || p.mod > p.bk; // まだ「写真」アプリにも控えにも残していない(残したあとに直したものも)
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), PH_SAVE = IOS ? '写真アプリに保存' : 'この端末に保存';
 const phDate = (t, sec) => { const d = new Date(t), q = v => String(v).padStart(2, '0'); return `${d.getFullYear()}/${q(d.getMonth() + 1)}/${q(d.getDate())} ${q(d.getHours())}:${q(d.getMinutes())}${sec ? ':' + q(d.getSeconds()) : ''}`; };
 const phName = () => { const s = PH.sets.find(s => s.id === PH.cur); return s ? s.name : '現場'; };
 const phFile = s => s.replace(/[\\/:*?"<>|\s]/g, '') || '現場';
@@ -3903,7 +3906,7 @@ async function phLoad() {
     for (const p of PH.list) if (!PH.sets.some(q => q.id === p.set)) PH.sets.push({ id: p.set, name: '現場 ' + phDate(p.at).slice(5, 10), at: p.at });
     if (!PH.sets.some(q => q.id === PH.cur)) PH.cur = PH.sets.length ? PH.sets[0].id : null;
   } catch (e) {}
-  phUI(); drawPhotos();
+  phUI(); drawPhotos(); const n = PH.list.filter(phNeed).length; if (n) phMsg(`まだ保存していない写真が ${n}枚あります。「写真」から保存できます`, 7000);
 }
 async function phNewSet(name) { const s = { id: 's' + Date.now().toString(36), name: name || '現場 ' + phDate(Date.now()).slice(5, 10), at: Date.now() }; PH.sets.unshift(s); PH.cur = s.id; PH.pick = null; try { await phSets(); } catch (e) {} phUI(); drawPhotos(); return s; }
 /** 絵(カメラの映像・読み込んだ写真)を JPEG にして残す。長い辺は 2560px まで */
@@ -3978,11 +3981,13 @@ function camDone() {
   const shot = ((PH.cam && PH.cam.shot) || []).filter(p => phCur().includes(p)), q = shot.filter(p => !phHas(p)), tab = PH.from || 'photo'; camClose(); showTab(tab);
   const next = ok => {
     const p = ok === false ? null : q.shift(); if (p) { phPlace(p, next, true); return; } showTab(tab); if (!shot.length) return;
+    if (LITE) { phSave().then(n => tell(n)); return; } tell(null); // 押した操作の続きで、保存の画面を開く
+  }, tell = n => {
     const no = shot.filter(p => !phHas(p)).length, out = mesh ? shot.filter(p => phHas(p) && !pinInModel(p.lat, p.lon)).length : 0;
-    phMsg(no ? `位置のない写真が ${no}枚あります。「写真」から後で選べます` : out && tab === 'view' ? `${out}枚は作った範囲の外で撮ったので、地図の方に番号が出ています` : '番号を押すと写真が開きます', 5000);
+    phMsg((n ? `${n}枚を保存しました。` : n === 0 ? 'まだ保存していません。「写真」からいつでも保存できます。' : '') + (no ? `位置のない写真が ${no}枚あります。「写真」から後で選べます` : out && tab === 'view' ? `${out}枚は作った範囲の外で撮ったので、地図の方に番号が出ています` : n === 0 ? '' : '番号を押すと写真が開きます'), 6000);
   }; next();
 }
-$('bCam').onclick = $('bCam3').onclick = camOpen; $('camX').onclick = camDone; $('camS').onclick = camShoot;
+$('bCam3').onclick = camOpen; $('camX').onclick = camDone; $('camS').onclick = camShoot;
 $('camPl').onclick = () => { const p = PH.cam.last; $('cam').hidden = true; phPlace(p, () => { if (PH.cam) { $('cam').hidden = false; $('camV').play().catch(() => {}); $('camS2').textContent = phHas(p) ? '位置と向きを記録' : '位置がまだです'; $('camPl').textContent = phHas(p) ? '位置を直す' : '位置を選ぶ'; $('camPl').classList.toggle('pri', !phHas(p)); } }); };
 $('camMe').onclick = () => phOpen(PH.cam.last, true);
 
@@ -4109,11 +4114,11 @@ function phCell(p, a) {
 }
 function phUI() {
   const a = phCur(), s = $('phSet');
-  s.replaceChildren(...PH.sets.map(q => { const o = document.createElement('option'); o.value = q.id; o.textContent = q.name; return o; })); s.value = PH.cur || ''; s.hidden = $('phRen').hidden = !PH.sets.length;
+  s.replaceChildren(...PH.sets.map(q => { const o = document.createElement('option'); const u = q.id === PH.cur ? 0 : PH.list.filter(p => p.set === q.id && phNeed(p)).length; o.value = q.id; o.textContent = q.name + (u ? `（未保存 ${u}枚）` : ''); return o; })); s.value = PH.cur || ''; s.hidden = $('phRen').hidden = !PH.sets.length;
   $('phGrid').replaceChildren(...a.map(p => phCell(p, a)));
   if (document.activeElement !== $('phPick')) $('phPick').value = PH.pick ? phFmt(PH.pick) : '';
   const n = a.filter(phNeed).length, sel = phSel(), u = sel.filter(p => !phHas(p)).length, pl = a.some(phHas);
-  $('phBk').hidden = !n; document.querySelector('nav.tabs [data-t=photo]').classList.toggle('dot', n > 0); $('phBkT').textContent = `控えを取っていない写真が ${n}枚あります`; $('phOutBox').hidden = !a.length;
+  $('phBk').hidden = !n; document.querySelector('nav.tabs [data-t=photo]').classList.toggle('dot', PH.list.some(phNeed)); $('phBkT').textContent = `まだ保存していない写真が ${n}枚あります`; $('phOutBox').hidden = !a.length; $('phNo0').hidden = !!a.length;
   $('phNum').textContent = a.length ? `${PH.pick ? `${a.length}枚のうち ${sel.length}枚` : `${a.length}枚 全部`}を出します${u ? `（位置のない ${u}枚は位置図に入りません）` : ''}` : '';
   $('bPhList').disabled = !sel.length; $('bPhMap').disabled = u === sel.length;
   $('cPh').disabled = !pl; $('phNote').textContent = pl ? `（${sel.length - u}枚）` : '（位置のある写真がまだありません）'; pinDxfOn();
@@ -4125,7 +4130,7 @@ $('phRen').onclick = () => { const s = PH.sets.find(q => q.id === PH.cur), n = s
 $('cPhS').onchange = () => drawPhotos();
 $('phDelAll').onclick = async () => {
   const a = phCur(), s = PH.sets.find(q => q.id === PH.cur); if (!s) return; const n = a.filter(phNeed).length;
-  if (!confirm(`「${s.name}」の写真 ${a.length}枚を、この端末から消しますか？${n ? `\n控えを取っていない写真が ${n}枚あります。` : ''}`)) return;
+  if (!confirm(`「${s.name}」の写真 ${a.length}枚を、この端末から消しますか？${n ? `\nまだ保存していない写真が ${n}枚あります。` : ''}`)) return;
   for (const p of a) await phDel(p); PH.sets = PH.sets.filter(q => q !== s); PH.cur = PH.sets.length ? PH.sets[0].id : null; PH.pick = null; phSets().catch(() => {}); phUI(); drawPhotos();
 };
 
@@ -4145,7 +4150,10 @@ function exifRead(buf) {
         }
         return m;
       };
-      const d0 = dir(u4(T + 4)), ex = d0[0x8769] ? dir(d0[0x8769]) : {}, gp = d0[0x8825] ? dir(d0[0x8825]) : {}, dt = (ex[0x9003] || d0[0x132] || '').match(/(\d+):(\d+):(\d+) (\d+):(\d+):(\d+)/), deg = a => a[0] + a[1] / 60 + a[2] / 3600;
+      const own = at => { // このアプリが埋め込んだ記録
+        const c = u2(T + at); for (let q = 0; q < c; q++) { const e = T + at + 2 + q * 12; if (u2(e) !== 0x9286) continue; const n = u4(e + 4), s = new TextDecoder().decode(new Uint8Array(buf, T + u4(e + 8) + 8, n - 8)); if (s.includes('chikei3d-photo')) o.own = JSON.parse(s); } };
+      const d0 = dir(u4(T + 4)); if (d0[0x8769]) try { own(d0[0x8769]); } catch (e) {}
+      const ex = d0[0x8769] ? dir(d0[0x8769]) : {}, gp = d0[0x8825] ? dir(d0[0x8825]) : {}, dt = (ex[0x9003] || d0[0x132] || '').match(/(\d+):(\d+):(\d+) (\d+):(\d+):(\d+)/), deg = a => a[0] + a[1] / 60 + a[2] / 3600;
       if (dt) o.at = +new Date(+dt[1], dt[2] - 1, +dt[3], +dt[4], +dt[5], +dt[6]);
       if (gp[2] && gp[4]) { const la = deg(gp[2]) * (gp[1] === 'S' ? -1 : 1), lo = deg(gp[4]) * (gp[3] === 'W' ? -1 : 1); if (isNum(la) && isNum(lo) && (la || lo)) { o.lat = la; o.lon = lo; o.src = 'exif'; if (gp[31] && isNum(gp[31][0])) o.acc = Math.round(gp[31][0]); } }
       if (gp[17] && isNum(gp[17][0])) { o.az = gp[17][0] % 360; if (gp[16] === 'M' && o.lat != null) o.az = (o.az - magDecl(o.lat, o.lon) + 360) % 360; o.azSrc = 'exif'; }
@@ -4154,11 +4162,15 @@ function exifRead(buf) {
   return o;
 }
 async function phImport(files) {
-  let ok = 0, ng = 0, np = 0; const a = [];
+  let ok = 0, ng = 0, np = 0, back = 0, same = 0, bs = null; const a = [];
   for (const f of files) { let x = {}; try { x = exifRead(await f.slice(0, 400000).arrayBuffer()); } catch (e) {} a.push([f, Object.assign({ at: f.lastModified || Date.now() }, x)]); }
   a.sort((p, q) => p[1].at - q[1].at); // 撮った順に番号を付ける
-  for (const [f, m] of a) { phMsg(`読み込んでいます ${ok + ng + 1}/${a.length}`, 60000); try { const b = await createImageBitmap(f), p = await phAdd(b, b.width, b.height, m); if (b.close) b.close(); ok++; if (!phHas(p)) np++; } catch (e) { ng++; } }
-  phMsg(`${ok}枚を入れました${np ? `。${np}枚は位置の記録がないので、写真を開いて選んでください` : ''}${ng ? `。${ng}枚は読めませんでした` : ''}`, 7000);
+  for (const [f, m] of a) { phMsg(`読み込んでいます ${ok + ng + back + same + 1}/${a.length}`, 60000); try { const r = m.own; delete m.own;
+    if (r && r.app === 'chikei3d-photo' && /^\w{1,30}$/.test(r.id)) { // このアプリで撮った写真: 番号・コメントごと元に戻す
+      const sid = phSetOf(r.set); if (await phTake(Object.assign({}, r, { bk: r.mod }), sid, () => f.arrayBuffer())) back++; else same++; bs = sid; continue; }
+    const b = await createImageBitmap(f), p = await phAdd(b, b.width, b.height, m); if (b.close) b.close(); ok++; if (!phHas(p)) np++; } catch (e) { ng++; } }
+  if (bs) { if (!ok) { PH.cur = bs; PH.pick = null; } await phSets().catch(() => {}); phUI(); drawPhotos(); }
+  phMsg([ok || !(back + same) ? `${ok}枚を入れました` : '', back ? `${back}枚を番号・コメントごと元に戻しました` : '', same ? `${same}枚はもう入っています` : ''].filter(Boolean).join('。') + `${np ? `。${np}枚は位置の記録がないので、写真を開いて選んでください` : ''}${ng ? `。${ng}枚は読めませんでした` : ''}`, 7000);
 }
 $('bPhIn').onclick = () => { $('fPh').value = ''; $('fPh').click(); }; $('fPh').onchange = () => { if ($('fPh').files.length) phImport([...$('fPh').files]); };
 
@@ -4174,7 +4186,10 @@ function jpegExif(buf, p) {
   const rat = (...a) => { const o = new DataView(new ArrayBuffer(a.length * 8)); a.forEach(([x, k], i) => { o.setUint32(i * 8, Math.round(x * k)); o.setUint32(i * 8 + 4, k); }); return new Uint8Array(o.buffer); };
   const dms = x => { x = Math.abs(x); const d = Math.floor(x), m = Math.floor((x - d) * 60); return rat([d, 1], [m, 1], [(x - d - m / 60) * 3600, 100000]); }, dt = te(phDate(p.at, true).replace(/\//g, ':'));
   const size = l => 2 + l.length * 12 + 4, ext = l => l.reduce((s, e) => s + (e[3].length > 4 ? e[3].length + e[3].length % 2 : 0), 0);
-  const I = [[0x0112, 3, 1, new Uint8Array([0, 1])], [0x0132, 2, 20, dt], [0x8769, 4, 1, lg(0)]], X = [[0x9003, 2, 20, dt], [0x9004, 2, 20, dt]], P = [];
+  // 番号・コメント・現場名も入れておく。写真だけあれば、読み込んで元に戻せる
+  const s = PH.sets.find(q => q.id === p.set) || {}, J = { app: 'chikei3d-photo', id: p.id, set: { id: p.set, name: s.name, at: s.at } }; for (const k of ['no', 'at', 'w', 'h', 'lat', 'lon', 'acc', 'src', 'az', 'azSrc', 'memo', 'mod']) J[k] = p[k];
+  const uc = new TextEncoder().encode('ASCII\0\0\0' + JSON.stringify(J).replace(/[^\x20-\x7e]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')));
+  const I = [[0x0112, 3, 1, new Uint8Array([0, 1])], [0x0132, 2, 20, dt], [0x8769, 4, 1, lg(0)]], X = [[0x9003, 2, 20, dt], [0x9004, 2, 20, dt], [0x9286, 7, uc.length, uc]], P = [];
   if (phHas(p)) P.push([1, 2, 2, te(p.lat < 0 ? 'S' : 'N')], [2, 5, 3, dms(p.lat)], [3, 2, 2, te(p.lon < 0 ? 'W' : 'E')], [4, 5, 3, dms(p.lon)]);
   if (p.az != null) P.push([16, 2, 2, te('T')], [17, 5, 1, rat([p.az, 100])]);
   if (p.acc) P.push([31, 5, 1, rat([p.acc, 1])]);
@@ -4211,16 +4226,33 @@ async function zipRead(f) {
   }
   return m;
 }
+/** 共有の画面を開く。渡せたら true、やめたら false */
+async function phShare(files, head, name, ask) {
+  const go = async () => {
+    const t0 = Date.now(), s = navigator.share({ files }).then(() => true, e => { if (e.name === 'AbortError') return false; throw e; }); s.catch(() => {}); let f;
+    const back = new Promise(r => { f = () => { if (Date.now() - t0 > 1500) r(null); }; addEventListener('pointerdown', f, true); }); // 保存しても返事が来ない iOS がある: 画面に戻って触ったら、こちらから聞く
+    try { const v = await Promise.race([s, back]); return v === null ? confirm(ask || '送れましたか？') : v; } finally { removeEventListener('pointerdown', f, true); }
+  };
+  try { return await go(); } catch (e) {}
+  return new Promise(r => { // 作るのに時間がかかると、もう一度押さないと共有の画面が開かない
+    $('phGoH').textContent = head; $('phGoT').textContent = name; $('phGo').hidden = false; $('phGoNo').onclick = () => { $('phGo').hidden = true; r(false); };
+    $('phGoOk').onclick = async () => { $('phGo').hidden = true; try { r(await go()); } catch (x) { r(false); } }; });
+}
 /** 出す: スマホは共有の画面(ファイルに保存・LINE など)、パソコンはダウンロード。やめた時は false */
 async function phOut(name, parts, type) {
-  const f = new File(parts, name, { type }), share = () => navigator.share({ files: [f] });
-  if (LITE && navigator.canShare && navigator.canShare({ files: [f] })) {
-    try { await share(); return true; } catch (e) { if (e.name === 'AbortError') return false; }
-    return new Promise(r => { // 作るのに時間がかかると、もう一度押さないと共有の画面が開かない
-      $('phGoT').textContent = name; $('phGo').hidden = false; $('phGoNo').onclick = () => { $('phGo').hidden = true; r(false); };
-      $('phGoOk').onclick = async () => { $('phGo').hidden = true; try { await share(); r(true); } catch (x) { r(false); } }; });
-  }
+  const f = new File(parts, name, { type });
+  if (LITE && navigator.canShare && navigator.canShare({ files: [f] })) return phShare([f], 'ファイルができました', name);
   save(name, [f], type); phMsg(`${name} を保存しました`); return true;
+}
+/** まだ保存していない写真を端末に残す: iPhone・iPad は「写真」アプリへ(共有の画面)、ほかはダウンロード。1回に 30枚まで。残した枚数を返す */
+async function phSave() {
+  const a = phCur().filter(phNeed).slice(0, 30), now = Date.now(); if (!a.length || PH.saving) return null; PH.saving = true;
+  try {
+    const files = await Promise.all(a.map(async p => new File([jpegExif(await IDB.get('ph:' + p.id), p)], `${phFile(phName())}_${String(p.no).padStart(3, '0')}.jpg`, { type: 'image/jpeg' }))); let ok = true;
+    if (IOS && navigator.canShare && navigator.canShare({ files })) { phMsg(`「${a.length > 1 ? a.length + '枚の' : ''}画像を保存」を選んでください`, 60000); ok = await phShare(files, '写真を保存します', `「${phName()}」の写真 ${a.length}枚`, '「写真」アプリに保存できましたか？'); }
+    else for (const f of files) { save(f.name, [f], f.type); await new Promise(r => setTimeout(r, 350)); }
+    $('phMsg').hidden = true; if (!ok) return 0; for (const p of a) { p.bk = now; await phKeep(p); } return a.length;
+  } catch (e) { return 0; } finally { PH.saving = false; phUI(); }
 }
 async function phBackup() {
   const a = phCur(), s = PH.sets.find(q => q.id === PH.cur), now = Date.now(), files = [], mod = a.map(p => p.mod); if (!a.length) return null;
@@ -4232,18 +4264,30 @@ const phBusy = async (b, fn) => {
   const s = [...b.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()) || b, t = s.textContent; b.disabled = true; s.textContent = '作成中…'; await new Promise(r => setTimeout(r, 30));
   try { await fn(); } catch (e) { phMsg('作れませんでした。もう一度押してください', 6000); } finally { s.textContent = t; b.disabled = false; phUI(); }
 };
-$('bPhBk').onclick = $('bPhBk2').onclick = e => phBusy(e.currentTarget, async () => { const k = await phBackup(); if (k && await phOut(k.name, k.parts, 'application/zip')) for (const p of k.a) { p.bk = k.now; await phKeep(p); } });
+$('bPhBk').onclick = async () => { const n = await phSave(); if (n != null) phMsg(n ? `${n}枚を保存しました` : 'まだ保存していません', 5000); };
+$('bPhBk').textContent = PH_SAVE; $('phSvN').textContent = IOS ? '「写真」アプリに保存した写真' : '端末に保存した写真';
+/** 現場がなければ足す */
+function phSetOf(S) {
+  S = S || {}; const sid = /^\w{1,30}$/.test(S.id) ? S.id : 's' + Date.now().toString(36);
+  if (!PH.sets.some(q => q.id === sid)) PH.sets.unshift({ id: sid, name: (typeof S.name === 'string' && S.name.slice(0, 40)) || '現場', at: isNum(S.at) ? S.at : Date.now() }); return sid;
+}
+/** 記録つきの写真を1枚入れる。端末の方が新しければ何もしない */
+async function phTake(r, sid, get) {
+  const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', num = v => isNum(v) ? v : null, o = PH.list.find(q => q.id === r.id); if (o && o.mod >= r.mod) return false;
+  const ll = isNum(r.lat) && isNum(r.lon) && Math.abs(r.lat) <= 90 && Math.abs(r.lon) <= 180, buf = await new Blob(jpegBare(await get())).arrayBuffer(); let th = /^data:image\/jpeg;base64,[\w+/=]+$/.test(r.th) ? r.th : '';
+  if (!th) { const b = await createImageBitmap(new Blob([buf], { type: 'image/jpeg' })), k = Math.min(1, 260 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); th = c.toDataURL('image/jpeg', 0.75); if (b.close) b.close(); }
+  const p = { id: r.id, set: sid, no: Math.max(1, Math.min(9999, Math.round(num(r.no) || 1))), at: num(r.at) || Date.now(), w: num(r.w), h: num(r.h), lat: ll ? r.lat : null, lon: ll ? r.lon : null, acc: num(r.acc), src: str(r.src, 8), az: num(r.az), azSrc: str(r.azSrc, 8), memo: str(r.memo, 2000), th, mod: num(r.mod) || Date.now(), bk: num(r.bk) || 0 };
+  const mates = PH.list.filter(q => q.set === sid && q.id !== p.id); if (mates.some(q => q.no === p.no)) p.no = Math.max(...mates.map(q => q.no)) + 1; // 同じ番号がもうあれば、後ろの番号に
+  await IDB.put('ph:' + p.id, buf); await phKeep(p); PH.list = PH.list.filter(q => q.id !== p.id).concat(p); return true;
+}
+$('bPhBk2').onclick = e => phBusy(e.currentTarget, async () => { const k = await phBackup(); if (k && await phOut(k.name, k.parts, 'application/zip')) for (const p of k.a) { p.bk = k.now; await phKeep(p); } });
 async function phRestore(f) {
   let J = null; const m = await zipRead(f).catch(() => null); try { J = JSON.parse(new TextDecoder().decode(await m.get('photos.json')())); } catch (e) {}
   if (!J || J.app !== 'chikei3d-photo' || !Array.isArray(J.list)) { phMsg('写真の控えのファイルではありません', 6000); return 0; }
-  const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', num = v => isNum(v) ? v : null, S = J.set || {}, sid = /^\w{1,30}$/.test(S.id) ? S.id : 's' + Date.now().toString(36);
-  if (!PH.sets.some(q => q.id === sid)) PH.sets.unshift({ id: sid, name: str(S.name, 40) || '現場', at: num(S.at) || Date.now() });
+  const sid = phSetOf(J.set);
   let n = 0; const byId = new Map([...m.keys()].map(k => [(k.match(/^\d+_(\w+)\.jpg$/) || [])[1], k]));
   for (const r of J.list) {
-    if (!r || !/^\w{1,30}$/.test(r.id) || !byId.has(r.id)) continue; const o = PH.list.find(q => q.id === r.id); if (o && o.mod >= r.mod) continue; // 端末の方が新しければ、そのまま
-    const ll = isNum(r.lat) && isNum(r.lon) && Math.abs(r.lat) <= 90 && Math.abs(r.lon) <= 180;
-    const p = { id: r.id, set: sid, no: Math.max(1, Math.min(9999, Math.round(num(r.no) || 1))), at: num(r.at) || Date.now(), w: num(r.w), h: num(r.h), lat: ll ? r.lat : null, lon: ll ? r.lon : null, acc: num(r.acc), src: str(r.src, 8), az: num(r.az), azSrc: str(r.azSrc, 8), memo: str(r.memo, 2000), th: /^data:image\/jpeg;base64,[\w+/=]+$/.test(r.th) ? r.th : '', mod: num(r.mod) || Date.now(), bk: num(r.bk) || 0 };
-    await IDB.put('ph:' + p.id, await new Blob(jpegBare(await m.get(byId.get(r.id))())).arrayBuffer()); await phKeep(p); PH.list = PH.list.filter(q => q.id !== p.id).concat(p); n++;
+    if (r && /^\w{1,30}$/.test(r.id) && byId.has(r.id) && await phTake(r, sid, m.get(byId.get(r.id)))) n++;
   }
   PH.cur = sid; PH.pick = null; await phSets(); phUI(); drawPhotos(); phMsg(n ? `${n}枚を戻しました` : '全部、もう入っています', 6000); return n;
 }
