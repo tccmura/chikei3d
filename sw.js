@@ -15,7 +15,7 @@ const LIBS = [
   'https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/lines/LineSegments2.js'
 ];
 const OWN = ['manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
-const isLib = u => u.startsWith('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/') || u.startsWith('https://cdn.jsdelivr.net/npm/three@0.147.0/');
+const isLib = u => u.startsWith('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/') || u.startsWith('https://cdn.jsdelivr.net/npm/three@0.147.0/') || u.startsWith('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/');
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
