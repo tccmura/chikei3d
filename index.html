@@ -4267,7 +4267,7 @@ async function phShare(files, head, name, ask) {
   try { return await go(); } catch (e) {}
   return new Promise(r => { // 作るのに時間がかかると、もう一度押さないと共有の画面が開かない
     $('phGoH').textContent = head; $('phGoT').textContent = name; $('phGo').hidden = false; $('phGoNo').onclick = () => { $('phGo').hidden = true; r(false); };
-    $('phGoOk').onclick = async () => { $('phGo').hidden = true; try { r(await go()); } catch (x) { r(false); } }; });
+    $('phGoOk').onclick = async () => { $('phGo').hidden = true; try { r(await go()); } catch (x) { for (const f of files) save(f.name, [f], f.type); phMsg('端末に保存しました（ダウンロード）', 8000); r(true); } }; }); // 共有の画面に出せない種類のファイルは、保存に切り替える
 }
 /** 出す: スマホは共有の画面(ファイルに保存・LINE など)、パソコンはダウンロード。やめた時は false */
 async function phOut(name, parts, type) {
@@ -4845,8 +4845,8 @@ async function shareLink(id) {
   const T = r.terrain, d = { v: 1, n: e.name, z: T.z, bb: T.bb, poly: T.poly ? T.poly.map(([a, b]) => [r6(a), r6(b)]) : null, st: shareState(r.state) }; if (d.st.skin === 'dwg') d.st.skin = 'hyp'; // 図面はリンクに入らない
   const js = new TextEncoder().encode(JSON.stringify(d)), z = window.CompressionStream ? await gzip(js) : null;
   const url = location.origin + location.pathname + '#' + (z ? 's=' + b64u(z) : 'j=' + b64u(js));
-  if (navigator.share) { try { await navigator.share({ title: e.name, text: `${e.name}（地形3D）`, url }); } catch (x) {} return; }
-  try { await navigator.clipboard.writeText(url); pinHint('リンクをコピーしました。LINE やメールに貼って送ってください'); } catch (x) { prompt('このリンクを送ってください', url); }
+  if (LITE && navigator.share) try { await navigator.share({ title: e.name, text: `${e.name}（地形3D）`, url }); return; } catch (x) { if (x.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); phMsg('リンクをコピーしました。LINE やメールに貼って送ってください', 8000); } catch (x) { prompt('このリンクを送ってください', url); }
 }
 /** 送られてきたリンクを開く: 地形を作り直し、ピンなどを戻して、この端末に保存する */
 async function openShared() {
@@ -4875,9 +4875,8 @@ async function shareFile(id) {
   const hd = new TextEncoder().encode(JSON.stringify({ app: 'chikei3d', v: 1, name: e.name, size: e.size, mpp: e.mpp, meta, state: shareState(r.state), at, dw })), n = new DataView(new ArrayBuffer(4)); n.setUint32(0, hd.length);
   const blob = new Blob([new TextEncoder().encode('CK3D'), n.buffer, hd, ...parts], { type: 'application/octet-stream' });
   const fname = (e.name.replace(/[\\/:*?"<>|\s]/g, '') || 'chikei3d') + '.chikei', file = new File([blob], fname, { type: 'application/octet-stream' });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: e.name }); } catch (x) {} return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  pinHint(`${fname} を保存しました。LINE やメールで送ってください`);
+  if (IOS && navigator.canShare && navigator.canShare({ files: [file] })) { await phShare([file], 'ファイルができました', fname); return; } // Chrome・Edge・Android は、この種類のファイルを共有の画面に出せない
+  save(fname, [blob], 'application/octet-stream'); phMsg(`「ダウンロード」に ${fname} を保存しました。LINE やメールに付けて送ってください`, 10000);
 }
 async function openFile(f) {
   try {
