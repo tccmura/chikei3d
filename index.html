@@ -50,7 +50,29 @@ button[aria-pressed=true],button[aria-pressed=true]:is(:hover,:active):not(:disa
 #bSel span{display:inline-flex;align-items:center;gap:7px}
 .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* 機能の色: 選んでいない時はアイコンだけ、選ぶとボタン全体がこの色。ここを消せば白とグレーだけに戻る */
-[data-ic=i-basin]{--ic:#185fa5}[data-ic=i-cut]{--ic:#993c1d}[data-ic=i-pin]{--ic:#0f6e56}[data-ic=i-ruler]{--ic:#8a5a00}[data-ic=i-eye]{--ic:#534ab7}[data-ic=i-man]{--ic:#c2186f}
+[data-ic=i-basin]{--ic:#185fa5}[data-ic=i-cut]{--ic:#993c1d}#cam{position:fixed;inset:0;z-index:2100;background:#000;overflow:hidden;touch-action:none;color:#fff;-webkit-user-select:none;user-select:none}#cam[hidden],#phV[hidden],#phBar[hidden],#phMsg[hidden],#phGo[hidden]{display:none}
+#camV{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#camFl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#camFl.go{animation:camFl .28s ease-out}@keyframes camFl{0%{opacity:.8}100%{opacity:0}}
+#cam .ct{position:absolute;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;flex-wrap:wrap}#cam .ct span{background:#1f1f1fcc;border-radius:var(--rb);padding:7px 12px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}#cam .ct span.ng{background:#b45309}
+#cam .cb{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}#camS{pointer-events:auto;width:76px;height:76px;padding:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #000000a0,0 0 0 7px #fff}
+#camNew{position:absolute;left:12px;right:12px;bottom:calc(122px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;background:var(--panel);color:var(--ink);border-radius:var(--r3);padding:10px;display:flex;align-items:center;gap:8px}#camNew[hidden]{display:none}#camNew img{width:46px;height:46px;object-fit:cover;border-radius:var(--r1);flex:none}
+#camNew div{flex:1;line-height:1.35}#camNew b{display:block;font-size:14px;font-weight:600}#camNew small{font-size:12px;color:var(--sub);display:block}#camNew button{padding:0 11px;font-size:13px;min-height:38px;flex:none}
+#phV{position:fixed;inset:0;z-index:2200;background:var(--panel);display:flex;flex-direction:column;overflow:auto;padding:calc(8px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));gap:10px}#phV>*{width:100%;max-width:760px;margin:0 auto;flex:none}
+#phV .ph{display:flex;align-items:center;gap:10px}#phV .ph b{font-size:20px;font-weight:700}#phV .ph span{flex:1;color:var(--sub);font-size:13px;font-variant-numeric:tabular-nums}#phV .ph button{width:var(--h2);padding:0}
+#phV .im{position:relative;background:#1f1f1f;border-radius:var(--r2);overflow:hidden;height:min(50vh,560px)}#phVi{width:100%;height:100%;object-fit:contain;display:block}
+#phV p{margin:0 auto;font-size:13px;color:var(--sub)}#phMemo{font:inherit;font-size:16px;line-height:1.5;border:0;border-radius:var(--r2);background:var(--fill);color:var(--ink);padding:10px 12px;resize:none}#phMemo:focus{outline:2px solid var(--pri)}
+#phV .rw{display:flex;gap:8px;flex-wrap:wrap}#phV .rw button{flex:1 1 auto}#phV .del{color:#c62828}
+#phBar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:1500;max-width:440px;margin:0 auto;background:var(--panel);border-radius:var(--r3);box-shadow:0 0 0 1px #0000000d,0 10px 30px #00000040;padding:12px}#phBar b{font-size:14px;font-weight:600}#phBs{font-size:13px;color:var(--sub);margin-top:2px}#phBar .hd{display:flex;gap:12px;align-items:center;margin-bottom:10px}#phBi{width:52px;height:52px;object-fit:cover;border-radius:var(--r1);flex:none}
+nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#e07a00;margin-left:5px;vertical-align:middle}#phBar .rw{display:flex;gap:8px}#phBar .rw button{padding:0 13px}#phBar i{flex:1}
+#phMsg{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3100;width:max-content;max-width:calc(100% - 24px);background:#1f1f1ff0;color:#fff;border-radius:var(--r2);padding:10px 14px;font-size:14px;line-height:1.45;pointer-events:none}
+#phGo{position:fixed;inset:0;z-index:3200;background:#0005;display:grid;place-items:center;padding:16px}#phGo>div{background:var(--panel);border-radius:var(--r3);padding:18px;width:min(340px,100%)}#phGo p{margin:4px 0 14px;font-size:13px;color:var(--sub);overflow-wrap:anywhere}#phGo .rw{display:flex;gap:8px;justify-content:flex-end}
+#phCard .rw{display:flex;gap:8px;margin-bottom:10px;align-items:center}#phCard .rw>button{flex:1}#phCard .rw>button.sm{flex:none;padding:0 14px}#phCard .rw select{flex:1;min-height:var(--h2);border:0;border-radius:var(--rb);background:var(--fill);color:var(--ink);padding:0 14px;font-size:14px}
+#phBk{background:#fff4e0;border-radius:var(--r2);padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;font-size:13px;margin-bottom:12px}#phBk[hidden]{display:none}#phBk span{flex:1;color:#7a4300}#phBk button{flex:none;font-size:13px}
+#phGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-bottom:12px}.pt button{position:relative;display:block;width:100%;aspect-ratio:1;min-height:0;padding:0;border-radius:var(--r2);overflow:hidden}.pt img{width:100%;height:100%;object-fit:cover;display:block}
+.pt b{position:absolute;left:6px;top:6px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:#fff;color:#e0201b;box-shadow:0 0 0 2px #e0201b;font-size:13px;line-height:24px;text-align:center}.pt i{position:absolute;left:0;right:0;bottom:0;background:#b45309e0;color:#fff;font-style:normal;font-size:12px;line-height:22px;text-align:center}
+.pt label{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--sub);padding:5px 0;min-height:32px}.pt input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--pri)}body:has(#phBar:not([hidden])) .tour{display:none}@media(min-width:900px){#phBm,#phB3{display:none}}
+.pt label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt.off button{opacity:.35}
+#phOutBox[hidden]{display:none}#phPick{width:100%;min-height:var(--h2);border:0;border-radius:var(--rb);background:var(--fill);color:var(--ink);padding:0 16px;margin-bottom:4px}#phCard .ol{display:block;font-size:13px;color:var(--sub);margin:4px 0 6px}
+[data-ic=i-pin]{--ic:#0f6e56}[data-ic=i-ruler]{--ic:#8a5a00}[data-ic=i-eye]{--ic:#534ab7}[data-ic=i-man]{--ic:#c2186f}
 .ctl button:not([aria-pressed=true]) .ic{color:var(--ic,currentColor)}
 /* 選択欄 */
 .ctl select,.row select,.opt select{border:0!important;border-radius:var(--rb)!important;background-color:var(--fill)!important}
@@ -91,9 +113,11 @@ button[aria-pressed=true],button[aria-pressed=true]:is(:hover,:active):not(:disa
 #p3d:is(.cut,.prof) .compass,#p3d:is(.cut,.prof) #readout{bottom:var(--sectH,194px)}
 .compass.arBtn{bottom:74px;font-size:14px;font-weight:700;letter-spacing:.06em}
 #p3d:is(.cut,.prof) .compass.arBtn{bottom:calc(var(--sectH,194px) + 62px)}
+#bCam3{bottom:136px;right:10px;width:56px;height:56px;background:var(--pri);color:#fff}#bCam3:is(:hover,:active):not(:disabled){background:#3a3a3a}#bCam3 svg{width:27px;height:27px}#p3d:has(#compass[hidden]) #bCam3{bottom:12px}#p3d.picking #bCam3{display:none}
+#p3d:is(.cut,.prof) #bCam3{bottom:calc(var(--sectH,194px) + 124px)}
 #cutHint{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);background:#1f1f1fe6;color:#fff;border-radius:var(--r2);padding:9px 14px;font-size:14px;line-height:1.45;text-align:center;z-index:2;pointer-events:none}
 #cutHint[hidden]{display:none}
-#basinBox{position:absolute;right:12px;bottom:134px;background:var(--panel);box-shadow:var(--sh);border-radius:var(--r2);padding:3px 3px 3px 12px;font-size:14px;font-variant-numeric:tabular-nums;z-index:2}
+#basinBox{position:absolute;right:12px;bottom:204px;background:var(--panel);box-shadow:var(--sh);border-radius:var(--r2);padding:3px 3px 3px 12px;font-size:14px;font-variant-numeric:tabular-nums;z-index:2}
 #basinBox[hidden]{display:none}
 #routeBox{position:absolute;left:10px;top:calc(var(--ctlB,60px) + 8px);max-width:calc(100% - 20px);background:var(--panel);box-shadow:var(--sh);border-radius:var(--r3);padding:10px 10px 10px 14px;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;z-index:2}
 #routeBox[hidden]{display:none}
@@ -135,7 +159,7 @@ button[aria-pressed=true],button[aria-pressed=true]:is(:hover,:active):not(:disa
 #routeBox .lg{display:flex;flex-wrap:wrap;gap:2px 10px;color:var(--sub);font-size:12px}
 #routeBox .lg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
 #routeBox .lg i.mx{width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px #fff,0 0 0 3px #0003}
-#p3d:is(.cut,.prof) #basinBox{bottom:calc(var(--sectH,194px) + 122px)}
+#p3d:is(.cut,.prof) #basinBox{bottom:calc(var(--sectH,194px) + 192px)}
 #basinBox .brow{display:flex;align-items:center;gap:7px}#basinBox .brow .bx{margin-left:auto}
 #basinBox .all{display:block;width:calc(100% + 6px);margin:3px 0 3px -6px;min-height:var(--h1);font-size:13px}
 #basinBox .bdot{width:10px;height:10px;border-radius:50%;flex:none}
@@ -347,7 +371,9 @@ td{font-variant-numeric:tabular-nums}
   #pMap,#pOut,#p3d{position:absolute;inset:0;border:0;max-height:none;display:none}
   body[data-tab=map] #pMap{display:flex}
   body[data-tab=view] #p3d{display:block}
-  body[data-tab=out] #pOut{display:block}
+  body:is([data-tab=out],[data-tab=photo]) #pOut{display:block}body[data-tab=photo] #pOut>:not(#phCard),body[data-tab=out] #phCard{display:none}
+  nav.tabs button{flex:1 1 auto!important;padding:0 8px!important}
+  body[data-tab=view] #phMsg{bottom:auto;top:calc(172px + env(safe-area-inset-top))}
   /* 開いた「表示」: 列をそろえた6列の升目 */
   .ctl.open{display:grid;grid-template-columns:repeat(6,1fr);width:calc(100% - 20px)}
   .ctl.open>*{grid-column:span 2}.ctl.open>:is(#bCtl,#bUndo,label){grid-column:span 3}.ctl.open>:is(.seg,label:has(#ex)){grid-column:1/-1}
@@ -385,6 +411,9 @@ td{font-variant-numeric:tabular-nums}
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19zM13.5 7l3.5 3.5"/></symbol>
   <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 15.5L15.5 3 21 8.5 8.5 21zM7 11.500l2.500 2.500M10 8.500l1.500 1.500M13 5.500l2.500 2.500"/></symbol>
   <symbol id="i-img" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="14" rx="2.500"/><circle cx="8.500" cy="10" r="1.600"/><path d="M4 17l5-4.500 3.500 3 3.500-3.500 4.500 4"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4.5 7.5h3l1.5-2.5h6l1.5 2.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-lt" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+  <symbol id="i-rt" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
   <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></symbol>
   <symbol id="i-open" viewBox="0 0 24 24"><path d="M3.5 18V6.5a1 1 0 0 1 1-1H9l2 2.5h7.5a1 1 0 0 1 1 1V11M3.5 18l2.7-6.3a1 1 0 0 1 .9-.7h13.4a.7.7 0 0 1 .7 1L18.8 18a1 1 0 0 1-.9.6H4.2a.7.7 0 0 1-.7-.6z"/></symbol>
@@ -405,9 +434,20 @@ td{font-variant-numeric:tabular-nums}
 <nav class="tabs" role="tablist">
   <button role="tab" data-t="map" aria-selected="true">地図</button>
   <button role="tab" data-t="view" aria-selected="false">3D</button>
+  <button role="tab" data-t="photo" aria-selected="false">写真</button>
   <button role="tab" data-t="out" aria-selected="false">情報・書き出し</button>
 </nav>
 <div id="pinEd" hidden role="dialog" aria-modal="true" aria-label="ピンの名前とメモ"><div><b>ピンの名前とメモ</b><input id="peName" type="text" maxlength="30" placeholder="名前（例: 横断管の候補）" aria-label="名前" enterkeyhint="done" autocomplete="off"><textarea id="peMemo" rows="3" maxlength="200" placeholder="メモ" aria-label="メモ"></textarea><div class="row"><button id="peX" type="button">やめる</button><button id="peOk" type="button" class="pri">決定</button></div></div></div>
+<div id="cam" hidden role="dialog" aria-label="写真を撮る"><video id="camV" playsinline muted autoplay></video><div id="camFl"></div>
+  <div class="ct"><button id="camX" type="button">終わる</button><span id="camPos"></span><span id="camDir"></span></div>
+  <div id="camNew" hidden><img id="camTh" alt=""><div><b id="camT"></b><small id="camS2"></small></div><button id="camPl" type="button">位置を選ぶ</button><button id="camMe" type="button">コメント</button></div>
+  <div class="cb"><button id="camS" type="button" aria-label="撮る"></button></div></div>
+<div id="phV" hidden role="dialog" aria-label="写真"><div class="ph"><b id="phVt"></b><span id="phVd"></span><button id="phPrev" type="button" aria-label="前の写真"><svg class="ic"><use href="#i-lt"/></svg></button><button id="phNext" type="button" aria-label="次の写真"><svg class="ic"><use href="#i-rt"/></svg></button><button id="phVx" type="button" aria-label="閉じる"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="im"><img id="phVi" alt=""></div><p id="phVp"></p><textarea id="phMemo" rows="4" maxlength="2000" placeholder="コメント（キーボードのマイクで話しても入ります）" aria-label="コメント"></textarea>
+  <div class="rw"><button id="phVl" type="button"><svg class="ic"><use href="#i-pin"/></svg>位置と向きを直す</button><button id="phVs" type="button">写真を送る</button><button id="phVr" type="button" class="del">消す</button><button id="phVo" type="button" class="pri">決定</button></div></div>
+<div id="phBar" hidden><div class="hd"><img id="phBi" alt=""><div><b id="phBt"></b><div id="phBs"></div></div></div><div class="rw"><button id="phBm" type="button">地図</button><button id="phB3" type="button">3D</button><i></i><button id="phNo" type="button">やめる</button><button id="phOk" type="button" class="pri">決定</button></div></div>
+<div id="phMsg" hidden role="status"></div>
+<div id="phGo" hidden role="dialog" aria-label="ファイルができました"><div><b>ファイルができました</b><p id="phGoT"></p><div class="rw"><button id="phGoNo" type="button">やめる</button><button id="phGoOk" type="button" class="pri">送る・保存する</button></div></div></div>
 <main>
   <section id="pMap" aria-label="地図">
     <div id="mapWrap"><div id="map"></div><div id="tour" class="tour" role="status" hidden><span class="n"></span><span class="t"></span><button id="tourX" type="button">閉じる</button></div></div>
@@ -443,6 +483,7 @@ td{font-variant-numeric:tabular-nums}
     </div>
     <button id="compass" class="compass" hidden title="方位（押すと北を上にします）" aria-label="方位。押すと北を上にします"><svg viewBox="-20 -20 40 40" aria-hidden="true"><g id="compN"><path d="M0 -14 L4.5 0 L-4.5 0Z" fill="#d0331a"/><path d="M0 14 L4.5 0 L-4.5 0Z" fill="currentColor" opacity=".5"/><text x="0" y="-15.5" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor">N</text></g></svg></button>
     <button id="bAR" class="compass arBtn" hidden title="カメラの景色に等高線などを重ねる" aria-label="AR（カメラの景色に重ねる）">AR</button>
+    <button id="bCam3" class="compass" type="button" title="写真を撮る" aria-label="写真を撮る"><svg class="ic"><use href="#i-cam"/></svg></button>
     <div id="sect" hidden>
       <div class="hd"><b>断面</b><span id="sectInfo"></span><span class="sp"></span>
         <button id="bFlip" title="切った反対側を残す"><svg class="ic"><use href="#i-flip"/></svg>反対側</button>
@@ -505,6 +546,28 @@ td{font-variant-numeric:tabular-nums}
         <table><tbody id="info"></tbody></table>
       </details>
     </div>
+    <div class="card" id="phCard">
+      <h2>写真</h2>
+      <div class="rw"><select id="phSet" aria-label="現場"></select><button id="phRen" class="sm" type="button">名前</button><button id="phNew" class="sm" type="button">新しい現場</button></div>
+      <div class="rw"><button id="bCam" class="go" type="button"><svg class="ic"><use href="#i-cam"/></svg>写真を撮る</button><button id="bPhIn" type="button">写真を読み込む</button></div>
+      <input type="file" id="fPh" accept="image/*" multiple hidden><input type="file" id="fPhRe" accept=".zip,application/zip" hidden>
+      <div id="phBk" hidden><span id="phBkT"></span><button id="bPhBk" type="button" class="pri">控えを保存</button></div>
+      <div id="phGrid"></div>
+      <div id="phOutBox" hidden>
+        <span class="ol">出す写真の番号</span>
+        <input id="phPick" type="text" placeholder="全部（選ぶなら 1,3,5-8）" aria-label="出す写真の番号" autocomplete="off">
+        <p class="note" id="phNum"></p>
+        <span class="ol">写真位置図（PDF）</span>
+        <div class="rw"><select id="phBg" aria-label="下地"><option value="map">地図</option><option value="photo">航空写真</option><option value="cont">等高線</option></select><select id="phSize" aria-label="用紙"><option>A4</option><option>A3</option></select><button id="bPhMap" type="button">作る</button></div>
+        <span class="ol">写真一覧（PDF）</span>
+        <div class="rw"><select id="phPer" aria-label="1ページの枚数"><option value="3">1ページに 3枚</option><option value="6">1ページに 6枚</option></select><button id="bPhList" type="button">作る</button></div>
+        <p class="note">番号と矢印の DXF は「情報・書き出し」から出せます。</p>
+        <div class="chk"><label><input type="checkbox" id="cPhS" checked> 地図と 3D に番号を出す</label></div>
+        <div class="rw"><button id="bPhBk2" type="button">控えを保存</button><button id="phDelAll" type="button">この現場の写真を消す</button></div>
+      </div>
+      <button id="bPhRe" class="sub2" type="button"><svg class="ic"><use href="#i-open"/></svg>控えから戻す</button>
+      <p class="note">写真はこの端末の中に残ります。控えを保存しておけば、消えても元に戻せます。控えはパソコンでも開けます。</p>
+    </div>
     <div class="card">
       <h2>保存した地形</h2>
       <button id="bSave" class="go" disabled><svg class="ic"><use href="#i-save"/></svg>この地形を保存</button>
@@ -524,7 +587,7 @@ td{font-variant-numeric:tabular-nums}
       <div class="xlist">
         <button id="bDxf" class="xrow" disabled><svg class="ic"><use href="#i-dl"/></svg><span><b>地形 DXF</b><small>地形の面（メッシュ）。AutoCAD 用</small></span></button>
         <button id="bCont" class="xrow" disabled><svg class="ic"><use href="#i-dl"/></svg><span><b>等高線 DXF</b><small>1m ごとの等高線（3D ポリライン）</small></span></button>
-        <button id="bPinDxf" class="xrow" disabled><svg class="ic"><use href="#i-dl"/></svg><span><b>ピン・道筋 DXF</b><small>ピンの位置と名前・メモ、道筋の線</small></span></button>
+        <button id="bPinDxf" class="xrow" disabled><svg class="ic"><use href="#i-dl"/></svg><span><b>ピン・道筋・写真 DXF</b><small>ピンと名前・メモ、道筋、写真の番号と矢印</small></span></button>
         <button id="bCsv" class="xrow" disabled><svg class="ic"><use href="#i-dl"/></svg><span><b>点の一覧 CSV</b><small>地形 DXF と同じ点の X（北）, Y（東）, Z</small></span></button>
         <button id="bCsvAll" class="xrow" disabled><svg class="ic"><use href="#i-dl"/></svg><span><b>全点 CSV</b><small>間引かない元の細かさの点</small></span></button>
       </div>
@@ -533,6 +596,8 @@ td{font-variant-numeric:tabular-nums}
         <span class="ol">DXF に入れる</span>
         <label><input type="checkbox" id="cBasin" checked disabled> 流域 <span id="basinNote" class="sub">（まだ出していません）</span></label>
         <label><input type="checkbox" id="cLbl" checked disabled> 計曲線の標高の文字（等高線 DXF）</label>
+        <label><input type="checkbox" id="cPh" checked disabled> 写真の番号と矢印 <span id="phNote" class="sub"></span></label>
+        <label>番号の大きさ <select id="phScale" aria-label="番号の大きさ"><option value="250">1:250 の図面用</option><option value="500">1:500 の図面用</option><option value="1000">1:1000 の図面用</option><option value="2500">1:2500 の図面用</option><option value="5000">1:5000 の図面用</option></select></label>
       </div>
       <p class="note" id="contInfo"></p>
       <details class="more">
@@ -542,7 +607,9 @@ td{font-variant-numeric:tabular-nums}
           <dd>地形の面（ポリゴンメッシュ、画層 TERRAIN）。AutoCAD の X が東、Y が北、Z が標高です。点の間隔は「作った地形」の「書き出しの点」のとおりです。</dd>
           <dt>等高線 DXF</dt>
           <dd>主曲線は画層 CONT_MAIN、5m ごとの計曲線は CONT_INDEX。3D 画面の等高線の間隔の設定とは関係なく、いつも 1m ごとです。計曲線の標高の文字（高さ 2m、線に沿って約 200m ごと）は画層 CONT_TXT です。</dd>
-          <dt>ピン・道筋 DXF</dt>
+          <dt>写真の番号と矢印</dt>
+          <dd>どの DXF にも入れられます。丸と矢印は画層 PHOTO、番号は PHOTO_TXT。丸は紙の上で半径 5mm です。同じ所で何枚も撮った写真は、丸をずらして撮った所と線で結びます。出す番号は「写真」で選んだとおりです。</dd>
+          <dt>ピン・道筋・写真 DXF</dt>
           <dd>ピンは画層 PIN（点と半径 1m の円）、名前とメモは PIN_TXT（高さ 2m）。立つ所は START と START_TXT、道筋は地面に沿う 3D ポリラインで ROUTE です。座標は地形 DXF と同じです。</dd>
           <dt>点の一覧 CSV・全点 CSV</dt>
           <dd>「X（北）, Y（東）, Z（標高）」の順に並べた表です（測量の座標の並び）。標高のない点（海など）は入れません。全点 CSV は、点が多すぎるときは押せません。</dd>
@@ -572,6 +639,10 @@ td{font-variant-numeric:tabular-nums}
         <li><b>流域を出す</b>　横断管の位置などを 3D の地表で押して「ここの流域」を選ぶと、そこより上流で水が集まる範囲と面積が出ます。何か所でも出せます。面積の横の × でその流域だけ、「流域を全部消す」で全部消えます。
           <div class="sub">押した所は、近く（15m 以内）で一番水が集まる所に合わせます。法面や崖の途中など近くに谷が無いときは、そこから水が流れていく先の谷（100m 以内）に合わせます。地面の形だけで決めるので、側溝・管渠・盛土の下の横断管や、選んだ範囲の外の上流は入りません。書き出しの DXF に入れられます。</div></li>
         <li><b>2点間を測る</b>　3D の地表やピンを押して「ここから測る」を選び、もう一方を押すと、水平距離・高低差・勾配が出ます。</li>
+        <li><b>写真を撮る</b>　3D の画面の右下のカメラのボタン（「写真」にもあります）で撮ると、位置（GPS）と向き（方位計）が付き、3D と地図に番号と矢印が出ます。番号を押すと写真が開きます。
+          <div class="sub">位置が取れないとき・粗いときは、「終わる」を押すと1枚ずつ聞くので、地図か 3D の撮った所を押し、印の近くから撮った向きへなぞります。後からでも直せます。GPS は電波がなくても使えますが、Wi-Fi モデルの iPad には GPS がないので、位置は手で選びます。</div></li>
+        <li><b>写真位置図と写真一覧</b>　出す番号を「1,3,5-8」のように入れるか、写真の下の印で選んで、PDF を作ります。何も入れなければ全部出ます。</li>
+        <li><b>写真の控え</b>　「控えを保存」で、写真・位置・コメントを1つのファイルにします。「控えから戻す」で、ほかの端末でも元に戻せます。ブラウザのデータを消すと端末の写真も消えるので、撮った日のうちに保存してください。</li>
         <li><b>画像で保存</b>　「表示」の「画像で保存」で、今の見え方を方位・出典入りの1枚にします。</li>
         <li><b>ピンに名前を付ける</b>　ピンを押して「名前とメモを付ける」を選びます。名前とメモは、ピンを押したときに出ます。</li>
         <li><b>ピンを立てる</b>　3D の地表か地図を2回続けて押すと、色付きのピンが立ちます（作った範囲の中だけ）。3D では1回押して出るメニューからも立てられます。ピンを押すと「ピンを消す」が出ます（2回押しても消えます）。AR では光の柱で出て、山の陰の所も薄く見えます。AR の画面で景色を1回押すと、押した先の地面にピンが立ちます（何 m 先か出ます）。柱の足元を押すと消えます。ピンの横には、まっすぐ測った距離が出ます（3D は選んだ出発から、なければ今いる所から。AR は立っている所から）。
@@ -1424,7 +1495,7 @@ function applyEx() {
   if (pin) pin.position.y = pin.userData.h * e;
   if (pinObj) for (const o of pinObj.children) o.position.y = o.userData.h * e;
 
-  if (ROUTE && ROUTE.P) drawRoute(); if (MEAS) measDraw();
+  if (ROUTE && ROUTE.P) drawRoute(); if (MEAS) measDraw(); drawPhotos();
   if (cutObj) cutObj.scale.y = e;
   if (sectMarkObj && CUT && CUT.markK != null) sectMark(CUT.markK);
   if (slopeObj) drawSlope3D();
@@ -1619,6 +1690,7 @@ function manNear3D(cx, cy, tol = 24) {
 function pinClick(e) {
   if (!mesh || cutMode) { lastTap = null; return; }
   if (measMode) { lastTap = null; measClick(e); return; }
+  if (PH.place) { lastTap = null; if (downXY && Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) return; const h = hitTerrain(e); if (h && pinInModel(h.ll.lat, h.ll.lng)) phPlaceAt(h.ll.lat, h.ll.lng); return; }
   if (startPick) { lastTap = null; if (downXY && Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) return; const h = hitTerrain(e); if (h) { buzz(10); ripple(h.p, 0x222222); setStart(h.ll); } return; }
   if (downXY && Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) { lastTap = null; return; }
   const now = performance.now();
@@ -1633,7 +1705,7 @@ function pinClick(e) {
 let tapT = 0, tapWas = false; // tapWas = 出ている時に押した(その時は閉じるだけ)
 function tapClose() { clearTimeout(tapT); $('tapMenu').hidden = $('tapDot').hidden = true; if (LITE) $('readout').style.display = 'none'; } // スマホは座標の欄も残さない
 function tapOpen(cx, cy) {
-  if (!mesh || AR.on || cutMode || measMode || startPick) return;
+  if (!mesh || AR.on || cutMode || measMode || startPick || PH.place) return; const ph = phNear3D(cx, cy); if (ph) { buzz(6); phOpen(ph); return; }
   const pn = pinNear3D(cx, cy), man = !pn && manNear3D(cx, cy), near = pn || (man ? START : null), h = near ? null : hitTerrain({ clientX: cx, clientY: cy }); if (!near && !h) return;
   const la = near ? near.lat : h.ll.lat, lo = near ? near.lon : h.ll.lng, m = $('tapMenu'), box = $('p3d').getBoundingClientRect(); m.textContent = '';
   const t = document.createElement('b'), pm = pinInModel(la, lo); t.textContent = near ? `${man ? '立っている所' : 'ピン'}　標高 ${pm ? fmt(pm.h, 1) : '—'} m` : $('readout').dataset.h; m.appendChild(t);
@@ -1661,7 +1733,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') tapClose(); 
 if (map) { // 地図: 2回続けて押すと、作った地形の中ならピン、外なら今までどおり拡大
   map.doubleClickZoom.disable();
   map.on('dblclick', e => {
-    if (selMode || cutMode) return;
+    if (selMode || cutMode || PH.place) return;
     let near = null, bd = 26; for (const p of PINS) { const q = map.latLngToContainerPoint([p.lat, p.lon]), d = Math.min(q.distanceTo(e.containerPoint), q.subtract([0, 20]).distanceTo(e.containerPoint)); if (d < bd) { bd = d; near = p; } }
     if (near) { removePin(near); return; }
     if (mesh && pinInModel(e.latlng.lat, e.latlng.lng)) { addPin(e.latlng.lat, e.latlng.lng); return; }
@@ -1905,7 +1977,7 @@ async function drawRoute() {
 }
 /** 3D の左上の道筋の欄 */
 function routeUI(state) {
-  $('bPinDxf').disabled = !mesh || !(PINS.length || START || (ROUTE && ROUTE.P));
+  pinDxfOn();
   const box = $('routeBox'); box.textContent = ''; box.hidden = !PINS.length || !mesh;
   if (box.hidden) return;
   const btn = (t, f, cls) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; if (cls) b.className = cls; return b; };
@@ -3507,6 +3579,7 @@ function labTick() {
   if (routeObj) for (const o of routeObj.children) { if (o.isSprite) { const f = Math.max(9, zPx(z, 22, 26)); o.scale.setScalar(f * u); warnShift(o, f); } else if (o.material && o.material.linewidth) { const m = o.material; m.userData.w = m.userData.w || m.linewidth; m.linewidth = m.userData.w * Math.max(0.35, Math.min(1, z)); } }
   if (profObj) profObj.scale.setScalar(Math.max(10, zPx(z, 20, 24)) * u);
   if (measObj) for (const o of measObj.children) if (o.isSprite) o.scale.setScalar(16 * u);
+  if (PH.obj) for (const o of PH.obj.children) o.scale.setScalar((PH.place ? 10 : zPx(z, 7.2, 10)) * u * cam.position.distanceTo(o.position));
 }
 /** 「！」の印が立っている人形に重なる時は、人形の横へよける(右左は、もともとずれている側) */
 function warnShift(o, f) {
@@ -3621,16 +3694,16 @@ const basinOn = () => $('cBasin').checked && BASINS.length > 0;
 /** DXF の頭(画層の表つき)と、終わりの前に入れる流域 */
 const dxfHead = lay => '0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC\n' + (lay.length ? `0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n${lay.length}\n` +
   lay.map(([n, c]) => `0\nLAYER\n2\n${n}\n70\n0\n62\n${c}\n6\nCONTINUOUS\n`).join('') + '0\nENDTAB\n0\nENDSEC\n' : '') + '0\nSECTION\n2\nENTITIES\n';
-function basinTail() {
-  if (!basinOn()) return ''; const f = $('unit').value === 'mm' ? 1000 : 1;
-  return basinDxf(f, f === 1 ? 3 : 0, f === 1 ? 2 : 0, +zs.value);
+function basinTail() { // 流域と、写真の番号・矢印
+  const f = $('unit').value === 'mm' ? 1000 : 1, dp = f === 1 ? 3 : 0, dz = f === 1 ? 2 : 0;
+  return (basinOn() ? basinDxf(f, dp, dz, +zs.value) : '') + phDxf(+zs.value, f, dp, dz);
 }
 function dxfParts() {
   const zone = +zs.value, f = $('unit').value === 'mm' ? 1000 : 1, dp = f === 1 ? 3 : 0, dz = f === 1 ? 2 : 0;
   const { nx, ny, ci, cj, lonCol, latRow } = G.E;
   const XY = new Float64Array(nx * ny * 2);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const [X, Y] = bl2xy(latRow[j], lonCol[i], zone); XY[(j * nx + i) * 2] = X; XY[(j * nx + i) * 2 + 1] = Y; }
-  const out = [dxfHead(basinOn() ? [['TERRAIN', 7], ...BASIN_LAYERS] : [])];
+  const out = [dxfHead(basinOn() || phOn() ? [['TERRAIN', 7], ...(basinOn() ? BASIN_LAYERS : []), ...(phOn() ? PH_LAYERS : [])] : [])];
   const L = 255; // 1枚の大きさ: 256×256点まで。縁を共有して区画に分ける
   const vtx = (i, j) => { const k = j * nx + i, h0 = hAt(ci(i), cj(j)), h = Number.isNaN(h0) ? 0 : h0;
     return `0\nVERTEX\n8\nTERRAIN\n10\n${(XY[k * 2 + 1] * f).toFixed(dp)}\n20\n${(XY[k * 2] * f).toFixed(dp)}\n30\n${(h * f).toFixed(dz)}\n70\n64\n`; };
@@ -3709,7 +3782,7 @@ function contourDxfParts(C = contourSet(DXF_IV)) {
   const { nx, ny, lonCol, latRow } = G, hg = CN.hg, XY = new Float64Array(nx * ny * 2);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const [X, Y] = bl2xy(latRow[j], lonCol[i], zone); XY[(j * nx + i) * 2] = X; XY[(j * nx + i) * 2 + 1] = Y; }
   const lbl = $('cLbl').checked;
-  const out = [dxfHead([['CONT_MAIN', 8], ['CONT_INDEX', 30], ...(lbl ? [['CONT_TXT', 30]] : []), ...(basinOn() ? BASIN_LAYERS : [])])];
+  const out = [dxfHead([['CONT_MAIN', 8], ['CONT_INDEX', 30], ...(lbl ? [['CONT_TXT', 30]] : []), ...(basinOn() ? BASIN_LAYERS : []), ...(phOn() ? PH_LAYERS : [])])];
   CN.lv.forEach((L, n) => {
     const idx = isIndex(L, CN.iv), ly = idx ? 'CONT_INDEX' : 'CONT_MAIN', z = (L * f).toFixed(dz);
     for (const { line, closed } of chain(CN.segs[n])) {
@@ -3748,11 +3821,13 @@ function pinDxf() {
   PINS.forEach((p, i) => mark(p, 'PIN', aciOf(p.color), [p.name || 'ピン' + (i + 1)].concat((p.memo || '').split(/\r?\n/).flatMap(s => s.match(/.{1,40}/gu) || []))));
   if (START) mark(START, 'START', 6, ['出発']);
   if (ROUTE && ROUTE.P) { out.push('0\nPOLYLINE\n8\nROUTE\n66\n1\n10\n0.0\n20\n0.0\n30\n0.0\n70\n8\n'); for (const p of ROUTE.P) out.push(`0\nVERTEX\n8\nROUTE\n${xyz(p, p.h)}70\n32\n`); out.push('0\nSEQEND\n8\nROUTE\n'); }
-  const lay = [['PIN', 7], ['PIN_TXT', 7], ['START', 6], ['START_TXT', 6], ['ROUTE', 30]];
+  const lay = [['PIN', 7], ['PIN_TXT', 7], ['START', 6], ['START_TXT', 6], ['ROUTE', 30], ...(phOn() ? PH_LAYERS : [])]; out.push(phDxf(zone, f, dp, dz));
   return sjis('0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$DWGCODEPAGE\n3\nANSI_932\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n' + lay.length + '\n' + lay.map(([n, c]) => `0\nLAYER\n2\n${n}\n70\n0\n62\n${c}\n6\nCONTINUOUS\n`).join('')
     + '0\nENDTAB\n0\nTABLE\n2\nSTYLE\n70\n1\n0\nSTYLE\n2\nJP\n70\n0\n40\n0.0\n41\n1.0\n50\n0.0\n71\n0\n42\n2.0\n3\ntxt\n4\nextfont2.shx\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n' + out.join('') + '0\nENDSEC\n0\nEOF\n');
 }
-$('bPinDxf').onclick = () => busy($('bPinDxf'), () => save(`ピン_第${ROMAN[+zs.value]}系_${stamp()}.dxf`, [pinDxf()], 'application/dxf'));
+function pinDxfOn() { $('bPinDxf').disabled = !((mesh && (PINS.length || START || (ROUTE && ROUTE.P))) || phOn()); }
+$('cPh').onchange = () => pinDxfOn();
+$('bPinDxf').onclick = () => busy($('bPinDxf'), () => (phZone(), 0) || save(`ピン・写真_第${ROMAN[+zs.value]}系_${stamp()}.dxf`, [pinDxf()], 'application/dxf'));
 /* ---------- 画像で保存: 今の3Dの見え方に、方位・標高の色・出典を添えて1枚にする ---------- */
 function shotCanvas() {
   const v = $('view'), w = v.clientWidth, h = v.clientHeight, pr0 = R.getPixelRatio(), k = Math.max(pr0, Math.min(4, 2400 / Math.max(w, h))), W = Math.round(w * k), FN = '"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif';
@@ -3807,6 +3882,460 @@ $('bCont').onclick = () => busy($('bCont'), () => {
   if (mb > 100 && !confirm(`範囲が広いため、1m ピッチの等高線 DXF は約 ${fmt(mb)} MB になります。書き出しますか？`)) return;
   save(`等高線_${DXF_IV}m_第${ROMAN[+zs.value]}系_${stamp()}.dxf`, contourDxfParts(C), 'application/dxf');
 });
+
+/* ---------- 写真: 撮った瞬間の位置(GPS)と向き(方位計)を付けて残し、写真位置図・写真一覧・DXF にする ----------
+   IndexedDB の 'ph:番号' に写真(JPEG)、'pm:番号' に位置・向き・コメント。写真1枚ごとに分けて入れ、1つ壊れてもほかに響かないようにする */
+const PH = { list: [], sets: [], cur: null, mks: [], obj: null, place: null, cam: null, pick: null, view: null };
+const phCur = () => PH.list.filter(p => p.set === PH.cur).sort((a, b) => a.no - b.no);
+const phHas = p => isNum(p.lat) && isNum(p.lon);
+const phDir = a => a == null ? '—' : `${DIR8[Math.round(a / 45) % 8]} ${Math.round(a) % 360}°`;
+const phNeed = p => !p.bk || p.mod > p.bk; // 控えを取ったあとに足した・直した
+const phDate = (t, sec) => { const d = new Date(t), q = v => String(v).padStart(2, '0'); return `${d.getFullYear()}/${q(d.getMonth() + 1)}/${q(d.getDate())} ${q(d.getHours())}:${q(d.getMinutes())}${sec ? ':' + q(d.getSeconds()) : ''}`; };
+const phName = () => { const s = PH.sets.find(s => s.id === PH.cur); return s ? s.name : '現場'; };
+const phFile = s => s.replace(/[\\/:*?"<>|\s]/g, '') || '現場';
+function phMsg(t, ms = 4000) { const h = $('phMsg'); h.textContent = t; h.hidden = false; clearTimeout(phMsg.t); phMsg.t = setTimeout(() => { h.hidden = true; }, ms); }
+const phKeep = p => IDB.put('pm:' + p.id, p);
+const phSets = () => IDB.put('phSets', { cur: PH.cur, sets: PH.sets });
+async function phLoad() {
+  try {
+    const db = await IDB.open(); PH.list = await new Promise((r, j) => { const q = db.transaction('kv').objectStore('kv').getAll(IDBKeyRange.bound('pm:', 'pm:\uffff')); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); });
+    const s = await IDB.get('phSets'); if (s) { PH.cur = s.cur; PH.sets = s.sets; }
+    for (const p of PH.list) if (!PH.sets.some(q => q.id === p.set)) PH.sets.push({ id: p.set, name: '現場 ' + phDate(p.at).slice(5, 10), at: p.at });
+    if (!PH.sets.some(q => q.id === PH.cur)) PH.cur = PH.sets.length ? PH.sets[0].id : null;
+  } catch (e) {}
+  phUI(); drawPhotos();
+}
+async function phNewSet(name) { const s = { id: 's' + Date.now().toString(36), name: name || '現場 ' + phDate(Date.now()).slice(5, 10), at: Date.now() }; PH.sets.unshift(s); PH.cur = s.id; PH.pick = null; try { await phSets(); } catch (e) {} phUI(); drawPhotos(); return s; }
+/** 絵(カメラの映像・読み込んだ写真)を JPEG にして残す。長い辺は 2560px まで */
+async function phAdd(src, w, h, m) {
+  if (!PH.cur) await phNewSet();
+  const mk = async (L, q) => { const k = Math.min(1, L / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return [c, q]; };
+  const [c] = await mk(2560), [t] = await mk(260), b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88)); if (!b) throw new Error('jpeg');
+  const now = Date.now(), p = Object.assign({ id: now.toString(36) + Math.random().toString(36).slice(2, 6), set: PH.cur, no: phCur().reduce((a, q) => Math.max(a, q.no), 0) + 1, at: now, w: c.width, h: c.height, lat: null, lon: null, az: null, memo: '' }, m, { th: t.toDataURL('image/jpeg', 0.75), mod: now, bk: 0 });
+  try { await IDB.put('ph:' + p.id, await b.arrayBuffer()); await phKeep(p); }
+  catch (e) { IDB.del('ph:' + p.id).catch(() => {}); phMsg('写真を残せませんでした。端末の空きが足りない可能性があります', 10000); throw e; }
+  if (navigator.storage && navigator.storage.persist && !phAdd.ask) { phAdd.ask = true; navigator.storage.persist().catch(() => {}); } // 端末の都合で勝手に消さないよう頼む
+  PH.list.push(p); phUI(); drawPhotos(); return p;
+}
+async function phChange(p, o) { Object.assign(p, o, { mod: Date.now() }); try { await phKeep(p); } catch (e) { phMsg('保存できませんでした'); } phUI(); drawPhotos(); }
+async function phDel(p) { PH.list = PH.list.filter(q => q !== p); if (PH.pick) PH.pick.delete(p.no); try { await IDB.del('pm:' + p.id); await IDB.del('ph:' + p.id); } catch (e) {} phUI(); drawPhotos(); }
+
+/* ---- 撮る ---- */
+/** 端末の向きから、カメラの向いている方位(真北から右回り、度)。真下・真上を向けた時は、画面の上の向き */
+const phV = new THREE.Vector3(), phE = new THREE.Euler(), phQ = new THREE.Quaternion();
+function phAz(s, decl) {
+  phE.set(s.b * RAD, (s.a + decl) * RAD, -s.g * RAD, 'YXZ'); phQ.setFromEuler(phE).multiply(arQ1).multiply(arQ0.setFromAxisAngle(arZee, -arScreenAng() * RAD));
+  phV.set(0, 0, -1).applyQuaternion(phQ); const vy = phV.y; if (Math.abs(vy) > 0.85) phV.set(0, vy < 0 ? 1 : -1, 0).applyQuaternion(phQ);
+  return (Math.atan2(phV.x, -phV.z) / RAD + 360) % 360;
+}
+function camAbs(e) { const C = PH.cam; if (!C || e.alpha == null) return; C.abs = true; C.s = { a: e.alpha, b: e.beta, g: e.gamma }; }
+function camRel(e) {
+  const C = PH.cam; if (!C || e.alpha == null) return;
+  if (e.webkitCompassHeading != null) { if (e.webkitCompassAccuracy < 0) { C.s = null; return; } // 方位計がまだ合っていない
+    const o = (e.alpha + e.webkitCompassHeading) * RAD, c = C.off; C.off = c ? [c[0] * 0.9 + Math.cos(o) * 0.1, c[1] * 0.9 + Math.sin(o) * 0.1] : [Math.cos(o), Math.sin(o)];
+    C.s = { a: e.alpha - Math.atan2(C.off[1], C.off[0]) / RAD, b: e.beta, g: e.gamma }; }
+}
+const PH_ACC = 30; // これより粗い位置(m)は、自動では入れない
+const camFix = () => { const g = PH.cam && PH.cam.gps; return g && Date.now() - g.t < 20000 ? g : null; };
+function camInfo() {
+  const C = PH.cam; if (!C) return; const g = camFix(), ok = g && g.acc <= PH_ACC;
+  C.az = C.s ? phAz(C.s, g || C.gps ? magDecl((g || C.gps).lat, (g || C.gps).lon) : 7.5) : null;
+  $('camPos').textContent = ok ? `位置 ±${Math.max(1, Math.round(g.acc))} m` : g ? `位置が粗い ±${fmt(g.acc, 0)} m` : C.noGps ? '位置なし' : '位置を調べています'; $('camPos').classList.toggle('ng', !ok);
+  $('camDir').textContent = C.az == null ? '向きなし' : phDir(C.az); $('camDir').classList.toggle('ng', C.az == null);
+}
+async function camStream() {
+  const f = { facingMode: { ideal: 'environment' } }; let err;
+  for (const v of [Object.assign({ width: { ideal: 3840 }, height: { ideal: 2160 } }, f), f, true]) { try { return await navigator.mediaDevices.getUserMedia({ video: v, audio: false }); } catch (e) { err = e; if (e.name === 'NotAllowedError') await new Promise(r => setTimeout(r, 400)); } }
+  throw err;
+}
+async function camOpen() {
+  if (PH.cam) return; buzz(8); if (AR.on) arStop(); if (PH.place) phPlaceEnd(false); PH.from = document.body.dataset.tab;
+  const C = PH.cam = { s: null, off: null, gps: null, n: 0 };
+  try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') await DeviceOrientationEvent.requestPermission(); } catch (e) {}
+  try { if (!navigator.mediaDevices) throw 0; C.stream = await camStream(); } catch (e) { PH.cam = null; phMsg('カメラを使えませんでした。カメラの許可を確かめるか、「写真を読み込む」から入れてください', 8000); return; }
+  if (PH.cam !== C) { C.stream.getTracks().forEach(t => t.stop()); return; }
+  const v = $('camV'); v.srcObject = C.stream; v.play().catch(() => {}); $('cam').hidden = false; $('camNew').hidden = true;
+  addEventListener('deviceorientationabsolute', camAbs); addEventListener('deviceorientation', camRel);
+  if (navigator.geolocation) C.w = navigator.geolocation.watchPosition(p => { C.noGps = false; C.gps = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() }; }, () => { C.noGps = true; }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 }); else C.noGps = true;
+  C.tm = setInterval(camInfo, 200); camInfo();
+}
+function camClose() {
+  const C = PH.cam; if (!C) return; PH.cam = null; clearInterval(C.tm); if (C.w != null) navigator.geolocation.clearWatch(C.w); C.stream.getTracks().forEach(t => t.stop()); $('camV').srcObject = null;
+  removeEventListener('deviceorientationabsolute', camAbs); removeEventListener('deviceorientation', camRel); $('cam').hidden = true;
+}
+document.addEventListener('visibilitychange', async () => { const C = PH.cam; if (!C || document.hidden || !C.stream.getTracks().some(t => t.readyState === 'ended' || t.muted)) return; // ほかのアプリから戻って映像が止まっていたら開き直す
+  try { C.stream.getTracks().forEach(t => t.stop()); C.stream = await camStream(); $('camV').srcObject = C.stream; $('camV').play().catch(() => {}); } catch (e) { camClose(); } });
+async function camShoot() {
+  const C = PH.cam, v = $('camV'); if (!C || C.busy || !v.videoWidth) return; C.busy = true; camInfo(); buzz(20);
+  const g = camFix(), ok = g && g.acc <= PH_ACC, m = { az: C.az == null ? null : Math.round(C.az * 10) / 10, azSrc: C.az == null ? null : 'sensor' };
+  if (ok) Object.assign(m, { lat: g.lat, lon: g.lon, acc: Math.round(g.acc), src: 'gps' }); else if (g) m.near = { lat: g.lat, lon: g.lon };
+  const fl = $('camFl'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
+  try { const p = await phAdd(v, v.videoWidth, v.videoHeight, m); C.last = p; (C.shot = C.shot || []).push(p); $('camNew').hidden = false; $('camTh').src = p.th; $('camT').textContent = `${p.no}番を撮りました`; $('camS2').textContent = ok ? '位置と向きを記録' : '位置がまだです'; $('camPl').textContent = ok ? '位置を直す' : '位置を選ぶ'; $('camPl').classList.toggle('pri', !ok); } catch (e) {}
+  C.busy = false;
+}
+/** 撮り終えたら: 位置のない写真を順に選んでもらい、元の画面に番号を出す */
+function camDone() {
+  const shot = ((PH.cam && PH.cam.shot) || []).filter(p => phCur().includes(p)), q = shot.filter(p => !phHas(p)), tab = PH.from || 'photo'; camClose(); showTab(tab);
+  const next = ok => {
+    const p = ok === false ? null : q.shift(); if (p) { phPlace(p, next, true); return; } showTab(tab); if (!shot.length) return;
+    const no = shot.filter(p => !phHas(p)).length, out = mesh ? shot.filter(p => phHas(p) && !pinInModel(p.lat, p.lon)).length : 0;
+    phMsg(no ? `位置のない写真が ${no}枚あります。「写真」から後で選べます` : out && tab === 'view' ? `${out}枚は作った範囲の外で撮ったので、地図の方に番号が出ています` : '番号を押すと写真が開きます', 5000);
+  }; next();
+}
+$('bCam').onclick = $('bCam3').onclick = camOpen; $('camX').onclick = camDone; $('camS').onclick = camShoot;
+$('camPl').onclick = () => { const p = PH.cam.last; $('cam').hidden = true; phPlace(p, () => { if (PH.cam) { $('cam').hidden = false; $('camV').play().catch(() => {}); $('camS2').textContent = phHas(p) ? '位置と向きを記録' : '位置がまだです'; $('camPl').textContent = phHas(p) ? '位置を直す' : '位置を選ぶ'; $('camPl').classList.toggle('pri', !phHas(p)); } }); };
+$('camMe').onclick = () => phOpen(PH.cam.last, true);
+
+/* ---- 位置と向きを選ぶ: 押した所が立つ所、印の近くからなぞると向き。地図でも 3D でも ---- */
+function phPlace(p, done, later) {
+  if (PH.place) phPlaceEnd(false); if (cutMode) setCutMode(false); if (measMode) measClear(); if (startPick) setStartPick(false); if (selMode) setSel(false); tapClose();
+  const prev = phCur().filter(q => q !== p && phHas(q)).sort((a, b) => Math.abs(a.at - p.at) - Math.abs(b.at - p.at))[0], c = phHas(p) ? p : p.near || prev || null;
+  PH.place = { p, lat: phHas(p) ? p.lat : null, lon: phHas(p) ? p.lon : null, az: p.az, done, turn: null, turnT: 0, hand: false };
+  const own = phHas(p) ? p : p.near, in3 = mesh && (!own || pinInModel(own.lat, own.lon)) && document.body.dataset.tab !== 'map'; showTab(in3 ? 'view' : 'map');
+  if (c && map) map.setView([c.lat, c.lon], Math.max(17, map.getZoom())); else if (map && G) mapFit(L.latLngBounds([G.bb.S, G.bb.W], [G.bb.N, G.bb.E]));
+  mc.classList.add('selecting'); $('p3d').classList.add('picking'); $('phBar').hidden = false; $('phB3').hidden = $('phBm').hidden = !mesh; $('phBi').src = p.th; $('phNo').textContent = later ? 'あとで' : 'やめる'; phPlaceUI(); drawPhotos();
+}
+function phPlaceUI() {
+  const P = PH.place; if (!P) return; const has = isNum(P.lat);
+  $('phBt').textContent = `${P.p.no}番の写真`; $('phBs').textContent = !has ? '撮った所を押してください' : P.az == null ? '印の近くから、撮った向きへなぞってください' : `向き ${phDir(P.az)}　印の近くをなぞると変わります`;
+  $('phOk').disabled = !has; for (const [id, t] of [['phBm', 'map'], ['phB3', 'view']]) $(id).setAttribute('aria-pressed', String(document.body.dataset.tab === t));
+}
+function phPlaceAt(lat, lon) { const P = PH.place; if (!P || performance.now() - P.turnT < 450) return; P.lat = lat; P.lon = lon; P.moved = true; buzz(10); phPlaceUI(); drawPhotos(); }
+function phPlaceEnd(ok) {
+  const P = PH.place; if (!P) return; PH.place = null; mc.classList.remove('selecting'); $('p3d').classList.remove('picking'); $('phBar').hidden = true; if (ctl) ctl.enabled = true; if (map) map.dragging.enable();
+  if (ok && isNum(P.lat)) { const o = { lat: P.lat, lon: P.lon, az: P.az }; if (P.moved) { o.src = 'hand'; o.acc = null; } if (P.hand) o.azSrc = 'hand'; phChange(P.p, o); } else drawPhotos();
+  if (P.done) P.done(ok); else showTab('photo');
+}
+$('phOk').onclick = () => { buzz(8); phPlaceEnd(true); }; $('phNo').onclick = () => phPlaceEnd(false);
+$('phBm').onclick = () => { showTab('map'); phPlaceUI(); }; $('phB3').onclick = () => { showTab('view'); phPlaceUI(); };
+{ const NEAR = 54, turnTo = (dx, dy) => { const P = PH.place; if (Math.hypot(dx, dy) < 12) return; P.az = (Math.atan2(dx, -dy) / RAD + 360) % 360; P.hand = true; P.turned = true; phPlaceUI(); drawPhotos(); };
+  const end = () => { const P = PH.place; if (!P || !P.turn) return; P.turn = null; if (P.turned) P.turnT = performance.now(); P.turned = false; if (ctl) ctl.enabled = true; if (map) map.dragging.enable(); };
+  // 地図
+  if (map) {
+    const at = e => { const r = mc.getBoundingClientRect(), q = map.latLngToContainerPoint([PH.place.lat, PH.place.lon]); return [e.clientX - r.left - q.x, e.clientY - r.top - q.y]; };
+    mc.addEventListener('pointerdown', e => { const P = PH.place; if (!P || !isNum(P.lat) || !e.isPrimary) return; if (Math.hypot(...at(e)) < NEAR) { P.turn = 'map'; map.dragging.disable(); } }, true);
+    addEventListener('pointermove', e => { const P = PH.place; if (P && P.turn === 'map') turnTo(...at(e)); });
+    map.on('click', e => { if (PH.place) phPlaceAt(e.latlng.lat, e.latlng.lng); }); map.on('zoomend', () => drawPhotos(true));
+  }
+  // 3D: 印の足元の高さの水平面で、指の向きを測る
+  const g3 = e => { const P = PH.place, m = pinInModel(P.lat, P.lon), [x, z] = toScene(P.lat, P.lon), y = (m && m.h === m.h ? m.h : 0) * +$('ex').value, r = R.domElement.getBoundingClientRect(), v = new THREE.Vector3((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2, 0.5).unproject(cam).sub(cam.position);
+    const s = new THREE.Vector3(x, y, z).project(cam), px = Math.hypot((s.x + 1) / 2 * r.width + r.left - e.clientX, (1 - s.y) / 2 * r.height + r.top - e.clientY), t = (y - cam.position.y) / v.y; return { px, d: t > 0 ? [cam.position.x + v.x * t - x, cam.position.z + v.z * t - z] : null }; };
+  $('view').addEventListener('pointerdown', e => { const P = PH.place; if (!P || !mesh || !isNum(P.lat) || !pinInModel(P.lat, P.lon) || !e.isPrimary) return; if (g3(e).px < NEAR) { P.turn = '3d'; ctl.enabled = false; } }, true);
+  addEventListener('pointermove', e => { const P = PH.place; if (!P || P.turn !== '3d') return; const q = g3(e); if (q.d && q.px >= 12) { const l = Math.hypot(...q.d); if (l > 0) turnTo(q.d[0] / l * 99, q.d[1] / l * 99); } });
+  addEventListener('pointerup', end, true); addEventListener('pointercancel', end, true); }
+
+/* ---- 印: 丸に番号、向きの三角。同じ所で何枚も撮った時は、丸をずらして線で結ぶ ---- */
+/** a = 印の点(画面や紙の座標、下が +y)。R = 丸の半径。丸の中心の並びを返す */
+function phLayout(a, R) {
+  const c = a.map(p => ({ x: p.x, y: p.y })), m = 2.2 * R;
+  a.forEach((p, i) => { if (a.some((q, j) => j !== i && Math.hypot(p.x - q.x, p.y - q.y) < 1.2 * R)) { const t = (p.az != null ? p.az : i % 2 ? 90 : 270) * RAD; c[i].x += Math.sin(t) * 2.4 * R; c[i].y -= Math.cos(t) * 2.4 * R; } });
+  for (let k = 0; k < 120; k++) { let mv = false; for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) { let dx = c[j].x - c[i].x, dy = c[j].y - c[i].y, d = Math.hypot(dx, dy); if (d >= m - 1e-6) continue; mv = true; if (d < 1e-6) { dx = Math.cos(j * 2.4); dy = Math.sin(j * 2.4); d = 1e-6 + 1; } const s = (m - Math.min(d, m)) / 2 + 0.01 * R, ux = dx / d, uy = dy / d; c[i].x -= ux * s; c[i].y -= uy * s; c[j].x += ux * s; c[j].y += uy * s; } if (!mv) break; }
+  return c;
+}
+const PH_TX = n => n < 10 ? 1.25 : n < 100 ? 1 : 0.72, PH_RED = '#e0201b'; // 番号の高さ(丸の半径に対して)
+/** 紙・絵に印を描く */
+function phSym(g, p, c, R, no, az, col = PH_RED) {
+  g.save(); g.strokeStyle = g.fillStyle = col; g.lineWidth = R * 0.12;
+  if (Math.hypot(c.x - p.x, c.y - p.y) > R * 0.3) { g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(c.x, c.y); g.stroke(); g.beginPath(); g.arc(p.x, p.y, R * 0.2, 0, 7); g.fill(); }
+  g.translate(c.x, c.y); if (az != null) { g.save(); g.rotate(az * RAD); g.beginPath(); g.moveTo(0, -2.05 * R); g.lineTo(0.5 * R, -0.95 * R); g.lineTo(-0.5 * R, -0.95 * R); g.fill(); g.restore(); }
+  g.beginPath(); g.arc(0, 0, R, 0, 7); g.fillStyle = '#fff'; g.fill(); g.stroke(); g.fillStyle = col; g.font = `700 ${PH_TX(no) * R}px Arial,"Noto Sans JP",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(no, 0, PH_TX(no) * R * 0.36); g.restore();
+}
+function phShown() { const P = PH.place; if (!$('cPhS').checked && !P) return []; return phCur().map(p => P && P.p === p ? Object.assign({}, p, { lat: P.lat, lon: P.lon, az: P.az, on: true, ref: p }) : Object.assign({}, p, { ref: p })).filter(phHas); }
+function drawPhotos(mapOnly) {
+  const a = phShown(), RR = 13;
+  if (map) { PH.mks.forEach(m => m.remove()); const pt = a.map(p => { const q = map.latLngToLayerPoint([p.lat, p.lon]); return { x: q.x, y: q.y, az: p.az }; }), c = phLayout(pt, RR);
+    PH.mks = a.map((p, i) => { const dx = c[i].x - pt[i].x, dy = c[i].y - pt[i].y, col = p.on ? '#1f5fe0' : PH_RED, off = Math.hypot(dx, dy) > 4;
+      const m = L.marker([p.lat, p.lon], { interactive: !PH.place, keyboard: false, zIndexOffset: p.on ? 2000 : 1000, icon: L.divIcon({ className: 'mapPin', iconSize: [30, 30], iconAnchor: [15 - dx, 15 - dy],
+        html: `<svg viewBox="-15 -15 30 30" width="30" height="30" style="overflow:visible">${off ? `<path d="M${-dx} ${-dy}L0 0" stroke="${col}" stroke-width="2"/><circle cx="${-dx}" cy="${-dy}" r="3" fill="${col}"/>` : ''}${p.az == null ? '' : `<path d="M0 -27L7 -12H-7Z" fill="${col}" stroke="#fff" stroke-width="1" transform="rotate(${p.az.toFixed(1)})"/>`}<circle r="${RR}" fill="#fff" stroke="${col}" stroke-width="2.2"/><text y="5" text-anchor="middle" font-size="${p.no < 100 ? 14 : 11}" font-weight="700" fill="${col}">${p.no}</text></svg>` }) }).addTo(map);
+      if (!PH.place) m.on('click', () => phOpen(p.ref)); return m; }); }
+  if (mapOnly) return;
+  if (PH.obj) { scene.remove(PH.obj); PH.obj.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); PH.obj = null; }
+  if (!mesh || !scene) return; const b = a.filter(p => pinInModel(p.lat, p.lon)); if (!b.length) return;
+  const e = +$('ex').value, u = spanM * 0.022, pt = b.map(p => { const [x, z] = toScene(p.lat, p.lon); return { x, y: z, az: p.az }; }), c = phLayout(pt, u), g = new THREE.Group();
+  b.forEach((p, i) => { const h = pinInModel(p.lat, p.lon).h, one = new THREE.Group(), dx = (c[i].x - pt[i].x) / u, dz = (c[i].y - pt[i].y) / u, col = p.on ? '#1f5fe0' : PH_RED;
+    one.position.set(pt[i].x, (h === h ? h : 0) * e + spanM * 0.003, pt[i].y); one.userData.photo = p.ref; one.userData.off = [dx, dz];
+    const flat = (P, k) => { const s = new THREE.BufferGeometry(); s.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); const o = new THREE.Mesh(s, new THREE.MeshBasicMaterial({ color: new THREE.Color(col).convertSRGBToLinear(), side: THREE.DoubleSide, depthTest: false, transparent: true, toneMapped: false })); o.renderOrder = k; one.add(o); };
+    const L0 = Math.hypot(dx, dz); if (L0 > 0.3) { const nx = -dz / L0 * 0.09, nz = dx / L0 * 0.09; flat([nx, 0, nz, -nx, 0, -nz, dx + nx, 0, dz + nz, dx + nx, 0, dz + nz, -nx, 0, -nz, dx - nx, 0, dz - nz], 9); }
+    if (p.az != null) { const t = p.az * RAD, s = Math.sin(t), k = -Math.cos(t), q = (f, w) => [dx + s * f - k * w, 0, dz + k * f + s * w]; flat([...q(2.3, 0), ...q(0.9, 0.6), ...q(0.9, -0.6)], 10); }
+    const cv = document.createElement('canvas'); cv.width = cv.height = 96; phSym(cv.getContext('2d'), { x: 48, y: 48 }, { x: 48, y: 48 }, 42, p.no, null, col);
+    const tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false, transparent: true, toneMapped: false })); sp.scale.setScalar(2.28); sp.position.set(dx, 0, dz); sp.renderOrder = 11; one.add(sp); g.add(one); });
+  g.traverse(o => { o.userData.noClip = true; }); PH.obj = g; scene.add(g);
+}
+function phNear3D(cx, cy, tol = 20) {
+  if (!PH.obj) return null; const r = R.domElement.getBoundingClientRect(), v = new THREE.Vector3(); let best = null, bd = tol;
+  for (const o of PH.obj.children) { v.set(o.userData.off[0], 0, o.userData.off[1]).multiplyScalar(o.scale.x).add(o.position).project(cam); if (v.z > 1) continue; const d = Math.hypot((v.x + 1) / 2 * r.width + r.left - cx, (1 - v.y) / 2 * r.height + r.top - cy); if (d < bd) { bd = d; best = o.userData.photo; } }
+  return best;
+}
+
+/* ---- 写真1枚を開く ---- */
+async function phOpen(p, fromCam) {
+  tapClose(); PH.view = p; $('phV').hidden = false; const a = phCur(), i = a.indexOf(p); $('phPrev').disabled = i <= 0; $('phNext').disabled = i < 0 || i >= a.length - 1; $('phPrev').hidden = $('phNext').hidden = !!fromCam;
+  $('phVt').textContent = `${p.no}番`; $('phVd').textContent = phDate(p.at); $('phMemo').value = p.memo || '';
+  $('phVp').textContent = `位置: ${!phHas(p) ? 'まだ選んでいません' : p.src === 'hand' ? '手で選んだ所' : `${p.src === 'exif' ? '写真の記録' : 'GPS'}${p.acc ? `（±${p.acc} m）` : ''}`}　向き: ${phDir(p.az)}`;
+  $('phVl').lastChild.textContent = phHas(p) ? '位置と向きを直す' : '位置と向きを選ぶ'; $('phVl').classList.toggle('pri', !phHas(p));
+  const im = $('phVi'); if (im.src.startsWith('blob:')) URL.revokeObjectURL(im.src); im.src = p.th;
+  if (fromCam) $('phMemo').focus();
+  try { const b = await IDB.get('ph:' + p.id); if (PH.view === p && b) im.src = URL.createObjectURL(new Blob([b], { type: 'image/jpeg' })); } catch (e) {}
+}
+async function phMemoKeep() { const p = PH.view, v = $('phMemo').value.trim(); if (p && v !== (p.memo || '')) await phChange(p, { memo: v }); }
+function phShut() { phMemoKeep(); const im = $('phVi'); if (im.src.startsWith('blob:')) URL.revokeObjectURL(im.src); im.removeAttribute('src'); $('phV').hidden = true; PH.view = null; }
+$('phMemo').onchange = phMemoKeep; $('phVx').onclick = $('phVo').onclick = phShut;
+for (const [id, d] of [['phPrev', -1], ['phNext', 1]]) $(id).onclick = async () => { await phMemoKeep(); const a = phCur(), q = a[a.indexOf(PH.view) + d]; if (q) phOpen(q); };
+$('phVl').onclick = () => { const p = PH.view, c = !!PH.cam, tab = document.body.dataset.tab; phShut(); if (c) $('cam').hidden = true; phPlace(p, () => { if (PH.cam) $('cam').hidden = false; else { showTab(tab); if (tab === 'photo') phOpen(p); } }); };
+$('phVs').onclick = async () => { const p = PH.view; await phMemoKeep(); try { await phOut(`${phFile(phName())}_${p.no}.jpg`, [jpegExif(await IDB.get('ph:' + p.id), p)], 'image/jpeg'); } catch (e) { phMsg('送れませんでした'); } };
+$('phVr').onclick = () => { const p = PH.view; if (!confirm(`${p.no}番の写真を消しますか？`)) return; $('phMemo').value = p.memo || ''; phShut(); phDel(p); };
+
+/* ---- 一覧の画面 ---- */
+/** 「1,3,5-8」を番号の組にする。空なら null(全部) */
+function phParse(s) {
+  s = s.normalize('NFKC').replace(/[〜~―－ー–—]/g, '-').trim(); if (!s) return null;
+  const o = new Set(), have = phCur().map(p => p.no);
+  for (const t of s.split(/[^\d-]+/)) { const m = t.match(/^(\d+)(?:-(\d+))?$/); if (!m) continue; const a = +m[1], b = m[2] ? +m[2] : a; for (const n of have) if (n >= Math.min(a, b) && n <= Math.max(a, b)) o.add(n); }
+  return o;
+}
+function phFmt(set) {
+  const a = [...set].sort((x, y) => x - y), o = [];
+  for (let i = 0; i < a.length;) { let j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++; o.push(j - i > 1 ? `${a[i]}-${a[j]}` : a.slice(i, j + 1).join(',')); i = j + 1; }
+  return o.join(',');
+}
+const phSel = () => PH.pick ? phCur().filter(p => PH.pick.has(p.no)) : phCur();
+function phCell(p, a) {
+  const d = document.createElement('div'), b = document.createElement('button'), im = document.createElement('img'), n = document.createElement('b'); d.className = 'pt' + (PH.pick && !PH.pick.has(p.no) ? ' off' : '');
+  b.type = 'button'; b.setAttribute('aria-label', `${p.no}番を開く`); im.src = p.th; im.alt = ''; n.textContent = p.no; b.append(im, n); b.onclick = () => phOpen(p);
+  if (!phHas(p)) { const w = document.createElement('i'); w.textContent = '位置なし'; b.appendChild(w); }
+  const l = document.createElement('label'), c = document.createElement('input'), t = document.createElement('span'); c.type = 'checkbox'; c.checked = !PH.pick || PH.pick.has(p.no); c.setAttribute('aria-label', `${p.no}番を出す`); t.textContent = p.memo || phDate(p.at).slice(5);
+  c.onchange = () => { const q = PH.pick || new Set(a.map(p => p.no)); if (c.checked) q.add(p.no); else q.delete(p.no); PH.pick = q.size === a.length ? null : q; phUI(); };
+  l.append(c, t); d.append(b, l); return d;
+}
+function phUI() {
+  const a = phCur(), s = $('phSet');
+  s.replaceChildren(...PH.sets.map(q => { const o = document.createElement('option'); o.value = q.id; o.textContent = q.name; return o; })); s.value = PH.cur || ''; s.hidden = $('phRen').hidden = !PH.sets.length;
+  $('phGrid').replaceChildren(...a.map(p => phCell(p, a)));
+  if (document.activeElement !== $('phPick')) $('phPick').value = PH.pick ? phFmt(PH.pick) : '';
+  const n = a.filter(phNeed).length, sel = phSel(), u = sel.filter(p => !phHas(p)).length, pl = a.some(phHas);
+  $('phBk').hidden = !n; document.querySelector('nav.tabs [data-t=photo]').classList.toggle('dot', n > 0); $('phBkT').textContent = `控えを取っていない写真が ${n}枚あります`; $('phOutBox').hidden = !a.length;
+  $('phNum').textContent = a.length ? `${PH.pick ? `${a.length}枚のうち ${sel.length}枚` : `${a.length}枚 全部`}を出します${u ? `（位置のない ${u}枚は位置図に入りません）` : ''}` : '';
+  $('bPhList').disabled = !sel.length; $('bPhMap').disabled = u === sel.length;
+  $('cPh').disabled = !pl; $('phNote').textContent = pl ? `（${sel.length - u}枚）` : '（位置のある写真がまだありません）'; pinDxfOn();
+}
+$('phPick').oninput = () => { const q = phParse($('phPick').value); PH.pick = q && q.size < phCur().length ? q : null; phUI(); }; $('phPick').onblur = () => setTimeout(phUI, 0);
+$('phSet').onchange = () => { PH.cur = $('phSet').value; PH.pick = null; phSets().catch(() => {}); phUI(); drawPhotos(); };
+$('phNew').onclick = () => { const n = prompt('現場の名前', ''); if (n != null) phNewSet(n.trim().slice(0, 40)); };
+$('phRen').onclick = () => { const s = PH.sets.find(q => q.id === PH.cur), n = s && prompt('現場の名前', s.name); if (n && n.trim()) { s.name = n.trim().slice(0, 40); phSets().catch(() => {}); phUI(); } };
+$('cPhS').onchange = () => drawPhotos();
+$('phDelAll').onclick = async () => {
+  const a = phCur(), s = PH.sets.find(q => q.id === PH.cur); if (!s) return; const n = a.filter(phNeed).length;
+  if (!confirm(`「${s.name}」の写真 ${a.length}枚を、この端末から消しますか？${n ? `\n控えを取っていない写真が ${n}枚あります。` : ''}`)) return;
+  for (const p of a) await phDel(p); PH.sets = PH.sets.filter(q => q !== s); PH.cur = PH.sets.length ? PH.sets[0].id : null; PH.pick = null; phSets().catch(() => {}); phUI(); drawPhotos();
+};
+
+/* ---- 写真を読み込む: 写真に記録された位置・向き・日時があれば使う ---- */
+function exifRead(buf) {
+  const v = new DataView(buf), o = {};
+  try {
+    if (v.getUint16(0) !== 0xffd8) return o;
+    for (let i = 2; i < v.byteLength - 10 && v.getUint8(i) === 0xff && v.getUint8(i + 1) !== 0xda; i += 2 + v.getUint16(i + 2)) {
+      if (v.getUint8(i + 1) !== 0xe1 || v.getUint32(i + 4) !== 0x45786966) continue;
+      const T = i + 10, le = v.getUint16(T) === 0x4949, u2 = p => v.getUint16(p, le), u4 = p => v.getUint32(p, le);
+      const dir = at => {
+        const m = {}, c = u2(T + at);
+        for (let q = 0; q < c; q++) {
+          const e = T + at + 2 + q * 12, ty = u2(e + 2), cn = u4(e + 4), sz = [0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8][ty] * cn, p = sz > 4 ? T + u4(e + 8) : e + 8;
+          m[u2(e)] = ty === 2 ? String.fromCharCode(...new Uint8Array(buf, p, cn)).replace(/\0.*$/, '') : ty === 5 ? Array.from({ length: cn }, (_, z) => u4(p + z * 8) / u4(p + z * 8 + 4)) : ty === 4 ? u4(p) : ty === 3 ? u2(p) : null;
+        }
+        return m;
+      };
+      const d0 = dir(u4(T + 4)), ex = d0[0x8769] ? dir(d0[0x8769]) : {}, gp = d0[0x8825] ? dir(d0[0x8825]) : {}, dt = (ex[0x9003] || d0[0x132] || '').match(/(\d+):(\d+):(\d+) (\d+):(\d+):(\d+)/), deg = a => a[0] + a[1] / 60 + a[2] / 3600;
+      if (dt) o.at = +new Date(+dt[1], dt[2] - 1, +dt[3], +dt[4], +dt[5], +dt[6]);
+      if (gp[2] && gp[4]) { const la = deg(gp[2]) * (gp[1] === 'S' ? -1 : 1), lo = deg(gp[4]) * (gp[3] === 'W' ? -1 : 1); if (isNum(la) && isNum(lo) && (la || lo)) { o.lat = la; o.lon = lo; o.src = 'exif'; if (gp[31] && isNum(gp[31][0])) o.acc = Math.round(gp[31][0]); } }
+      if (gp[17] && isNum(gp[17][0])) { o.az = gp[17][0] % 360; if (gp[16] === 'M' && o.lat != null) o.az = (o.az - magDecl(o.lat, o.lon) + 360) % 360; o.azSrc = 'exif'; }
+    }
+  } catch (e) {}
+  return o;
+}
+async function phImport(files) {
+  let ok = 0, ng = 0, np = 0; const a = [];
+  for (const f of files) { let x = {}; try { x = exifRead(await f.slice(0, 400000).arrayBuffer()); } catch (e) {} a.push([f, Object.assign({ at: f.lastModified || Date.now() }, x)]); }
+  a.sort((p, q) => p[1].at - q[1].at); // 撮った順に番号を付ける
+  for (const [f, m] of a) { phMsg(`読み込んでいます ${ok + ng + 1}/${a.length}`, 60000); try { const b = await createImageBitmap(f), p = await phAdd(b, b.width, b.height, m); if (b.close) b.close(); ok++; if (!phHas(p)) np++; } catch (e) { ng++; } }
+  phMsg(`${ok}枚を入れました${np ? `。${np}枚は位置の記録がないので、写真を開いて選んでください` : ''}${ng ? `。${ng}枚は読めませんでした` : ''}`, 7000);
+}
+$('bPhIn').onclick = () => { $('fPh').value = ''; $('fPh').click(); }; $('fPh').onchange = () => { if ($('fPh').files.length) phImport([...$('fPh').files]); };
+
+/* ---- 渡す JPEG に、位置・向き・日時を埋め込む(ほかのソフトや写真位置図の道具でも読める) ---- */
+/** 元からある記録(Exif)だけを外す。絵には触らない */
+function jpegBare(buf) {
+  const v = new DataView(buf), keep = [new Uint8Array(buf, 0, 2)]; let i = 2;
+  while (i < v.byteLength - 4 && v.getUint8(i) === 0xff && v.getUint8(i + 1) !== 0xda) { const n = v.getUint16(i + 2) + 2; if (!(v.getUint8(i + 1) === 0xe1 && v.getUint32(i + 4) === 0x45786966)) keep.push(new Uint8Array(buf, i, n)); i += n; }
+  keep.push(new Uint8Array(buf, i)); return keep;
+}
+function jpegExif(buf, p) {
+  const te = s => new TextEncoder().encode(s + '\0'), lg = x => { const o = new DataView(new ArrayBuffer(4)); o.setUint32(0, x); return new Uint8Array(o.buffer); };
+  const rat = (...a) => { const o = new DataView(new ArrayBuffer(a.length * 8)); a.forEach(([x, k], i) => { o.setUint32(i * 8, Math.round(x * k)); o.setUint32(i * 8 + 4, k); }); return new Uint8Array(o.buffer); };
+  const dms = x => { x = Math.abs(x); const d = Math.floor(x), m = Math.floor((x - d) * 60); return rat([d, 1], [m, 1], [(x - d - m / 60) * 3600, 100000]); }, dt = te(phDate(p.at, true).replace(/\//g, ':'));
+  const size = l => 2 + l.length * 12 + 4, ext = l => l.reduce((s, e) => s + (e[3].length > 4 ? e[3].length + e[3].length % 2 : 0), 0);
+  const I = [[0x0112, 3, 1, new Uint8Array([0, 1])], [0x0132, 2, 20, dt], [0x8769, 4, 1, lg(0)]], X = [[0x9003, 2, 20, dt], [0x9004, 2, 20, dt]], P = [];
+  if (phHas(p)) P.push([1, 2, 2, te(p.lat < 0 ? 'S' : 'N')], [2, 5, 3, dms(p.lat)], [3, 2, 2, te(p.lon < 0 ? 'W' : 'E')], [4, 5, 3, dms(p.lon)]);
+  if (p.az != null) P.push([16, 2, 2, te('T')], [17, 5, 1, rat([p.az, 100])]);
+  if (p.acc) P.push([31, 5, 1, rat([p.acc, 1])]);
+  if (P.length) I.push([0x8825, 4, 1, lg(0)]);
+  const a0 = 8, a1 = a0 + size(I) + ext(I), a2 = a1 + size(X) + ext(X), n = a2 + (P.length ? size(P) + ext(P) : 0); I[2][3] = lg(a1); if (P.length) I[3][3] = lg(a2);
+  const b = new Uint8Array(n), v = new DataView(b.buffer); b.set([0x4d, 0x4d, 0, 42, 0, 0, 0, 8]);
+  const put = (l, at) => { v.setUint16(at, l.length); let q = at + size(l); l.forEach(([t, ty, c, d], i) => { const e = at + 2 + i * 12; v.setUint16(e, t); v.setUint16(e + 2, ty); v.setUint32(e + 4, c); if (d.length > 4) { v.setUint32(e + 8, q); b.set(d, q); q += d.length + d.length % 2; } else b.set(d, e + 8); }); };
+  put(I, a0); put(X, a1); if (P.length) put(P, a2);
+  const [soi, ...rest] = jpegBare(buf); return new Blob([soi, new Uint8Array([0xff, 0xe1, (n + 8) >> 8, (n + 8) & 255, 0x45, 0x78, 0x69, 0x66, 0, 0]), b, ...rest], { type: 'image/jpeg' });
+}
+
+/* ---- 控え: 写真と記録を1つの ZIP に。同じアプリで元に戻せる。中の写真はふつうの JPEG ---- */
+const CRC = (() => {
+  const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return b => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = t[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+})();
+function zipMake(files) {
+  const parts = [], cen = [], d = new Date(), tm = d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1, dy = (d.getFullYear() - 1980) << 9 | (d.getMonth() + 1) << 5 | d.getDate(); let off = 0;
+  for (const [name, b] of files) {
+    const n = new TextEncoder().encode(name), c = CRC(b), h = new DataView(new ArrayBuffer(30)), q = new DataView(new ArrayBuffer(46)); h.setUint32(0, 0x504b0304); q.setUint32(0, 0x504b0102); q.setUint16(4, 20, true);
+    for (const [v, o] of [[h, 4], [q, 6]]) { v.setUint16(o, 20, true); v.setUint16(o + 2, 0x800, true); v.setUint16(o + 6, tm, true); v.setUint16(o + 8, dy, true); v.setUint32(o + 10, c, true); v.setUint32(o + 14, b.length, true); v.setUint32(o + 18, b.length, true); v.setUint16(o + 22, n.length, true); }
+    q.setUint32(42, off, true); parts.push(h.buffer, n, b); cen.push(q.buffer, n); off += 30 + n.length + b.length;
+  }
+  const e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x504b0506); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cen.reduce((s, x) => s + x.byteLength, 0), true); e.setUint32(16, off, true);
+  return [...parts, ...cen, e.buffer];
+}
+async function zipRead(f) {
+  const tail = new DataView(await f.slice(Math.max(0, f.size - 66000)).arrayBuffer()); let i = tail.byteLength - 22; while (i >= 0 && tail.getUint32(i) !== 0x504b0506) i--; if (i < 0) throw new Error('zip');
+  const n = tail.getUint16(i + 10, true), cs = tail.getUint32(i + 12, true), co = tail.getUint32(i + 16, true), c = new DataView(await f.slice(co, co + cs).arrayBuffer()), m = new Map(); let q = 0;
+  for (let k = 0; k < n; k++) {
+    const me = c.getUint16(q + 10, true), sz = c.getUint32(q + 20, true), nl = c.getUint16(q + 28, true), at = c.getUint32(q + 42, true), nm = new TextDecoder().decode(new Uint8Array(c.buffer, q + 46, nl)).split('/').pop();
+    m.set(nm, async () => { const h = new DataView(await f.slice(at, at + 30).arrayBuffer()), s = at + 30 + h.getUint16(26, true) + h.getUint16(28, true), b = f.slice(s, s + sz); return me === 8 ? new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer() : b.arrayBuffer(); });
+    q += 46 + nl + c.getUint16(q + 30, true) + c.getUint16(q + 32, true);
+  }
+  return m;
+}
+/** 出す: スマホは共有の画面(ファイルに保存・LINE など)、パソコンはダウンロード。やめた時は false */
+async function phOut(name, parts, type) {
+  const f = new File(parts, name, { type }), share = () => navigator.share({ files: [f] });
+  if (LITE && navigator.canShare && navigator.canShare({ files: [f] })) {
+    try { await share(); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+    return new Promise(r => { // 作るのに時間がかかると、もう一度押さないと共有の画面が開かない
+      $('phGoT').textContent = name; $('phGo').hidden = false; $('phGoNo').onclick = () => { $('phGo').hidden = true; r(false); };
+      $('phGoOk').onclick = async () => { $('phGo').hidden = true; try { await share(); r(true); } catch (x) { r(false); } }; });
+  }
+  save(name, [f], type); phMsg(`${name} を保存しました`); return true;
+}
+async function phBackup() {
+  const a = phCur(), s = PH.sets.find(q => q.id === PH.cur), now = Date.now(), files = [], mod = a.map(p => p.mod); if (!a.length) return null;
+  for (const p of a) { const b = await IDB.get('ph:' + p.id); if (!b) throw new Error('ph'); files.push([`${String(p.no).padStart(3, '0')}_${p.id}.jpg`, new Uint8Array(await jpegExif(b, p).arrayBuffer())]); }
+  files.push(['photos.json', new TextEncoder().encode(JSON.stringify({ app: 'chikei3d-photo', v: 1, set: s, list: a.map(p => Object.assign({}, p, { bk: now })) }))]);
+  return { now, a, mod, parts: zipMake(files), name: `${phFile(s.name)}_写真の控え_${stamp()}.zip` };
+}
+const phBusy = async (b, fn) => {
+  const s = [...b.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()) || b, t = s.textContent; b.disabled = true; s.textContent = '作成中…'; await new Promise(r => setTimeout(r, 30));
+  try { await fn(); } catch (e) { phMsg('作れませんでした。もう一度押してください', 6000); } finally { s.textContent = t; b.disabled = false; phUI(); }
+};
+$('bPhBk').onclick = $('bPhBk2').onclick = e => phBusy(e.currentTarget, async () => { const k = await phBackup(); if (k && await phOut(k.name, k.parts, 'application/zip')) for (const p of k.a) { p.bk = k.now; await phKeep(p); } });
+async function phRestore(f) {
+  let J = null; const m = await zipRead(f).catch(() => null); try { J = JSON.parse(new TextDecoder().decode(await m.get('photos.json')())); } catch (e) {}
+  if (!J || J.app !== 'chikei3d-photo' || !Array.isArray(J.list)) { phMsg('写真の控えのファイルではありません', 6000); return 0; }
+  const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', num = v => isNum(v) ? v : null, S = J.set || {}, sid = /^\w{1,30}$/.test(S.id) ? S.id : 's' + Date.now().toString(36);
+  if (!PH.sets.some(q => q.id === sid)) PH.sets.unshift({ id: sid, name: str(S.name, 40) || '現場', at: num(S.at) || Date.now() });
+  let n = 0; const byId = new Map([...m.keys()].map(k => [(k.match(/^\d+_(\w+)\.jpg$/) || [])[1], k]));
+  for (const r of J.list) {
+    if (!r || !/^\w{1,30}$/.test(r.id) || !byId.has(r.id)) continue; const o = PH.list.find(q => q.id === r.id); if (o && o.mod >= r.mod) continue; // 端末の方が新しければ、そのまま
+    const ll = isNum(r.lat) && isNum(r.lon) && Math.abs(r.lat) <= 90 && Math.abs(r.lon) <= 180;
+    const p = { id: r.id, set: sid, no: Math.max(1, Math.min(9999, Math.round(num(r.no) || 1))), at: num(r.at) || Date.now(), w: num(r.w), h: num(r.h), lat: ll ? r.lat : null, lon: ll ? r.lon : null, acc: num(r.acc), src: str(r.src, 8), az: num(r.az), azSrc: str(r.azSrc, 8), memo: str(r.memo, 2000), th: /^data:image\/jpeg;base64,[\w+/=]+$/.test(r.th) ? r.th : '', mod: num(r.mod) || Date.now(), bk: num(r.bk) || 0 };
+    await IDB.put('ph:' + p.id, await new Blob(jpegBare(await m.get(byId.get(r.id))())).arrayBuffer()); await phKeep(p); PH.list = PH.list.filter(q => q.id !== p.id).concat(p); n++;
+  }
+  PH.cur = sid; PH.pick = null; await phSets(); phUI(); drawPhotos(); phMsg(n ? `${n}枚を戻しました` : '全部、もう入っています', 6000); return n;
+}
+$('bPhRe').onclick = () => { $('fPhRe').value = ''; $('fPhRe').click(); }; $('fPhRe').onchange = () => { const f = $('fPhRe').files[0]; if (f) phRestore(f).catch(() => phMsg('戻せませんでした', 6000)); };
+
+/* ---- PDF: 絵にしたページを並べる(日本語の字形を選ばない) ---- */
+async function pdfMake(pages) { // pages = [{ c: canvas, w, h(mm) }]
+  const en = s => new TextEncoder().encode(s), out = [], at = []; let n = 0; const add = b => { out.push(b); n += b.length; }, obj = (i, ...b) => { at[i] = n; add(en(`${i} 0 obj\n`)); b.forEach(x => add(typeof x === 'string' ? en(x) : x)); add(en('\nendobj\n')); };
+  add(en('%PDF-1.4\n')); const id = i => 3 + i * 3; obj(1, '<</Type/Catalog/Pages 2 0 R>>'); obj(2, `<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_, i) => id(i) + ' 0 R').join(' ')}]>>`);
+  for (let i = 0; i < pages.length; i++) {
+    const { c, w, h } = pages[i], j = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9))).arrayBuffer()), W = (w / 25.4 * 72).toFixed(2), H = (h / 25.4 * 72).toFixed(2), q = `q ${W} 0 0 ${H} 0 0 cm /I Do Q`, k = id(i), iw = c.width, ih = c.height; c.width = c.height = 0;
+    obj(k, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I ${k + 1} 0 R>>>>/Contents ${k + 2} 0 R>>`);
+    obj(k + 1, `<</Type/XObject/Subtype/Image/Width ${iw}/Height ${ih}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`, j, '\nendstream'); obj(k + 2, `<</Length ${q.length}>>\nstream\n${q}\nendstream`);
+  }
+  const x = n, N = 3 + pages.length * 3; add(en(`xref\n0 ${N}\n0000000000 65535 f \n` + Array.from({ length: N - 1 }, (_, i) => String(at[i + 1]).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF\n`)); return out;
+}
+const PMM = 200 / 25.4, PFN = '"Noto Sans JP","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif'; // 紙 1mm = 7.87px(200dpi)
+const phPage = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w * PMM); c.height = Math.round(h * PMM); const g = c.getContext('2d'); g.scale(PMM, PMM); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#1f1f1f'; return { c, g, w, h }; };
+const phFont = (g, mm, b) => { g.font = `${b ? 700 : 400} ${mm}px ${PFN}`; };
+function phWrap(g, s, w, max) {
+  const o = []; for (const l of s.split(/\r?\n/)) { let t = ''; for (const ch of l) { if (t && g.measureText(t + ch).width > w) { o.push(t); t = ''; } t += ch; } o.push(t); }
+  if (o.length > max) { o.length = max; o[max - 1] = o[max - 1].replace(/.$/u, '') + '…'; } return o;
+}
+const phD8 = p => p.az == null ? '' : DIR8[Math.round(p.az / 45) % 8];
+async function phListPages(a, per) {
+  const pages = [], N = Math.ceil(a.length / per), big = per === 3;
+  for (let k = 0; k < N; k++) {
+    const P = phPage(210, 297), g = P.g; phFont(g, 5, true); g.fillText(`${phName()}　写真一覧`, 15, 17); phFont(g, 3.6); g.textAlign = 'center'; g.fillText(`- ${k + 1} -`, 105, 289); g.textAlign = 'left';
+    for (let i = 0; i < per && k * per + i < a.length; i++) {
+      const p = a[k * per + i], bx = big ? 15 : 15 + (i % 2) * 91.5, by = 22 + (big ? i : Math.floor(i / 2)) * 87, pw = big ? 108 : 88.5, ph = big ? 84 : 59, tx = big ? bx + pw : bx, ty = big ? by : by + ph, tw = big ? 72 : pw, th = big ? 84 : 25, R = big ? 5 : 3.2;
+      g.fillStyle = '#f4f4f4'; g.fillRect(bx, by, pw, ph); const b = await IDB.get('ph:' + p.id);
+      if (b) { const m = await createImageBitmap(new Blob([b], { type: 'image/jpeg' })), s = Math.min((pw - 2) / m.width, (ph - 2) / m.height); g.drawImage(m, bx + (pw - m.width * s) / 2, by + (ph - m.height * s) / 2, m.width * s, m.height * s); if (m.close) m.close(); }
+      g.strokeStyle = '#555'; g.lineWidth = 0.2; g.strokeRect(bx, by, pw, ph); g.strokeRect(tx, ty, tw, th); const o = { x: tx + 3 + R, y: ty + 3 + R }; phSym(g, o, o, R, p.no, null); g.fillStyle = '#1f1f1f'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      if (big) { phFont(g, 3.4); g.fillText(phDate(p.at), tx + 17, ty + 7.4); g.fillText(`撮影方向 ${phD8(p) || '—'}`, tx + 17, ty + 12.6); g.beginPath(); g.moveTo(tx, ty + 17); g.lineTo(tx + tw, ty + 17); g.stroke(); phFont(g, 3.8); phWrap(g, p.memo || '', tw - 6, 11).forEach((l, q) => g.fillText(l, tx + 3, ty + 23.5 + q * 5.6)); }
+      else { phFont(g, 2.9); g.fillText(`${phDate(p.at)}　${phD8(p)}`, tx + 12, ty + 7.2); phFont(g, 3.2); phWrap(g, p.memo || '', tw - 6, 3).forEach((l, q) => g.fillText(l, tx + 3, ty + 14 + q * 4.6)); }
+    }
+    pages.push(P);
+  }
+  return pages;
+}
+/** 写真位置図: 真北が上。縮尺は紙の上でそのとおりになる */
+async function phMapPage(a, size, bg) {
+  const Z = 18, mid = a.reduce((s, p) => s + p.lat, 0) / a.length, mpp = mPerPx(mid, Z), xs = a.map(p => lon2px(p.lon, Z)), ys = a.map(p => lat2py(p.lat, Z)), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const big = size === 'A3', LS = x1 - x0 >= (y1 - y0) * 0.9, [pw, ph] = big ? (LS ? [420, 297] : [297, 420]) : (LS ? [297, 210] : [210, 297]), RS = big ? 5 : 3.5, mg = 10, fw = pw - mg * 2, fh = ph - mg * 2 - 16, pad = RS * 6;
+  const need = Math.max((x1 - x0) * mpp / (fw - pad * 2), (y1 - y0) * mpp / (fh - pad * 2)) * 1000, S0 = [500, 1000, 1500, 2000, 2500, 3000, 5000, 10000, 15000, 20000, 25000, 50000, 100000, 200000, 500000].find(s => s >= need) || Math.ceil(need / 1e5) * 1e5;
+  const k = mpp / (S0 / 1000), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, X = v => mg + fw / 2 + (v - cx) * k, Y = v => mg + fh / 2 + (v - cy) * k, P = phPage(pw, ph), g = P.g; let src = '国土地理院（地理院タイル）', warn = '';
+  g.save(); g.beginPath(); g.rect(mg, mg, fw, fh); g.clip();
+  const tiles = async () => {
+    let z = 18, ok = 0; while (z > 5 && k * 2 ** (18 - z) * PMM < 1) z--; const T = 256 * 2 ** (18 - z), rg = (c, l) => [Math.floor((c - l / 2 / k) / T), Math.floor((c + l / 2 / k) / T)], [ax, bx] = rg(cx, fw), [ay, by] = rg(cy, fh), job = [];
+    for (let ty = ay; ty <= by; ty++) for (let tx = ax; tx <= bx; tx++) job.push(async () => { try { const m = await fetchTile(`${GSI}${bg === 'photo' ? 'seamlessphoto' : 'std'}/${z}/${tx}/${ty}.${bg === 'photo' ? 'jpg' : 'png'}`); if (!m) return; g.drawImage(m, X(tx * T), Y(ty * T), T * k + 0.05, T * k + 0.05); ok++; if (m.close) m.close(); } catch (e) {} });
+    await pool(job, 6, () => {}); return ok;
+  };
+  if (bg !== 'cont' && !(await tiles())) { bg = G ? 'cont' : ''; warn = G ? '地図を取れなかったので、下地を作った地形の等高線にしました' : '地図を取れなかったので、下地は白紙です'; }
+  if (bg === 'cont' && !G) { bg = 'map'; warn = (await tiles()) ? '地形をまだ作っていないので、下地を地図にしました' : '地図を取れなかったので、下地は白紙です'; }
+  if (bg === 'photo') { g.fillStyle = '#ffffff30'; g.fillRect(mg, mg, fw, fh); }
+  if (bg === 'cont' && G) {
+    const iv = S0 <= 1000 ? 1 : S0 <= 2500 ? 2 : S0 <= 5000 ? 5 : 10, C = contourSet(iv), f = 2 ** (18 - G.z), nx = G.nx, gx = i => X((G.px0 + G.ci(i) + 0.5) * f), gy = j => Y((G.py0 + G.cj(j) + 0.5) * f); g.strokeStyle = '#8a6a45'; src = '国土地理院（標高タイル）';
+    for (const ix of [false, true]) { g.lineWidth = ix ? 0.3 : 0.12; g.beginPath();
+      C.lv.forEach((L, n) => { if (isIndex(L, iv) !== ix) return; const s = C.segs[n]; for (let q = 0; q < s.length; q++) { const e = s[q], a0 = e >> 1, b0 = (e & 1) ? a0 + nx : a0 + 1, t = (L - C.hg[a0]) / (C.hg[b0] - C.hg[a0]), i = a0 % nx, j = (a0 - i) / nx, x = e & 1 ? gx(i) : gx(i) + t * (gx(i + 1) - gx(i)), y = e & 1 ? gy(j) + t * (gy(j + 1) - gy(j)) : gy(j); if (q % 2) g.lineTo(x, y); else g.moveTo(x, y); } }); g.stroke(); }
+  }
+  const pt = a.map(p => ({ x: X(lon2px(p.lon, Z)), y: Y(lat2py(p.lat, Z)), az: p.az })), c = phLayout(pt, RS); pt.forEach((q, i) => phSym(g, q, c[i], RS, a[i].no, a[i].az)); g.restore();
+  g.strokeStyle = '#333'; g.lineWidth = 0.3; g.strokeRect(mg, mg, fw, fh);
+  { const x = mg + fw - 12, y = mg + 13; g.fillStyle = '#ffffffd9'; g.beginPath(); g.arc(x, y - 1, 9.5, 0, 7); g.fill(); g.fillStyle = '#1f1f1f'; g.beginPath(); g.moveTo(x, y - 4); g.lineTo(x + 2.2, y + 6); g.lineTo(x, y + 4); g.lineTo(x - 2.2, y + 6); g.fill(); phFont(g, 3.6, true); g.textAlign = 'center'; g.fillText('N', x, y - 5); }
+  const by = mg + fh, u = [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].filter(v => v / S0 * 1000 <= 45).pop() || 5, bl = u / S0 * 1000, bx = mg + fw - bl;
+  g.textAlign = 'left'; phFont(g, 5.5, true); g.fillText(`${phName()}　写真位置図`, mg, by + 8); phFont(g, 2.8); g.fillStyle = '#555'; g.fillText(`出典: ${src}を加工して作成`, mg, by + 13.5); g.fillStyle = '#1f1f1f'; g.textAlign = 'right'; phFont(g, 3.6); g.fillText(`縮尺 1:${fmt(S0)}（${size}）　${phDate(Date.now()).slice(0, 10)}`, mg + fw, by + 6.5);
+  g.lineWidth = 0.3; g.strokeRect(bx, by + 10.5, bl, 1.4); g.fillRect(bx, by + 10.5, bl / 2, 1.4); phFont(g, 2.8); g.fillText(`${u} m`, bx - 1.5, by + 12.2); g.textAlign = 'left';
+  return { P, warn, sc: S0, pt, c, frame: [mg, mg, fw, fh] };
+}
+$('bPhList').onclick = e => phBusy(e.currentTarget, async () => { await phOut(`${phFile(phName())}_写真一覧_${stamp()}.pdf`, await pdfMake(await phListPages(phSel(), +$('phPer').value)), 'application/pdf'); });
+$('bPhMap').onclick = e => phBusy(e.currentTarget, async () => { const r = await phMapPage(phSel().filter(phHas), $('phSize').value, $('phBg').value); if (r.warn) phMsg(r.warn, 7000); await phOut(`${phFile(phName())}_写真位置図_${stamp()}.pdf`, await pdfMake([r.P]), 'application/pdf'); });
+
+/* ---- DXF: 番号の丸と矢印。大きさは紙の上で半径 5mm(縮尺は選ぶ) ---- */
+const PH_LAYERS = [['PHOTO', 1], ['PHOTO_TXT', 1]], phOn = () => $('cPh').checked && phSel().some(phHas);
+function phDxf(zone, f, dp, dz) {
+  if (!phOn()) return ''; const a = phSel().filter(phHas), Rm = 5 * +$('phScale').value / 1000, out = [];
+  // 図面の上の向き: 撮った向きへ 10m 進んだ点も座標に直して、2点から出す(真北と座標の北のずれが入る)
+  const pt = a.map(p => {
+    const [X, Y] = bl2xy(p.lat, p.lon, zone), t = (p.az || 0) * RAD, s = Math.sin(p.lat * RAD), W = Math.sqrt(1 - 0.0066943800229 * s * s), M = 6378137 * (1 - 0.0066943800229) / W ** 3, N = 6378137 / W, [X2, Y2] = bl2xy(p.lat + Math.cos(t) * 10 / M / RAD, p.lon + Math.sin(t) * 10 / (N * Math.cos(p.lat * RAD)) / RAD, zone), m = pinInModel(p.lat, p.lon);
+    return { x: Y, y: -X, az: p.az == null ? null : Math.atan2(Y2 - Y, X2 - X) / RAD, h: m && m.h === m.h ? m.h : 0 };
+  }), c = phLayout(pt, Rm);
+  pt.forEach((q, i) => {
+    const no = a[i].no, E = c[i].x, N = -c[i].y, d = Math.hypot(E - q.x, N + q.y), z = (q.h * f).toFixed(dz), P = (k, x, y) => `${10 + k}\n${(x * f).toFixed(dp)}\n${20 + k}\n${(y * f).toFixed(dp)}\n${30 + k}\n${z}\n`;
+    if (d > Rm * 0.3) { const s = 1 - Rm / d; if (s > 0) out.push(`0\nLINE\n8\nPHOTO\n${P(0, q.x, -q.y)}${P(1, q.x + (E - q.x) * s, -q.y + (N + q.y) * s)}`); out.push(`0\nCIRCLE\n8\nPHOTO\n${P(0, q.x, -q.y)}40\n${(Rm * 0.15 * f).toFixed(dp)}\n`); }
+    out.push(`0\nCIRCLE\n8\nPHOTO\n${P(0, E, N)}40\n${(Rm * f).toFixed(dp)}\n`);
+    if (q.az != null) { const s = Math.sin(q.az * RAD), k = Math.cos(q.az * RAD), v = (r, w) => [E + (s * r + k * w) * Rm, N + (k * r - s * w) * Rm]; out.push(`0\nSOLID\n8\nPHOTO\n${P(0, ...v(1, -0.35))}${P(1, ...v(1, 0.35))}${P(2, ...v(2.05, 0))}${P(3, ...v(2.05, 0))}`); }
+    out.push(`0\nTEXT\n8\nPHOTO_TXT\n${P(0, E, N)}40\n${(PH_TX(no) * 0.8 * Rm * f).toFixed(dp)}\n1\n${no}\n72\n1\n${P(1, E, N)}73\n2\n`);
+  });
+  return out.join('');
+}
+$('phScale').value = String(store.get('phScale', 1000)); $('phScale').onchange = () => store.set('phScale', +$('phScale').value);
+/** 地形を作っていない時は、写真の場所に近い系にする */
+function phZone() { if (G || store.get('zoneFixed', false)) return; const p = phCur().find(phHas); if (p) { zs.value = nearestZone(p.lat, p.lon); zoneTag(); } }
 
 /* 確かめ用の入口(画面からは使わない) */
 /* ---------- 前回の地形を残す: 最後に作った地形と、ピン・道筋・流域・表示の設定を端末(IndexedDB)に入れ、開いたら戻す ----------
@@ -4154,6 +4683,7 @@ window.T3 = {
   selectPoly(lls) { if (rect) rect.remove(); rect = L.polygon(lls, LASSOST).addTo(map); const b = rect.getBounds(); map.invalidateSize(); map.fitBounds(b); setBounds(b, lls.map(p => [p[0], p[1]])); },
   get skirt() { return skirt; }, get slopeSel() { return slopeSel; }, slopeCalc,
   route: { run: routeRun, opt: ROUTE_OPT, get R() { return ROUTE; }, grid: routeGrid, cell: rgCell, off: rgOff, get obj() { return routeObj; }, get map() { return routeMap; } },
+  ph: { PH, add: phAdd, open: phOpen, place: phPlace, at: phPlaceAt, az: phAz, layout: phLayout, parse: phParse, fmt: phFmt, backup: phBackup, restore: phRestore, importF: phImport, exif: jpegExif, read: exifRead, mapPage: phMapPage, list: phListPages, pdf: pdfMake, dxf: phDxf, cont: () => contourDxfParts(), pin: pinDxf, cur: phCur, sel: phSel },
   meas: { get v() { return MEAS; }, val: measVal, clear: measClear }, shot: shotCanvas,
   pins: { add: addPin, get list() { return PINS; }, clear() { PINS = []; drawPins(); }, near: pinNear3D, click: pinClick, get obj() { return pinObj; }, get mks() { return pinMks; }, get ar() { return AR.pins; } },
   setHere(lat, lon) { hereLL = { lat, lon, acc: 5 }; updatePin(); }, get pin() { return pin; }, toScene, hBil,
@@ -4164,6 +4694,7 @@ window.T3 = {
 };
 // 電波がなくても開けるよう、ページと部品をこの端末に残す(sw.js)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').then(() => caches.open('chikei3d-v1')).then(c => c.add(location.href.split('#')[0].split('?')[0])).catch(() => {}); // 開いたこのページも残す
+phLoad();
 savedLoad().then(async () => { if (!(await openShared())) await restoreLast(); if (!G && !SAVED.length && map && !store.get('tour', false)) { TOUR = true; tourUpd(); } }); // 送られてきたリンクなら、その地形を作る
 addEventListener('hashchange', () => openShared()); // 保存した地形の一覧を読み、前回作った地形があれば戻す
 }
