@@ -65,6 +65,9 @@ button[aria-pressed=true],button[aria-pressed=true]:is(:hover,:active):not(:disa
 #phBar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:1500;max-width:440px;margin:0 auto;background:var(--panel);border-radius:var(--r3);box-shadow:0 0 0 1px #0000000d,0 10px 30px #00000040;padding:12px}#phBar b{font-size:14px;font-weight:600}#phBs{font-size:13px;color:var(--sub);margin-top:2px}#phBar .hd{display:flex;gap:12px;align-items:center;margin-bottom:10px}#phBi{width:52px;height:52px;object-fit:cover;border-radius:var(--r1);flex:none}
 nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#e07a00;margin-left:5px;vertical-align:middle}#phBar .rw{display:flex;gap:8px}#phBar .rw button{padding:0 13px}#phBar i{flex:1}
 .mxT span{position:absolute;left:0;bottom:11px;transform:translateX(-50%);white-space:nowrap;background:#1f1f1f;color:#fff;border:1.5px solid #fff;border-radius:12px;padding:1px 8px;font-size:12px;font-weight:700;line-height:18px}
+/* iPhone の保存先を選ぶ画面は下から出て、下半分を隠す。押す物の案内は、画面の一番上に出す */
+#phTop{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:3200;box-sizing:border-box;width:calc(100% - 20px);max-width:420px;background:#1f1f1f;color:#fff;border-radius:var(--r3);padding:14px 16px;text-align:center;line-height:1.4;pointer-events:none}#phTop[hidden]{display:none}
+#phTop b{display:block;font-size:20px;font-weight:700}#phTop span{display:block;font-size:13px;margin-top:4px}#phTop span:empty{display:none}#phTop i{font-style:normal;white-space:nowrap}
 #phMsg{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3100;width:max-content;max-width:calc(100% - 24px);background:#1f1f1ff0;color:#fff;border-radius:var(--r2);padding:10px 14px;font-size:14px;line-height:1.45;pointer-events:none}
 #dw{position:fixed;inset:0;z-index:2300;background:var(--panel);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));gap:8px}#dw[hidden],#dwPk[hidden],#dwRow[hidden]{display:none}
 #dw .hd{display:flex;align-items:center;gap:8px}#dw .hd b{flex:1;font-size:16px;font-weight:700}#dwS{font-size:14px;line-height:1.45;min-height:41px;margin:0}
@@ -507,6 +510,7 @@ td{font-variant-numeric:tabular-nums}
   <div class="ft"><button id="dwBk" type="button">1つ戻す</button><i></i><button id="dwOk" type="button" class="pri">決定</button></div></div>
 <div id="dwPk" hidden role="dialog" aria-label="ページを選ぶ"><div class="hd"><b>入れるページを押してください</b><button id="dwPkX" type="button">やめる</button></div><div id="dwPg"></div></div>
 <div id="phMsg" hidden role="status"></div>
+<div id="phTop" hidden role="status"><b></b><span></span></div>
 <div id="phGo" hidden role="dialog" aria-label="ファイルができました"><div><b id="phGoH"></b><p id="phGoT"></p><div class="rw"><button id="phGoNo" type="button">やめる</button><button id="phGoOk" type="button" class="pri">送る・保存する</button></div></div></div>
 <main>
   <section id="pMap" aria-label="地図">
@@ -4187,10 +4191,11 @@ function camDone() {
   const shot = ((PH.cam && PH.cam.shot) || []).filter(p => phCur().includes(p)), q = shot.filter(p => !phHas(p)), tab = PH.from || 'photo'; camClose(); showTab(tab);
   const next = ok => {
     const p = ok === false ? null : q.shift(); if (p) { phPlace(p, next, true); return; } showTab(tab); if (!shot.length) return;
-    if (LITE) { phSave().then(n => tell(n)); return; } tell(null); // 押した操作の続きで、保存の画面を開く
+    if (LITE) { phSave().then(tell); return; } tell(null); // 押した操作の続きで、保存の画面を開く
   }, tell = n => {
     const no = shot.filter(p => !phHas(p)).length, out = mesh ? shot.filter(p => phHas(p) && !pinInModel(p.lat, p.lon)).length : 0;
-    phMsg((n ? `${n}枚を保存しました。` : n === 0 ? 'まだ保存していません。「写真」からいつでも保存できます。' : '') + (no ? `位置のない写真が ${no}枚あります。「写真」から後で選べます` : out && tab === 'view' ? `${out}枚は作った範囲の外で撮ったので、地図の方に番号が出ています` : n === 0 ? '' : '番号を押すと写真が開きます'), 6000);
+    const app = n && phSave.app, more = no ? `位置のない写真が ${no}枚あります。「写真」から後で選べます` : out && tab === 'view' ? `${out}枚は作った範囲の外で撮ったので、地図の方に番号が出ています` : n === 0 ? '' : '番号を押すと写真が開きます';
+    if (app) phTop(phDone(n), more, 6000); else phMsg((n ? `${n}枚を保存しました。` : n === 0 ? 'まだ保存していません。「写真」からいつでも保存できます。' : '') + more, 6000);
   }; next();
 }
 $('bCam3').onclick = camOpen; $('camX').onclick = camDone; $('camS').onclick = camShoot;
@@ -4433,17 +4438,24 @@ async function zipRead(f) {
   }
   return m;
 }
-/** 共有の画面を開く。渡せたら true、やめたら false */
-async function phShare(files, head, name, ask) {
+/** 画面の一番上の大きい案内。「」の中と、文の終わりの言葉は途中で折り返さない。t が無ければ消す */
+function phTop(t, sub = '', ms = 0) {
+  const h = $('phTop'); clearTimeout(phTop.t); h.hidden = !t; if (!t) return;
+  h.firstChild.replaceChildren(...t.split(/(「[^」]*」|押してください|保存しました)/).map(q => { if (!/^(「|押して|保存し)/.test(q)) return q; const i = document.createElement('i'); i.textContent = q; return i; })); h.lastChild.textContent = sub;
+  if (ms) phTop.t = setTimeout(() => { h.hidden = true; }, ms);
+}
+/** 共有の画面を開く。渡せたら true、代わりにダウンロードしたら 'dl'、やめたら false。guide は、開いている間だけ一番上に出す案内 */
+async function phShare(files, head, name, ask, guide) {
   const go = async () => {
+    if (guide) phTop(...guide);
     const t0 = Date.now(), s = navigator.share({ files }).then(() => true, e => { if (e.name === 'AbortError') return false; throw e; }); s.catch(() => {}); let f;
     const back = new Promise(r => { f = () => { if (Date.now() - t0 > 1500) r(null); }; addEventListener('pointerdown', f, true); }); // 保存しても返事が来ない iOS がある: 画面に戻って触ったら、こちらから聞く
-    try { const v = await Promise.race([s, back]); return v === null ? confirm(ask || '送れましたか？') : v; } finally { removeEventListener('pointerdown', f, true); }
+    try { const v = await Promise.race([s, back]); return v === null ? confirm(ask || '送れましたか？') : v; } finally { removeEventListener('pointerdown', f, true); if (guide) phTop(); }
   };
   try { return await go(); } catch (e) {}
   return new Promise(r => { // 作るのに時間がかかると、もう一度押さないと共有の画面が開かない
     $('phGoH').textContent = head; $('phGoT').textContent = name; $('phGo').hidden = false; $('phGoNo').onclick = () => { $('phGo').hidden = true; r(false); };
-    $('phGoOk').onclick = async () => { $('phGo').hidden = true; try { r(await go()); } catch (x) { for (const f of files) save(f.name, [f], f.type); phMsg('端末に保存しました（ダウンロード）', 8000); r(true); } }; }); // 共有の画面に出せない種類のファイルは、保存に切り替える
+    $('phGoOk').onclick = async () => { $('phGo').hidden = true; try { r(await go()); } catch (x) { for (const f of files) save(f.name, [f], f.type); phMsg('端末に保存しました（ダウンロード）', 8000); r('dl'); } }; }); // 共有の画面に出せない種類のファイルは、保存に切り替える
 }
 /** 出す: スマホは共有の画面(ファイルに保存・LINE など)、パソコンはダウンロード。やめた時は false */
 async function phOut(name, parts, type) {
@@ -4451,14 +4463,16 @@ async function phOut(name, parts, type) {
   if (LITE && navigator.canShare && navigator.canShare({ files: [f] })) return phShare([f], 'ファイルができました', name);
   save(name, [f], type); phMsg(`${name} を保存しました`); return true;
 }
+const phDone = n => `${n}枚を「写真」に保存しました`; // phSave.app が真(「写真」アプリに入れた)の時の知らせ
 /** まだ保存していない写真を端末に残す: iPhone・iPad は「写真」アプリへ(共有の画面)、ほかはダウンロード。1回に 30枚まで。残した枚数を返す */
 async function phSave() {
   const a = phCur().filter(phNeed).slice(0, 30), now = Date.now(); if (!a.length || PH.saving) return null; PH.saving = true;
   try {
     const files = await Promise.all(a.map(async p => new File([jpegExif(await IDB.get('ph:' + p.id), p)], `${phFile(phName())}_${String(p.no).padStart(3, '0')}.jpg`, { type: 'image/jpeg' }))); let ok = true;
-    if (IOS && navigator.canShare && navigator.canShare({ files })) { phMsg(`「${a.length > 1 ? a.length + '枚の' : ''}画像を保存」を選んでください`, 60000); ok = await phShare(files, '写真を保存します', `「${phName()}」の写真 ${a.length}枚`, '「写真」アプリに保存できましたか？'); }
+    const ios = IOS && navigator.canShare && navigator.canShare({ files }), pick = `「${a.length > 1 ? a.length + '枚の' : ''}画像を保存」`; // iPhone の選ぶ画面に出る名前
+    if (ios) { $('phMsg').hidden = true; ok = await phShare(files, '写真を保存します', `次の画面で、${pick}を押してください`, '「写真」アプリに保存できましたか？', [`${/iP(hone|od)/.test(navigator.userAgent) ? '下の' : ''}${pick}を押してください`, '見えない時は、指で上へなぞると出てきます']); }
     else for (const f of files) { save(f.name, [f], f.type); await new Promise(r => setTimeout(r, 350)); }
-    $('phMsg').hidden = true; if (!ok) return 0; for (const p of a) { p.bk = now; await phKeep(p); } return a.length;
+    $('phMsg').hidden = true; if (!ok) return 0; phSave.app = ios && ok === true; for (const p of a) { p.bk = now; await phKeep(p); } return a.length;
   } catch (e) { return 0; } finally { PH.saving = false; phUI(); }
 }
 async function phBackup() {
@@ -4471,7 +4485,7 @@ const phBusy = async (b, fn) => {
   const s = [...b.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()) || b, t = s.textContent; b.disabled = true; s.textContent = '作成中…'; await new Promise(r => setTimeout(r, 30));
   try { await fn(); } catch (e) { phMsg('作れませんでした。もう一度押してください', 6000); } finally { s.textContent = t; b.disabled = false; phUI(); }
 };
-$('bPhBk').onclick = async () => { const n = await phSave(); if (n != null) phMsg(n ? `${n}枚を保存しました` : 'まだ保存していません', 5000); };
+$('bPhBk').onclick = async () => { const n = await phSave(); if (n && phSave.app) phTop(phDone(n), '', 5000); else if (n != null) phMsg(n ? `${n}枚を保存しました` : 'まだ保存していません', 5000); };
 $('bPhBk').textContent = PH_SAVE; $('phSvN').textContent = IOS ? '「写真」アプリに保存した写真' : '端末に保存した写真';
 /** 現場がなければ足す */
 function phSetOf(S) {
