@@ -843,7 +843,7 @@ function tween(ms, fn, done) {
   const step = t => { const u = Math.min(1, (t - t0) / ms), e = 1 - (1 - u) ** 3; if (fn(e) === false) return; if (u < 1) requestAnimationFrame(step); else if (done) done(); };
   requestAnimationFrame(step);
 }
-let selMode = false, p0 = null, rect = null, bounds = null, P = null;
+let selMode = false, p0 = null, rect = null, bounds = null, bPoly = null, P = null; // bPoly = 囲んだ形(四角なら null)
 const mc = map ? map.getContainer() : null;
 /* ---------- 初めての人への案内: 範囲を選ぶ → 3Dを作る(→ 地形を押す、は 3D ができた時の知らせ) ---------- */
 let TOUR = false;
@@ -860,8 +860,11 @@ function setSel(on) {
   for (const h of ['dragging', 'touchZoom', 'boxZoom']) on ? map[h].disable() : map[h].enable(); // 2回押しは地図の dblclick で扱う(ピン)
   $('bSel').setAttribute('aria-pressed', on);
   if (on) $('mSel').textContent = '地図を斜めになぞると四角、ぐるっと囲むとその形で選べます';
-  else if (rect && bounds) setBounds(bounds, P && P.poly || null); // やめたら、前に選んだ範囲の大きさに戻す
-  else $('mSel').textContent = '';
+  else { // やめたら、前に選んだ範囲の線と大きさに戻す(描きかけの線は消す)
+    if (rect) { rect.remove(); rect = null; }
+    if (bounds) { rect = (bPoly ? L.polygon(bPoly, LASSOST) : L.rectangle(bounds, SELST)).addTo(map); setBounds(bounds, bPoly); }
+    else $('mSel').textContent = '';
+  }
 }
 const SELST = { color: '#d0331a', weight: 2, fillOpacity: 0.08, interactive: false };
 const LASSO_C = '#7b3fd0', LASSOST = { color: LASSO_C, weight: 2, fillOpacity: 0.1, interactive: false }; // 囲みは紫(四角は赤)
@@ -907,20 +910,23 @@ function smoothPts(pts, closed) {
 }
 if (map) {
   $('bSel').onclick = () => { if (cutMode) setCutMode(false); setSel(!selMode); };
-  let trace = [], traceLine = null, startDot = null, nearStart = false;
+  let trace = [], traceLine = null, startDot = null, nearStart = false, pid = null; // pid = なぞっている指
   const clearTrace = () => { trace = []; if (traceLine) { traceLine.remove(); traceLine = null; } if (startDot) { startDot.remove(); startDot = null; } nearStart = false; };
   // 囲んで始めの点に近づいたか(閉じられる合図)
   const isNear = cp => { if (trace.length < 6) return false; let far = 0; for (const p of trace) far = Math.max(far, p.distanceTo(trace[0])); return far > 40 && cp.distanceTo(trace[0]) < 22; };
   mc.addEventListener('pointerdown', e => {
     if (!selMode || e.target.closest('.leaflet-control')) return;
-    e.preventDefault(); e.stopPropagation(); try { mc.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault(); e.stopPropagation();
+    // なぞっている途中に触れた別の指や手のひらは、無視する。先の方がほとんど動いていなければ(手のひらを置いて指で囲む時)、後の指でなぞる
+    if (p0 && !e.isPrimary && trace.some(p => p.distanceTo(trace[0]) > 10)) return;
+    pid = e.pointerId; try { mc.setPointerCapture(pid); } catch (err) {}
     p0 = map.mouseEventToLatLng(e); clearTrace(); trace.push(map.mouseEventToContainerPoint(e)); $('mSel').textContent = '';
     if (rect) { rect.remove(); rect = null; }
     startDot = L.circleMarker(p0, { radius: 4, color: '#d0331a', weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false, className: 'start-dot' }).addTo(map); // なぞり始めの印
   }, true);
   mc.addEventListener('pointermove', e => {
     if (!selMode || !p0) return;
-    e.preventDefault(); e.stopPropagation();
+    e.preventDefault(); e.stopPropagation(); if (e.pointerId !== pid) return;
     const cp = map.mouseEventToContainerPoint(e);
     if (cp.distanceTo(trace[trace.length - 1]) >= 3) trace.push(cp);
     const lasso = isLasso(trace), toLL = a => a.map(p => map.containerPointToLatLng(p));
@@ -943,7 +949,7 @@ if (map) {
   }, true);
   const up = e => {
     if (!selMode || !p0) return;
-    e.stopPropagation();
+    e.stopPropagation(); if (e.pointerId !== pid) return;
     const a = map.latLngToContainerPoint(p0), b = map.mouseEventToContainerPoint(e), llA = p0;
     p0 = null;
     if (trace.length && b.distanceTo(trace[trace.length - 1]) >= 1) trace.push(b);
@@ -964,7 +970,7 @@ if (map) {
     buzz(10);
   };
   mc.addEventListener('pointerup', up, true);
-  mc.addEventListener('pointercancel', () => { p0 = null; clearTrace(); }, true);
+  mc.addEventListener('pointercancel', e => { if (e.pointerId !== pid) return; p0 = null; clearTrace(); }, true);
   // 断面の線: 範囲選択と同じく、地図をなぞって引く
   let c0 = null, cTmp = null;
   mc.addEventListener('pointerdown', e => {
@@ -1062,7 +1068,7 @@ function polyKm2(poly) {
   return Math.abs(a) / 2;
 }
 function setBounds(b, poly = null) {
-  bounds = b; P = planFor(b); if (P) P.poly = poly; setTimeout(tourUpd, 0);
+  bounds = b; bPoly = poly; P = planFor(b); if (P) P.poly = poly; setTimeout(tourUpd, 0);
   const c = b.getCenter(), ew = b.getSouthWest().distanceTo(b.getSouthEast()) / 1000, ns = b.getSouthWest().distanceTo(b.getNorthWest()) / 1000;
   const inJp = c.lat > 20 && c.lat < 46 && c.lng > 122 && c.lng < 154;
   if (!P || !inJp) { $('mSel').innerHTML = '<span class="warn">この範囲では作れません（日本の陸地を含む範囲で、もう少し狭く）。</span>'; $('bBuild').disabled = true; return; }
@@ -1222,7 +1228,7 @@ async function finishBuild(D, restored) {
   $('bCsvAll').disabled = GW * GH > CSV_MAX;
   $('bCsvAll').title = GW * GH > CSV_MAX ? '点が多すぎるため、範囲を狭めてください' : '';
 }
-$('bBuild').onclick = () => build().catch(err => { if (err.stop) { showTab('map'); if (bounds) setBounds(bounds, P && P.poly || null); return; } const t = '作れませんでした: ' + String(err.message || err).replace(/[&<>"']/g, ''); $('mSel').innerHTML = '<span class="warn">' + t + '</span>'; pinHint(t, 10000); }); // スマホは 3D のタブに移っているので、そちらにも出す
+$('bBuild').onclick = () => { if (selMode) setSel(false); /* 選び直しの途中なら、使う範囲の線に戻してから */ build().catch(err => { if (err.stop) { showTab('map'); if (bounds) setBounds(bounds, P && P.poly || null); return; } const t = '作れませんでした: ' + String(err.message || err).replace(/[&<>"']/g, ''); $('mSel').innerHTML = '<span class="warn">' + t + '</span>'; pinHint(t, 10000); }); }; // スマホは 3D のタブに移っているので、そちらにも出す
 
 /** 元の格子で (i,j) の標高。データなしは NaN */
 const hAt = (i, j) => G.H[j * G.GW + i];
