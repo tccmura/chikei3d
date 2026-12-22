@@ -18,7 +18,7 @@
      地図・3D・グラフの上の線(範囲の赤・囲みの紫・断面の黄)だけに使う
    LAYOUT: PCは地図＋書き出し欄｜3D の2列。狭い画面は 地図・3D・書き出し をタブで切り替え */
 /* 形の決まり: ボタンと入力欄は両端の丸いカプセル(--rb)、押せない枠と欄は角丸 8・12・16、高さは 34(欄の中)・42(ふつう)・48(主) の3つ。枠線は引かず、欄の上は薄いグレーの面、地図・3D の上は白＋影で浮かせる */
-:root{color-scheme:light;--bg:#f4f4f4;--panel:#ffffff;--bar:#ffffff;--fill:#f2f2f2;--fill2:#e7e7e7;--ink:#1f1f1f;--sub:#666666;--line:#e6e6e6;--acc:#2b2b2b;--accSoft:#e7e7e7;--accInk:#fff;--warn:#b23a3a;--view:#e4e4e4;--r1:8px;--r2:12px;--r3:16px;--rb:99px;--h1:34px;--h2:42px;--h3:48px;--sh:0 0 0 1px #0000000a,0 1px 2px #00000014,0 4px 14px #0000001a}
+:root{color-scheme:light;--bg:#f4f4f4;--panel:#ffffff;--bar:#ffffff;--fill:#f2f2f2;--fill2:#e7e7e7;--ink:#1f1f1f;--sub:#666666;--line:#e6e6e6;--acc:#2b2b2b;--accSoft:#e7e7e7;--accInk:#fff;--warn:#b23a3a;--view:#e4e4e4;--r1:8px;--r2:12px;--r3:16px;--rb:99px;--h1:40px;--h2:42px;--h3:48px;--sh:0 0 0 1px #0000000a,0 1px 2px #00000014,0 4px 14px #0000001a}
 /* 札: 業務ボードの業務名の札と同じ作り(色15%の塗り＋同じ色の濃い文字) */
 .tag{display:inline-block;border-radius:var(--r1);padding:0 7px;font-size:12px;line-height:20px;font-weight:400;background:var(--fill);color:var(--sub);white-space:nowrap;vertical-align:1px}
 .tag[data-c]{background:color-mix(in srgb,var(--c) 15%,#fff);color:color-mix(in srgb,var(--c) 60%,#000)}
@@ -165,6 +165,11 @@ nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;
 #tapMenu{position:absolute;z-index:5;display:grid;grid-template-columns:1fr 1fr;width:max-content;min-width:184px;max-width:250px;box-sizing:border-box;background:var(--panel);border-radius:var(--r3);box-shadow:0 0 0 1px #0000000d,0 10px 30px #00000033;padding:6px;transform-origin:0 40px;animation:tapIn .14s ease-out}
 #tapMenu>:not(button),#tapMenu button.w{grid-column:1/-1}#tapMenu button.del{order:1} /* 長い言葉は1行に1つ。消す・やめるは一番下 */
 #tapMenu[hidden],#tapDot[hidden]{display:none}
+@media(max-height:600px){#basinBox .bx,#basinBox .all{height:34px;min-height:34px}} /* 低い画面では、一覧が隠れないように詰める */
+/* 閉じる時も、すっと消える(対応していないブラウザでは、これまでどおりすぐ消える) */
+#tapMenu{transition:opacity .13s ease-out,display .13s allow-discrete}#tapMenu[hidden]{opacity:0;pointer-events:none}
+.ctl.open{animation:ctlIn .2s cubic-bezier(.2,.8,.3,1)}.ctl.shut{animation:ctlOut .16s ease-out}@keyframes ctlIn{from{opacity:.3;transform:translateY(-8px) scale(.97)}}@keyframes ctlOut{from{opacity:.3;transform:translateY(6px)}}.ctl{transform-origin:0 0}
+@media(prefers-reduced-motion:reduce){#tapMenu,.ctl{animation:none!important;transition:none!important}}
 #tapMenu b{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;padding:6px 10px 6px;font-size:13px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--sub)}#tapMenu b span{font-size:14px;font-weight:600;color:var(--ink)}
 #tapMenu button{display:flex;justify-content:flex-start;gap:12px;width:100%;padding:0 10px;border-radius:var(--rb);background:none;font-size:14px}#tapMenu button:not(.del) .ic{color:var(--ic,var(--sub))}
 #tapMenu button:is(:hover,:active){background:var(--fill)}#tapMenu button.del{color:#c62828}
@@ -407,7 +412,7 @@ td{font-variant-numeric:tabular-nums}
   .ctl.open{display:grid;grid-template-columns:repeat(6,1fr);width:calc(100% - 20px);overflow:auto;overscroll-behavior:contain}
   .ctl.open>*{grid-column:span 2}.ctl.open>:is(#bCtl,#bUndo,label){grid-column:span 3}.ctl.open>:is(.seg,label:has(#ex)){grid-column:1/-1}
   .ctl.open:has(#bUndo[hidden]) #bCtl{grid-column:1/-1}
-  .ctl.open>label[hidden]+label:has(#cInt){grid-column:1/-1!important}
+  .ctl.open>label[hidden]+label:has(#cInt),.ctl.open>#ovlL{grid-column:1/-1!important}
   .ctl.open:has(#bDry:not([hidden]))>:is(#bFit,#bRain,#bShot,#bDry){grid-column:span 3}
   #measBox{left:10px;right:74px;transform:none;justify-content:space-between}#measBox .mt{gap:10px}#measBox .mt b{font-size:16px}
   #p3d:has(#tapMenu:not([hidden])) #measBox,#p3d:has(#measBox:not([hidden])):not(:has(#tapMenu:not([hidden]))) #readout{display:none!important}#p3d:has(#measBox:not([hidden])) #cutHint{bottom:84px}
@@ -550,6 +555,7 @@ td{font-variant-numeric:tabular-nums}
       <label>高さ <input type="range" id="ex" min="1" max="5" step="0.5" value="1"> <span id="exv">1倍</span></label>
       <span class="seg" id="skinSeg" role="group" aria-label="色"></span>
       <label hidden>色 <select id="skin"><option value="hyp">標高の段彩</option><option value="slope">傾斜（赤）</option><option value="photo">航空写真</option><option value="ovl">地図で重ねた図（主題図・災害の区域）</option><option value="geo">地質図（産総研）</option><option value="dwg">入れた図面</option><option value="cont">等高線だけ</option><option value="water">水の集まり</option></select></label>
+      <label id="ovlL" hidden>図 <select id="ovlS" aria-label="重ねる図"></select></label>
       <label><input type="checkbox" id="cOn"> 等高線</label>
       <label>間隔 <select id="cInt" aria-label="等高線の間隔"><option value="auto">自動</option></select></label>
       <button id="bFit"><svg class="ic"><use href="#i-fit"/></svg>全体を見る</button>
@@ -723,7 +729,7 @@ td{font-variant-numeric:tabular-nums}
         <li><b>地形を押す</b>　その場所でできることが出ます。間違えたら「元に戻す」を押します。
           <div class="sub">ピン: 印を立てる。ピンを押すと、名前とメモを付けたり、消したりできます<br>立つ: 道筋の出発の場所にする<br>見る: そこに立った目線で見回す<br>測る: もう1か所押すと、距離・高低差・勾配が出る<br>流域: そこへ水が集まる範囲と面積が出る<br>断面: もう1か所押すと、切り口のグラフが出る</div></li>
         <li><b>見た目を変える</b>　3D の「表示」で、色・高さ・等高線を変えます。「雨」と「画像で保存」もここにあります。
-          <div class="sub">「水」は、水が集まる筋の色分けです。「重ね図」は、地図の右上の切り替えで選んだ図（災害の区域など）を地形に貼ります。凡例: <a href="https://www.gsi.go.jp/bousaichiri/fc_index.html" target="_blank" rel="noopener">治水地形分類図</a>・<a href="https://maps.gsi.go.jp/legend/lcm25k_2012/lc_legend.pdf" target="_blank" rel="noopener">土地条件図</a>・<a href="https://maps.gsi.go.jp/legend/lw_legend.pdf" target="_blank" rel="noopener">明治期の低湿地</a>・<a href="https://www.gsi.go.jp/bousaichiri/afm.html" target="_blank" rel="noopener">活断層図</a>・<a href="https://disaportal.gsi.go.jp/hazardmapportal/hazardmap/copyright/img/shinsui_legend3.png" target="_blank" rel="noopener">洪水浸水想定</a>・<a href="https://disaportal.gsi.go.jp/hazardmapportal/hazardmap/copyright/img/dosha_keikai.png" target="_blank" rel="noopener">土砂災害警戒区域</a></div></li>
+          <div class="sub">「水」は、水が集まる筋の色分けです。「重ね図」は、災害の区域などの図を地形に貼ります。図は、下に出る「図」で選びます（地図の右上で選ぶと、いくつでも重なります）。凡例: <a href="https://www.gsi.go.jp/bousaichiri/fc_index.html" target="_blank" rel="noopener">治水地形分類図</a>・<a href="https://maps.gsi.go.jp/legend/lcm25k_2012/lc_legend.pdf" target="_blank" rel="noopener">土地条件図</a>・<a href="https://maps.gsi.go.jp/legend/lw_legend.pdf" target="_blank" rel="noopener">明治期の低湿地</a>・<a href="https://www.gsi.go.jp/bousaichiri/afm.html" target="_blank" rel="noopener">活断層図</a>・<a href="https://disaportal.gsi.go.jp/hazardmapportal/hazardmap/copyright/img/shinsui_legend3.png" target="_blank" rel="noopener">洪水浸水想定</a>・<a href="https://disaportal.gsi.go.jp/hazardmapportal/hazardmap/copyright/img/dosha_keikai.png" target="_blank" rel="noopener">土砂災害警戒区域</a></div></li>
         <li><b>道筋を出す</b>　ピンを立てて「ピンへの道筋」を押すと、今いる所からピンを全部回る道が出ます。
           <div class="sub">20% 以上の坂はなるべく避けます（通る所は赤）。崖は通りません。藪・川・柵は入っていません。</div></li>
         <li><b>写真を撮る</b>　3D の画面のカメラのボタンで撮ると、番号・位置・向きが付きます。「終わる」を押すと、この端末に残せます（iPhone は「画像を保存」を選びます）。
@@ -1338,7 +1344,7 @@ async function finishBuild(D, restored) {
   progress('3Dを組み立て中', 1);
   CN = null;
   await new Promise(r => setTimeout(r, 30));
-  makeMesh(); showInfo(); autoLocate(); if (!restored) buzz(15);
+  makeMesh(); if (!restored) riseUp(); showInfo(); autoLocate(); if (!restored) buzz(15);
   $('prog').style.display = 'none'; $('bBuild').disabled = false;
   for (const id of ['bDxf', 'bCsv', 'bCont', 'cLbl']) $(id).disabled = false;
   $('bCsvAll').disabled = GW * GH > CSV_MAX;
@@ -1640,6 +1646,16 @@ function makeMesh() {
   if (MEAS && MEAS.G !== G) measClear(); else if (MEAS) measDraw();
   if (!store.get('tapTip', false)) pinHint('地形を押すと、できることが出ます', 12000);
 }
+/* 新しく作った時だけ、地形が低い所からすっと立ち上がる。指で触ったらすぐ終える */
+let riseTok = 0;
+function riseSet(u) { const y0 = G.mn * mesh.scale.y; scene.scale.y = u; scene.position.y = y0 * (1 - u); scene.updateMatrixWorld(true); DRAW.force = true; }
+function riseEnd() { if (scene && scene.scale.y !== 1) { riseTok++; scene.scale.y = 1; scene.position.y = 0; scene.updateMatrixWorld(true); DRAW.force = true; } }
+function riseUp() {
+  riseEnd(); if (RM() || !mesh) return; const tok = ++riseTok; riseSet(0.04);
+  const go = () => { if (tok === riseTok) tween(650, u => { if (tok !== riseTok || !mesh || AR.on) { if (tok === riseTok) riseEnd(); return false; } riseSet(0.04 + 0.96 * u); }, () => { if (tok === riseTok) riseEnd(); }); };
+  requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(() => { if (tok === riseTok) riseEnd(); }, 2500); // 最初の1枚を描き終えてから始める
+}
+document.addEventListener('pointerdown', riseEnd, true);
 /** 光の強さ。航空写真は影が写り込んでいるので、空からの光を強めて暗くなりすぎないようにする */
 function applyLight() {
   if (!sun) return; hypLegend(); const photo = ['photo', 'dwg'].includes($('skin').value);
@@ -1710,7 +1726,7 @@ new ResizeObserver(() => { const h = $('geoCredit').offsetHeight; if (h) $('p3d'
   seg.querySelector('[data-v=dwg]').hidden = true; mark();
   new ResizeObserver(() => place(true)).observe(seg);
 }
-$('skin').onchange = () => { if (!mesh) return; applyLight(); if ($('cutHint').textContent.includes('取れませんでした。電波')) $('cutHint').hidden = true; /* 選び直したら、前の色の知らせは消す */ const v = $('skin').value; $('geoCredit').hidden = v !== 'geo'; if (SKINS[v]) loadSkin(v); else if (v === 'geo') geoSkin(); else if (v === 'dwg') dwgSkin(); else if (v === 'hyp' || v === 'slope' || v === 'water') mesh.material = baseMat(v); drawContours(); };
+$('skin').onchange = () => { ovlUI(); if (!mesh) return; applyLight(); if ($('cutHint').textContent.includes('取れませんでした。電波')) $('cutHint').hidden = true; /* 選び直したら、前の色の知らせは消す */ const v = $('skin').value; $('geoCredit').hidden = v !== 'geo'; if (SKINS[v]) loadSkin(v); else if (v === 'geo') geoSkin(); else if (v === 'dwg') dwgSkin(); else if (v === 'hyp' || v === 'slope' || v === 'water') mesh.material = baseMat(v); drawContours(); };
 // 雨: 押すと降り始め、もう一度押すと止める(降っている粒は流れきるまで見える)
 $('bRain').onclick = () => { if (!mesh) return; buzz(8);
   if (SIM && SIM.on) simStop(false); else if (SIM) { SIM.on = true; $('bRain').setAttribute('aria-pressed', 'true'); } else simStart(); };
@@ -2194,9 +2210,9 @@ function routeUI(state) {
   box.appendChild(lg);
 }
 /* 表示の操作欄は、ふだん「表示」ボタン1つに畳んでおく(本人「3D作った後ごちゃつく」)。使っている最中のもの(断面・流域を選んでいる間、雨)だけは畳んでも残す */
-function ctlShut() { $('ctl').classList.remove('open'); $('bCtl').setAttribute('aria-expanded', 'false'); }
+function ctlShut() { const c = $('ctl'); if (c.classList.contains('open')) c.classList.add('shut'); c.classList.remove('open'); $('bCtl').setAttribute('aria-expanded', 'false'); }
 if (LITE) $('view').addEventListener('pointerdown', ctlShut); // 画面が狭いので、地形を触ったら畳む
-$('bCtl').onclick = () => { buzz(6); const o = $('ctl').classList.toggle('open'); $('bCtl').setAttribute('aria-expanded', o); };
+$('bCtl').onclick = () => { buzz(6); const o = $('ctl').classList.toggle('open'); $('ctl').classList.toggle('shut', !o); $('bCtl').setAttribute('aria-expanded', o); };
 /* 道筋の出発: ふだんは今いる所(GPS)。電波のあるうちに作っておけるよう、3D か地図で押して決められる */
 let START = null, startMk = null;
 const startSvg = `<svg viewBox="0 0 30 30" width="30" height="30"><circle cx="15" cy="15" r="12" fill="#e0218a" stroke="#fff" stroke-width="3"/><circle cx="15" cy="10.2" r="3" fill="#fff"/><path d="M15 14v4.2M11 16l4-1.6 4 1.6M12.2 22.5l2.8-4.3 2.8 4.3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`; // 地図の印も人の形
@@ -3310,12 +3326,20 @@ const skinMats = {}, skinTok = {};
 /** 地図で今重ねている図 */
 const ovlOn = () => OVL.filter(o => o.layer && map && map.hasLayer(o.layer));
 /** 重ねる図を変えたら、3D の重ね図を作り直す */
-function ovlChanged() { if (mesh && $('skin').value === 'ovl') loadSkin('ovl'); }
+function ovlChanged() { ovlUI(); if (ovlOn().length && $('cutHint').textContent.startsWith('重ねる図')) $('cutHint').hidden = true; if (mesh && $('skin').value === 'ovl') loadSkin('ovl'); }
+/** 「表示」の「図」: 色が「重ね図」の間だけ出して、地図へ戻らずに選べるようにする(地図の右上の切り替えと同じ物が入る) */
+function ovlUI() {
+  const s = $('ovlS'), on = ovlOn(); $('ovlL').hidden = $('skin').value !== 'ovl' || !map; s.textContent = '';
+  const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; s.appendChild(o); };
+  if (!on.length) add('', '選んでください'); else if (on.length > 1) add('', `地図で選んだ ${on.length}つ`);
+  for (const o of OVL) add(o.k, o.name); s.value = on.length === 1 ? on[0].k : '';
+}
+$('ovlS').onchange = () => { const k = $('ovlS').value; if (!k) return; buzz(6); for (const o of ovlOn()) if (o.k !== k) map.removeLayer(o.layer); const o = OVL.find(q => q.k === k); if (o.layer && !map.hasLayer(o.layer)) o.layer.addTo(map); };
 let ovlHintT = 0;
 async function loadSkin(kind) {
   const K = SKINS[kind], Ls = K.layers(), sig = Ls.map(l => l.url).join('|'), tok = skinTok[kind] = (skinTok[kind] || 0) + 1;
   if (kind === 'ovl' && Ls.length === 1) { // 何も重ねていない時は、どこで選ぶかを少しだけ出す
-    const h = $('cutHint'); if (h.hidden) { h.textContent = '重ねる図は、地図の右上の切り替えで選びます'; h.hidden = false; clearTimeout(ovlHintT); ovlHintT = setTimeout(() => { if (h.textContent.startsWith('重ねる図')) h.hidden = true; }, 4000); }
+    const h = $('cutHint'); if (h.hidden) { h.textContent = '重ねる図を、「表示」の「図」で選んでください'; h.hidden = false; clearTimeout(ovlHintT); ovlHintT = setTimeout(() => { if (h.textContent.startsWith('重ねる図')) h.hidden = true; }, 4000); }
   }
   const old = skinMats[kind];
   if (old && old.userData.sig === sig) { if ($('skin').value === kind) mesh.material = old; return; }
