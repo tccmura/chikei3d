@@ -414,6 +414,7 @@ td{font-variant-numeric:tabular-nums}
   .ctl input[type=range]{flex:1;width:0}.ctl select{flex:1;width:0;font-size:14px;padding:0 26px 0 10px!important}
   #hypLeg{bottom:84px}
   /* 案内は一番下の左寄せ(AR・方位・標高の色の見本にかけない) */
+  #p3d:has(#cutHint:not([hidden])) #readout{display:none!important}
   #cutHint{left:10px;right:74px;bottom:12px;width:auto;max-width:none;transform:none;font-size:13px}
   /* 標高の色の見本を下まで下げた時(legFit)は、案内をその右に出す */
   #p3d.legLow:not(.legOff) #cutHint{left:var(--legR,82px)}#p3d.legLow:is(:has(#measBox:not([hidden])),:has(#tapMenu:not([hidden]))) #hypLeg{visibility:hidden}
@@ -820,13 +821,14 @@ function showTab(t) { document.body.dataset.tab = t; tabs.forEach(b => b.setAttr
 /** 地図を範囲に合わせる。地図が隠れている間(スマホの別のタブ)は大きさが 0 で世界全体になってしまうので、地図を出した時に合わせる */
 let mapFitB = null;
 function mapFit(b) { if ($('map').offsetWidth) { mapFitB = null; map.invalidateSize(); map.fitBounds(b); } else mapFitB = b; }
-tabs.forEach(b => b.addEventListener('click', () => showTab(b.dataset.t)));
+tabs.forEach(b => b.addEventListener('click', () => { $('phMsg').hidden = true; showTab(b.dataset.t); })); // 前の画面の知らせは、次の画面のボタンに重なるので消す
 
 if (!window.L || !window.THREE || !THREE.OrbitControls) {
   $('mSel').innerHTML = '<span class="warn">地図または3Dの部品を読み込めませんでした。ネットにつながっているか確かめて、読み込み直してください。</span>';
 }
 const att = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>';
 const MAPZ = 22; // 地図はズーム18までの絵を引き伸ばし、図面を細かい所まで見られるようにする
+if (window.L) L.Control.Attribution.prototype.options.prefix = L.Control.Attribution.prototype.options.prefix.replace('<a ', '<a target="_blank" rel="noopener" '); // うっかり押しても、このアプリの画面から出ない
 const map = window.L ? L.map('map', { zoomSnap: 0.5 }).setView(store.get('c', [36.2, 138.2]), store.get('z', 5)) : null;
 if (map) {
   const base = {
@@ -1117,11 +1119,12 @@ async function measDraw() {
 function setCutMode(on) {
   if (on && measMode) measClear();
   if (on && selMode) setSel(false);
-  cutMode = on; mc.classList.toggle('selecting', on);
+  const was = cutMode; cutMode = on; mc.classList.toggle('selecting', on);
   for (const h of ['dragging', 'touchZoom', 'boxZoom']) on ? map[h].disable() : map[h].enable(); // 2回押しは地図の dblclick で扱う(ピン)
   $('bCut').hidden = !on; if (on) ctlShut();
   $('p3d').classList.toggle('picking', on); cut3A = null; cut3Draw(null);
   $('cutHint').hidden = !on; if (on) $('cutHint').textContent = '切る線の1点目を、3D の地表で押してください（地図に線を引いても切れます）';
+  if (!on && was) { if (!bounds) $('mSel').textContent = ''; else { setBounds(bounds, bPoly); if (BUILD_AC) $('bBuild').disabled = true; } } // 線の引き方の案内を、範囲の大きさに戻す
   if (on) $('mSel').textContent = '3D の地表を2か所押すか、地図の上でなぞって線を引いてください。線は両側へ延ばして、範囲の端から端まで切ります。';
 }
 
@@ -1688,7 +1691,7 @@ new ResizeObserver(() => { const h = $('geoCredit').offsetHeight; if (h) $('p3d'
   seg.querySelector('[data-v=dwg]').hidden = true; mark();
   new ResizeObserver(() => place(true)).observe(seg);
 }
-$('skin').onchange = () => { if (!mesh) return; applyLight(); const v = $('skin').value; $('geoCredit').hidden = v !== 'geo'; if (SKINS[v]) loadSkin(v); else if (v === 'geo') geoSkin(); else if (v === 'dwg') dwgSkin(); else if (v === 'hyp' || v === 'slope' || v === 'water') mesh.material = baseMat(v); drawContours(); };
+$('skin').onchange = () => { if (!mesh) return; applyLight(); if ($('cutHint').textContent.includes('取れませんでした。電波')) $('cutHint').hidden = true; /* 選び直したら、前の色の知らせは消す */ const v = $('skin').value; $('geoCredit').hidden = v !== 'geo'; if (SKINS[v]) loadSkin(v); else if (v === 'geo') geoSkin(); else if (v === 'dwg') dwgSkin(); else if (v === 'hyp' || v === 'slope' || v === 'water') mesh.material = baseMat(v); drawContours(); };
 // 雨: 押すと降り始め、もう一度押すと止める(降っている粒は流れきるまで見える)
 $('bRain').onclick = () => { if (!mesh) return; buzz(8);
   if (SIM && SIM.on) simStop(false); else if (SIM) { SIM.on = true; $('bRain').setAttribute('aria-pressed', 'true'); } else simStart(); };
@@ -1795,7 +1798,7 @@ function pinEdit(p) { pinEdP = p; $('peName').value = p.name || ''; $('peMemo').
   $('peX').onclick = shut; $('pinEd').onclick = e => { if (e.target === $('pinEd')) shut(); };
   $('pinEd').addEventListener('keydown', e => { if (e.key === 'Escape') shut(); if (e.key === 'Enter' && !e.isComposing && e.target === $('peName')) { e.preventDefault(); $('peOk').click(); } }); }
 function removePin(p) { PINS = PINS.filter(o => o !== p); buzz(8); drawPins(); if (ROUTE) routeRun(); }
-function pinHint(t, ms = 3500) { const h = $('cutHint'); h.textContent = t; h.hidden = false; clearTimeout(pinHint.t); pinHint.t = setTimeout(() => { if (h.textContent === t) h.hidden = true; }, ms); }
+function pinHint(t, ms = 3500) { if (!$('p3d').offsetWidth && document.body.dataset.tab !== 'map') return phMsg(t, ms); /* スマホの「写真」「情報」では 3D が隠れていて見えないので、下の知らせに出す */ const h = $('cutHint'); h.textContent = t; h.hidden = false; clearTimeout(pinHint.t); pinHint.t = setTimeout(() => { if (h.textContent === t) h.hidden = true; }, ms); }
 /** 距離の札(白い角丸に黒字)。札ごとに絵を持ち、文字が変わった時だけ描き直す */
 const fmtDist = d => d >= 1000 ? fmt(d / 1000, 2) + ' km' : Math.round(d) + ' m';
 function labSprite(depth) {
@@ -3304,11 +3307,11 @@ async function loadSkin(kind) {
   const G0 = G, tiles = [];
   for (let ty = Math.floor(Y0 / TS); ty <= Math.floor((Y0 + H - 1) / TS); ty++) for (let tx = Math.floor(X0 / TS); tx <= Math.floor((X0 + W - 1) / TS); tx++) tiles.push([tx, ty]);
   if (kind === 'photo') photoZ = z;
-  const all = tiles.length * Ls.length; let done = 0;
+  const all = tiles.length * Ls.length; let done = 0, ng = 0;
   progress(K.name + 'を取得中', 0);
   for (const l of Ls) { // 図ごとに下から順に描く(タイルは並べて取る)
     const bms = new Array(tiles.length);
-    await pool(tiles.map(([tx, ty], n) => async () => { try { bms[n] = await fetchBitmap(l.url.replace('{z}', z).replace('{x}', tx).replace('{y}', ty)); } catch (e) {} }), 6,
+    await pool(tiles.map(([tx, ty], n) => async () => { try { bms[n] = await fetchBitmap(l.url.replace('{z}', z).replace('{x}', tx).replace('{y}', ty)); } catch (e) { ng++; } }), 6,
       () => { done++; progress(`${K.name}を取得中 ${done}/${all}`, done / all); });
     g.globalAlpha = l.op;
     tiles.forEach(([tx, ty], n) => { const bm = bms[n]; if (bm) { g.drawImage(bm, (tx * TS - X0) * sc, (ty * TS - Y0) * sc, TS * sc, TS * sc); bm.close && bm.close(); } });
@@ -3317,9 +3320,11 @@ async function loadSkin(kind) {
   g.globalAlpha = 1;
   if (skinTok[kind] !== tok || G !== G0) return; // 途中で図や地形が変わった(新しい方が描く)
   $('prog').style.display = 'none';
+  if (ng && $('skin').value === kind) pinHint(`${K.name}${ng < all ? 'の一部' : ''}を取れませんでした。電波のある所で、選び直してください`, 6000);
+  if (ng === all) return; // 1枚も取れない時は、灰色の絵にせず前の見た目のまま
   const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = R.capabilities.getMaxAnisotropy();
   if (old) { old.map.dispose(); old.dispose(); }
-  const m = skinMats[kind] = stdMat({ map: tex }); m.userData.sig = sig;
+  const m = skinMats[kind] = stdMat({ map: tex }); m.userData.sig = ng ? null : sig; // 取れなかった所がある時は、次に選んだ時に取り直す
   if ($('skin').value === kind && mesh) mesh.material = m;
 }
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -4216,7 +4221,7 @@ function phNewSet(name, apart) {
 }
 /* 地形と現場: 保存した地形1つに、現場を1つ結び付ける。印は保存の一覧の set(現場の番号)で、前の形の記録には無い。
    PH.work は、まだ保存していない地形で使っている現場(保存した時に、その地形の現場になる)。現場の auto は、自動で付けた名前の印 */
-const savedNow = () => CUR_SAVED && SAVED.find(s => s.id === CUR_SAVED) || null, savedKeep = () => IDB.put('savedList', SAVED).catch(() => {});
+const savedNow = () => CUR_SAVED && SAVED.find(s => s.id === CUR_SAVED) || null, savedKeep = () => savedPut().catch(() => {});
 const phLinked = id => SAVED.some(e => e.set === id), phSetById = id => PH.sets.find(q => q.id === id) || null;
 /** 今の 3D の場所に合う図面のある現場。ほかの地形の現場でない物を先に選ぶ。all でなければ、ほかの地形の現場は選ばない */
 function phHome(all) {
@@ -4544,7 +4549,7 @@ async function phImport(files) {
       const sid = phSetOf(r.set); if (await phTake(Object.assign({}, r, { bk: r.mod }), sid, () => f.arrayBuffer())) back++; else same++; bs = sid; continue; }
     const b = await createImageBitmap(f), p = await phAdd(b, b.width, b.height, m); if (b.close) b.close(); ok++; if (!phHas(p)) np++; } catch (e) { ng++; } }
   if (bs) { if (!ok) { PH.cur = bs; PH.pick = null; if (!savedNow() && !phLinked(bs)) PH.work = bs; } await phSets().catch(() => {}); phUI(); drawPhotos(); }
-  phMsg([ok || !(back + same) ? `${ok}枚を入れました` : '', back ? `${back}枚を番号・コメントごと元に戻しました` : '', same ? `${same}枚はもう入っています` : ''].filter(Boolean).join('。') + `${np ? `。${np}枚は位置の記録がないので、写真を開いて選んでください` : ''}${ng ? `。${ng}枚は読めませんでした` : ''}`, 7000);
+  phMsg([ok ? `${ok}枚を入れました` : '', back ? `${back}枚を番号・コメントごと元に戻しました` : '', same ? `${same}枚はもう入っています` : ''].filter(Boolean).join('。') + `${np ? `。${np}枚は位置の記録がないので、写真を開いて選んでください` : ''}${ng ? `${ok + back + same ? '。' : ''}${ng}枚は読めませんでした` : ''}`, 7000);
 }
 $('bPhIn').onclick = () => { $('fPh').value = ''; $('fPh').click(); }; $('fPh').onchange = async () => { // 写真でも控え(ZIP)でも、選んだ物を見分けて入れる
   const a = [...$('fPh').files], z = a.filter(f => /zip/.test(f.type) || /\.zip$/i.test(f.name)), q = a.filter(f => !z.includes(f)); let n = 0;
@@ -5224,7 +5229,14 @@ async function restoreLast() {
 }
 /* ---------- 保存した地形: 「保存」を押したものを名前を付けて残し、一覧から開く ---------- */
 let CUR_SAVED = null, SAVED = [];
-async function savedLoad() { try { SAVED = (await IDB.get('savedList')) || []; } catch (e) { SAVED = []; } return SAVED; }
+let SV_BASE = new Set(); // 端末の一覧と最後にそろえた時の番号
+async function savedLoad() { try { SAVED = (await IDB.get('savedList')) || []; } catch (e) { SAVED = []; } SV_BASE = new Set(SAVED.map(e => e.id)); return SAVED; }
+/** 保存の一覧を残す。ほかの窓で足した・消した分を取り込んでから書く(そのまま書くと、ほかの窓で保存した地形が一覧から消える)。keep は、消えていても残す番号 */
+async function savedPut(keep) {
+  const db = (await IDB.get('savedList')) || [], has = (a, id) => a.some(e => e.id === id);
+  SAVED = [...SAVED.filter(e => e.id === keep || !SV_BASE.has(e.id) || has(db, e.id)), ...db.filter(e => !SV_BASE.has(e.id) && !has(SAVED, e.id))];
+  SV_BASE = new Set(SAVED.map(e => e.id)); await IDB.put('savedList', SAVED);
+}
 let MUNI = null, MUNI_P = null;
 /** 市町村の番号 → 名前(MUNI)と、県の付いた名前(MUNI_P) */
 async function muniLoad() {
@@ -5255,10 +5267,10 @@ async function saveCurrent(name, quiet, apart) {
   try {
     const e = savedNow() || savedNew(name, !apart), id = e.id; await phFollow(e); const st = stateNow(); geoEnsure().catch(() => {}); roadKeep(); // 地質図と道路も残す(電波がない所で使うため)
     await IDB.put('sv:' + id, { terrain: await packTerrain(curD()), state: st });
-    e.at = Date.now(); await IDB.put('savedList', SAVED); saveStateNow(); savedUI(id);
+    e.at = Date.now(); await savedPut(id); saveStateNow(); savedUI(id);
     if (!quiet) pinHint('保存しました');
     if (e.name === SV_WAIT) { const n = await placeName(G.midLat, G.midLon);
-      if (e.name === SV_WAIT) { e.name = n ? n + '付近' : '地形 ' + fmtDate(e.at); phNamed(e, null); await IDB.put('savedList', SAVED); // 待っている間に自分で付けた名前は変えない
+      if (e.name === SV_WAIT) { e.name = n ? n + '付近' : '地形 ' + fmtDate(e.at); phNamed(e, null); await savedPut(); // 待っている間に自分で付けた名前は変えない
         const f = document.activeElement; if (!(f && f.dataset.sv === id)) savedUI(); } } // 名前を書いている途中なら、欄を作り直さない
   } catch (err) { pinHint('保存できませんでした（このスマホの空きが足りない可能性があります）'); const id = (savedNow() || {}).set; await savedLoad(); if (!savedNow() && id) PH.work = id; savedUI(); phUI(); }
   finally { btn.disabled = !G; }
@@ -5283,7 +5295,7 @@ async function openSaved(id) {
 async function deleteSaved(id) {
   const e = SAVED.find(s => s.id === id); if (!e || !confirm(`「${e.name}」を消しますか？`)) return;
   SAVED = SAVED.filter(s => s !== e); if (CUR_SAVED === id) { CUR_SAVED = null; if (e.set && e.set === PH.cur) PH.work = e.set; phSets().catch(() => {}); } phUI(); // 写真は消さない
-  try { await IDB.del('sv:' + id); await IDB.put('savedList', SAVED); } catch (x) {} buzz(8); savedUI(); saveStateNow();
+  try { await IDB.del('sv:' + id); await savedPut(); } catch (x) {} buzz(8); savedUI(); saveStateNow();
 }
 function savedUI(flash) {
   phRenUI();
@@ -5294,7 +5306,7 @@ function savedUI(flash) {
     const row = document.createElement('div'); row.className = 'si' + (e.id === CUR_SAVED ? ' now' : '');
     const tx = document.createElement('div'); tx.className = 'tx';
     const nm = document.createElement('input'); nm.value = e.name; nm.setAttribute('aria-label', '名前'); nm.enterKeyHint = 'done'; nm.dataset.sv = e.id;
-    nm.onchange = async () => { const old = e.name; e.name = nm.value.trim() || e.name; nm.value = e.name; phNamed(e, old); try { await IDB.put('savedList', SAVED); } catch (x) {} };
+    nm.onchange = async () => { const old = e.name; e.name = nm.value.trim() || e.name; nm.value = e.name; phNamed(e, old); try { await savedPut(); } catch (x) {} };
     nm.onblur = () => { nm.value = e.name; };
     nm.onkeydown = ev => { if (ev.key === 'Enter') nm.blur(); };
     const sm = document.createElement('small'); sm.textContent = `${fmtDate(e.at)}・${e.size}${e.id === CUR_SAVED ? '・開いています' : ''}`;
@@ -5327,8 +5339,8 @@ async function saveAs(name, ph) {
     await keep('sv:' + id, { terrain: await packTerrain(D), state: Object.assign({}, st, { savedId: id }) });
     let i = 0; if (from) for (const d of PH.dws.filter(d => d.set === from.id)) { const v = await IDB.get('dw:' + d.id); if (!v) continue; const n = Object.assign({}, d, { id: 'd' + T + (i++).toString(36), set: s.id }); await keep('dw:' + n.id, v); const sg = await IDB.get('dg:' + d.id); if (sg) await keep('dg:' + n.id, sg); const pd = d.pdf && await IDB.get('dp:' + d.id); if (pd) await keep('dp:' + n.id, pd); await keep('dm:' + n.id, n); dws.push(n); if (from.dw === d.id) s.dw = n.id; }
     if (from && ph) { const a = PH.list.filter(p => p.set === from.id); i = 0; for (const p of a) { phMsg(`写真を写しています ${i + 1}/${a.length}`, 60000); const v = await IDB.get('ph:' + p.id); if (!v) throw new Error('ph'); const n = Object.assign({}, p, { id: 'p' + T + (i++).toString(36), set: s.id }); await keep('ph:' + n.id, v); await keep('pm:' + n.id, n); phs.push(n); } }
-    const e = { id, name, at: Date.now(), size: sizeOf(D.bb), mpp: G0.mpp, set: s.id }; await IDB.put('savedList', [e, ...SAVED]);
-    SAVED.unshift(e); PH.sets.unshift(s); PH.dws.push(...dws); PH.list.push(...phs); if (G === G0 && savedNow() === e0) { CUR_SAVED = id; PH.cur = s.id; PH.pick = null; saveStateNow(); }
+    const e = { id, name, at: Date.now(), size: sizeOf(D.bb), mpp: G0.mpp, set: s.id }; SAVED.unshift(e); try { await savedPut(id); } catch (x) { SAVED = SAVED.filter(q => q !== e); throw x; }
+    PH.sets.unshift(s); PH.dws.push(...dws); PH.list.push(...phs); if (G === G0 && savedNow() === e0) { CUR_SAVED = id; PH.cur = s.id; PH.pick = null; saveStateNow(); }
     await phSets().catch(() => {}); saveAsUI(false); savedUI(id); await phShow();
     phMsg(`「${name}」で保存しました。${!ph && from && PH.list.some(p => p.set === from.id) ? `写真は「${e0.name}」の方に残っています` : `「${e0.name}」もそのまま残っています`}`, 8000); return true;
   } catch (x) { for (const k of put) await IDB.del(k).catch(() => {}); phMsg('保存できませんでした（このスマホの空きが足りない可能性があります）', 8000); return false; } finally { b.disabled = false; }
@@ -5392,7 +5404,7 @@ async function openFile(f) {
     if (!await unpackTerrain(T)) throw 0;
     const id = 't' + Date.now().toString(36), e = { id, name: String(typeof hd.name === 'string' && hd.name ? hd.name : f.name.replace(/\.chikei$/, '')).slice(0, 60), at: Date.now(), size: typeof hd.size === 'string' ? hd.size.slice(0, 40) : sizeOf(T.bb), mpp: isNum(hd.mpp) ? hd.mpp : null };
     if (!await leaveOk(e.name)) return;
-    await IDB.put('sv:' + id, { terrain: T, state: cleanState(hd.state) || cleanState({}) }); SAVED.unshift(e); await IDB.put('savedList', SAVED);
+    await IDB.put('sv:' + id, { terrain: T, state: cleanState(hd.state) || cleanState({}) }); SAVED.unshift(e); await savedPut();
     let nd = 0; if (hd.dw && Array.isArray(hd.dw.list) && hd.dw.set) try { // 一緒に送られてきた図面
       const L0 = hd.dw.list.filter(d => d && Array.isArray(d.pos) && d.pos.length === 2 && d.pos.every(isNum)); if (L0.length) { const sid = phSetOf(hd.dw.set); for (const d of L0) { await dwTake(d, sid, async () => buf.slice(base + d.pos[0], base + d.pos[0] + d.pos[1])); if (PH.dws.some(q => q.id === d.id)) nd++; }
         const got = PH.dws.filter(q => q.set === sid && L0.some(d => d.id === q.id)); if (got.length) { e.set = sid; await savedKeep(); PH.cur = sid; PH.pick = null; dwSet().dw = (got.find(q => q.id === hd.dw.set.dw) || got[0]).id; } await phSets(); phUI(); drawPhotos(); } } catch (x) { nd = -1; }
