@@ -4093,8 +4093,9 @@ async function phLoad() {
   try {
     const db = await IDB.open(); PH.list = await new Promise((r, j) => { const q = db.transaction('kv').objectStore('kv').getAll(IDBKeyRange.bound('pm:', 'pm:\uffff')); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); });
     const s = await IDB.get('phSets'); if (s) { PH.cur = s.cur; PH.sets = s.sets; PH.work = s.work || null; }
-    for (const p of PH.list) if (!PH.sets.some(q => q.id === p.set)) PH.sets.push({ id: p.set, name: '現場 ' + phDate(p.at).slice(5, 10), at: p.at });
     PH.dws = await new Promise((r, j) => { const q = db.transaction('kv').objectStore('kv').getAll(IDBKeyRange.bound('dm:', 'dm:\uffff')); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); });
+    for (const p of [...PH.list, ...PH.dws]) if (p.set && !PH.sets.some(q => q.id === p.set)) PH.sets.push({ id: p.set, name: '現場 ' + phDate(p.at).slice(5, 10), at: p.at }); // 現場の記録が欠けても、写真と図面を選べるように
+    for (const d of PH.dws) { const q = PH.sets.find(q => q.id === d.set); if (q && !PH.dws.some(x => x.id === q.dw && x.set === q.id)) q.dw = d.id; }
     if (!(s && s.cur === null) && !PH.sets.some(q => q.id === PH.cur)) PH.cur = PH.sets.length ? PH.sets[0].id : null; // null は、作ったばかりの地形で、写真がまだ無い時
   } catch (e) {}
   phUI(); drawPhotos(); dwShow(); const n = PH.list.filter(phNeed).length; if (n) phMsg(`まだ保存していない写真が ${n}枚あります。「写真」から保存できます`, 7000);
@@ -4110,18 +4111,27 @@ function phNewSet(name, apart) {
    PH.work は、まだ保存していない地形で使っている現場(保存した時に、その地形の現場になる)。現場の auto は、自動で付けた名前の印 */
 const savedNow = () => CUR_SAVED && SAVED.find(s => s.id === CUR_SAVED) || null, savedKeep = () => IDB.put('savedList', SAVED).catch(() => {});
 const phLinked = id => SAVED.some(e => e.set === id), phSetById = id => PH.sets.find(q => q.id === id) || null;
-/** 地形 e の現場。無ければ作る。work なら、いま使っている現場をそのまま使う */
-function phLink(e, work) {
-  let s = phSetById(e.set); if (s) return s;
-  s = work && PH.cur && PH.work === PH.cur && phSetById(PH.cur); if (!s) { s = phMake(null, true); PH.nw = s.id; } e.set = s.id; if (PH.work === s.id) PH.work = null; phNamed(e, null); phSets().catch(() => {}); return s;
+/** 今の 3D の場所に合う図面のある現場。ほかの地形の現場でない物を先に選ぶ。all でなければ、ほかの地形の現場は選ばない */
+function phHome(all) {
+  const a = G ? PH.dws.filter(d => d.a && d.a.length === 2 && phSetById(d.set) && dwFits(d)).sort((x, y) => (y.set === PH.cur) - (x.set === PH.cur) || y.at - x.at) : [], d = a.find(d => !phLinked(d.set)) || (all && a[0]);
+  return d ? phSetById(d.set) : null;
+}
+/** 地形 e の現場。無ければ、その場所の図面が入っている現場を使い、それも無ければ作る。work なら、いま使っている現場をそのまま使う */
+function phLink(e, work, apart) {
+  let s = phSetById(e.set); const old = (s ? s.at : Date.now()) - parseInt(e.id.slice(1), 36) > 6e4; // 現場より先に保存してあった地形(地形ごとに分ける前の物)。番号は作った時刻
+  if (s) { // 前からある図面を見ずに、空の現場を結び付けてしまった地形は、図面のある現場へ直す
+    const h = old && (s.auto || s.name === e.name.slice(0, 40)) && ![...PH.list, ...PH.dws].some(q => q.set === s.id) && phHome(true); if (!h) return s;
+    if (!SAVED.some(q => q !== e && q.set === s.id)) PH.sets = PH.sets.filter(q => q !== s); e.set = h.id; savedKeep(); phSets().catch(() => {}); return h;
+  }
+  s = work && PH.cur && PH.work === PH.cur && phSetById(PH.cur) || !apart && phHome(old); if (!s) { s = phMake(null, true); PH.nw = s.id; } e.set = s.id; if (PH.work === s.id) PH.work = null; phNamed(e, null); phSets().catch(() => {}); return s;
 }
 /** 地形の名前が付いた・変わった時に、現場の名前も合わせる。自分で付けた現場の名前は変えない */
 function phNamed(e, old) { const s = phSetById(e.set); if (!s || e.name === SV_WAIT || !(s.auto || s.name === old)) return; s.name = e.name.slice(0, 40); delete s.auto; phSets().catch(() => {}); phUI(); }
 /** 地形 e の現場へ切り替える */
 async function phFollow(e, work) {
-  await PH.ready; const was = PH.cur, had = !!phSetById(e.set), s = phLink(e, work); if (had && was === s.id) return;
+  await PH.ready; const was = PH.cur, set = e.set, had = !!phSetById(set), s = phLink(e, work); if (had && was === s.id) return;
   PH.cur = s.id; PH.pick = null; if (!had) savedKeep(); phSets().catch(() => {}); const sh = phShow(); // 画面を先に変え、残すのは後ろで進める
-  const tell = PH.nw === s.id && [...PH.list, ...PH.dws].some(q => !phLinked(q.set)); PH.nw = null; if (!tell) return sh; // どの地形の物でもない写真や図面が、前からある時だけ知らせる
+  const tell = PH.nw === s.id && [...PH.list, ...PH.dws].some(q => !phLinked(q.set)); PH.nw = null; if (e.set !== set && !s.auto && was !== s.id && PH.dws.some(d => d.set === s.id)) phMsg(`図面の入っている現場「${s.name}」に切り替えました`, 6000); if (!tell) return sh; // どの地形の物でもない写真や図面が、前からある時だけ知らせる
   if (PH.cam) PH.cam.told = true; else phMsg('この地形の写真を入れる現場を作りました。前からある写真や図面は、「写真」の現場の欄で選べます', 9000);
   await sh;
 }
@@ -5064,7 +5074,7 @@ const SV_WAIT = '名前を付けています…';
 /** 保存の一覧に、今の地形を足す。work なら、いま使っている現場をこの地形の現場にする */
 function savedNew(name, work) {
   const e = { id: 't' + Date.now().toString(36), name: typeof name === 'string' && name ? name : SV_WAIT, at: Date.now(), size: sizeOf(G.bb), mpp: G.mpp };
-  SAVED.unshift(e); CUR_SAVED = e.id; phLink(e, work); savedUI(); return e;
+  SAVED.unshift(e); CUR_SAVED = e.id; phLink(e, work, !work); savedUI(); return e;
 }
 /** 今の地形を保存する。apart は、送られてきたリンクの地形(今の現場を使わない) */
 async function saveCurrent(name, quiet, apart) {
