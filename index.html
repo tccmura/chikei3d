@@ -157,9 +157,10 @@ nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;
 .tour .n{flex:none;font-size:12px;font-variant-numeric:tabular-nums;color:#ffffffb0}.tour .t{flex:1}.tour button{pointer-events:auto;flex:none;min-height:var(--h1);padding:0 12px;font-size:13px;background:#ffffff24;color:#fff}
 .tourHi{animation:tourHi 1.6s ease-out infinite}@keyframes tourHi{0%{box-shadow:0 0 0 0 #2b2b2b80}100%{box-shadow:0 0 0 12px #2b2b2b00}}@media(prefers-reduced-motion:reduce){.tourHi{animation:none;box-shadow:0 0 0 3px #2b2b2b80}}
 #mapWrap{position:relative;flex:1;min-height:200px;display:flex}
-#tapMenu{position:absolute;z-index:5;width:max-content;min-width:184px;max-width:250px;box-sizing:border-box;background:var(--panel);border-radius:var(--r3);box-shadow:0 0 0 1px #0000000d,0 10px 30px #00000033;padding:6px;transform-origin:0 40px;animation:tapIn .14s ease-out}
+#tapMenu{position:absolute;z-index:5;display:grid;grid-template-columns:1fr 1fr;width:max-content;min-width:184px;max-width:250px;box-sizing:border-box;background:var(--panel);border-radius:var(--r3);box-shadow:0 0 0 1px #0000000d,0 10px 30px #00000033;padding:6px;transform-origin:0 40px;animation:tapIn .14s ease-out}
+#tapMenu>:not(button),#tapMenu button.w{grid-column:1/-1}#tapMenu button.del{order:1} /* 長い言葉は1行に1つ。消す・やめるは一番下 */
 #tapMenu[hidden],#tapDot[hidden]{display:none}
-#tapMenu b{display:block;padding:6px 10px 6px;font-size:13px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--sub)}
+#tapMenu b{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;padding:6px 10px 6px;font-size:13px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--sub)}#tapMenu b span{font-size:14px;font-weight:600;color:var(--ink)}
 #tapMenu button{display:flex;justify-content:flex-start;gap:12px;width:100%;padding:0 10px;border-radius:var(--rb);background:none;font-size:14px}#tapMenu button:not(.del) .ic{color:var(--ic,var(--sub))}
 #tapMenu button:is(:hover,:active){background:var(--fill)}#tapMenu button.del{color:#c62828}
 #tapDot{position:absolute;z-index:4;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#ff8000;border:3px solid #fff;box-sizing:border-box;box-shadow:0 0 0 1px #0004;pointer-events:none}
@@ -448,7 +449,7 @@ td{font-variant-numeric:tabular-nums}
   #p3d:is(.cut,.prof) :is(#cutHint,#readout){left:calc(50% + 4px);bottom:12px;max-width:calc(50% - 168px)}#p3d:is(.cut,.prof) #measBox{z-index:3;right:auto;width:calc(50% - 10px)}#p3d:is(.cut,.prof) #geoCredit{max-width:calc(50% - 10px)}
   #routeBox{max-width:min(383px,calc(100% - 174px))}#p3d:has(#basinBox:not([hidden])) #routeBox{max-width:min(383px,calc(100% - 315px))}#p3d:is(.cut,.prof,:has(.ctl.open)) #routeBox:has(.sum){width:calc(50% - 10px)}
   #p3d:is(.cut,.prof):has(.ctl.open) #routeBox{display:none}
-  #tapMenu{display:grid;grid-template-columns:auto auto;max-width:400px}#tapMenu>:not(button){grid-column:1/-1}
+  #tapMenu:has(button.w){max-width:400px}#tapMenu button.w{grid-column:auto}
   body[data-tab=view] #phMsg{top:calc(62px + env(safe-area-inset-top))}
 }
 @media (min-width:560px) and (max-width:999px) and (max-height:359px){#p3d.cut:not(.prof) #routeBox{display:none}#p3d:has(.ctl.open) :is(#hypLeg,#routeBox){display:none}}
@@ -587,7 +588,7 @@ td{font-variant-numeric:tabular-nums}
         <button id="arGeo" class="arT" aria-pressed="false" title="地質図（産総研）の色を地面に重ねる／消す">地質</button>
         <button id="arSens" class="arT" aria-pressed="true" hidden title="スマホを向けて見回す（消すと指でなぞって見回す）">スマホの向き</button>
         <button id="arEyeH" hidden title="目の高さを変える">高さ 1.5m</button>
-        <button id="arFrom" hidden title="「ここに立つ」で選んだ所と、今いる所（GPS）を切り替える">今いる所から</button>
+        <button id="arFrom" hidden title="「立つ」で選んだ所と、今いる所（GPS）を切り替える">今いる所から</button>
         <button id="arReset" title="向きと大きさを元に戻す">向きを戻す</button>
         </div>
       </div>
@@ -704,16 +705,16 @@ td{font-variant-numeric:tabular-nums}
         <li><b>3Dを作る</b>　選んだ範囲の地形を立体にします。
           <div class="sub">狭い範囲（パソコン 5km、スマホ 3km 四方まで）は 1m ごとの標高で作ります。広いほど粗くなります。</div></li>
         <li><b>3D を見る</b>　ドラッグで回転、右ドラッグ（2本指）で移動、ホイール（指でつまむ）で拡大・縮小。
-          <div class="sub">地表を押すと、その点の標高と、そこでできること（ピンを立てる・ここに立つ・ここから見る・ここの流域・ここから断面）が出ます。よそを押すか回すと消えます。色・高さ・等高線は、左上の「表示」を押すと出ます。間違えたら「元に戻す」（パソコンは Ctrl+Z でも）で、直前の1つから順に取り消せます。右下の方位の印を押すと北が上になります。</div></li>
+          <div class="sub">地表を押すと、その点の標高と、そこでできること（ピン・立つ・見る・測る・流域・断面）が出ます。よそを押すか回すと消えます。色・高さ・等高線は、左上の「表示」を押すと出ます。間違えたら「元に戻す」（パソコンは Ctrl+Z でも）で、直前の1つから順に取り消せます。右下の方位の印を押すと北が上になります。</div></li>
         <li><b>主題図・災害の区域を重ねる</b>　地図の右上の切り替えで、治水地形分類図・土地条件図・明治期の低湿地・活断層図・洪水浸水想定・土砂災害警戒区域を重ねます（いくつでも）。3D は色の「重ね図」で、同じ図を地形に貼ります。
           <div class="sub">凡例: <a href="https://www.gsi.go.jp/bousaichiri/fc_index.html" target="_blank" rel="noopener">治水地形分類図</a>・<a href="https://maps.gsi.go.jp/legend/lcm25k_2012/lc_legend.pdf" target="_blank" rel="noopener">土地条件図</a>・<a href="https://maps.gsi.go.jp/legend/lw_legend.pdf" target="_blank" rel="noopener">明治期の低湿地</a>・<a href="https://www.gsi.go.jp/bousaichiri/afm.html" target="_blank" rel="noopener">活断層図</a>・<a href="https://disaportal.gsi.go.jp/hazardmapportal/hazardmap/copyright/img/shinsui_legend3.png" target="_blank" rel="noopener">洪水浸水想定</a>・<a href="https://disaportal.gsi.go.jp/hazardmapportal/hazardmap/copyright/img/dosha_keikai.png" target="_blank" rel="noopener">土砂災害警戒区域</a>。図が作られていない地域では何も出ません。</div></li>
-        <li><b>断面を見る</b>　3D の地表を押して「ここから断面」を選び、もう一方の端を押します（地図に線を引いても切れます）。
+        <li><b>断面を見る</b>　3D の地表を押して「断面」を選び、もう一方の端を押します（地図に線を引いても切れます）。
           <div class="sub">下のグラフをなぞると、3D の切り口にも同じ位置が線で出ます。グラフで斜面の上端と下端を順にタップすると、その間の勾配（1:n と %）が出ます。</div></li>
         <li><b>水の流れを見る</b>　「雨」を押すと雨が降り、水が谷を流れてくぼ地にたまります（早送り）。もう一度押すと雨が止み、水は流れ続けます。「水を消す」で元に戻ります。
           <div class="sub">色の「水」では、雨水が集まる谷筋を青い筋で、たまるくぼ地を水色で表示します。地表を押すと、水深や、そこへ集まる面積が出ます。地面の形だけで流れを決めた目安で、側溝・水路・管渠や、しみ込む量は入っていません。</div></li>
-        <li><b>流域を出す</b>　横断管の位置などを 3D の地表で押して「ここの流域」を選ぶと、そこより上流で水が集まる範囲と面積が出ます。何か所でも出せます。面積の横の × でその流域だけ、「流域を全部消す」で全部消えます。
+        <li><b>流域を出す</b>　横断管の位置などを 3D の地表で押して「流域」を選ぶと、そこより上流で水が集まる範囲と面積が出ます。何か所でも出せます。面積の横の × でその流域だけ、「流域を全部消す」で全部消えます。
           <div class="sub">押した所は、近く（15m 以内）で一番水が集まる所に合わせます。法面や崖の途中など近くに谷が無いときは、そこから水が流れていく先の谷（100m 以内）に合わせます。地面の形だけで決めるので、側溝・管渠・盛土の下の横断管や、選んだ範囲の外の上流は入りません。上流が範囲の外にも続くときは、面積に「以上」と付けて知らせるので、範囲を広げて作り直してください。書き出しの DXF に入れられます。</div></li>
-        <li><b>2点間を測る</b>　3D の地表やピンを押して「ここから測る」を選び、もう一方を押すと、水平距離・高低差・勾配が出ます。</li>
+        <li><b>2点間を測る</b>　3D の地表やピンを押して「測る」を選び、もう一方を押すと、水平距離・高低差・勾配が出ます。</li>
         <li><b>写真を撮る</b>　3D の画面の右下のカメラのボタンで撮ると、位置（GPS）と向き（方位計）が付き、3D と地図に番号と矢印が出ます。番号を押すと写真が開きます。縦向き・横向きはスマホの傾きで見分けるので、画面の向きをロックしたままでも正しい向きで残ります。違っていたら、写真の「回す」で直せます。
           <div class="sub">位置が取れないとき・粗いときは、「終わる」を押すと1枚ずつ聞くので、地図か 3D の撮った所を押し、印の近くから撮った向きへなぞります。後からでも直せます。GPS は電波がなくても使えますが、Wi-Fi モデルの iPad には GPS がないので、位置は手で選びます。</div></li>
         <li><b>写真位置図と写真一覧</b>　出す番号を「1,3,5-8」のように入れるか、写真の下の印で選んで、PDF を作ります。何も入れなければ全部出ます。写真一覧は、様式と1ページの枚数を選べます。</li>
@@ -724,12 +725,12 @@ td{font-variant-numeric:tabular-nums}
         <li><b>画像で保存</b>　「表示」の「画像で保存」で、今の見え方を方位・出典入りの1枚にします。</li>
         <li><b>ピンに名前を付ける</b>　ピンを押して「名前とメモを付ける」を選びます。名前とメモは、ピンを押したときに出ます。</li>
         <li><b>ピンを立てる</b>　3D の地表か地図を2回続けて押すと、色付きのピンが立ちます（作った範囲の中だけ）。3D では1回押して出るメニューからも立てられます。ピンを押すと「ピンを消す」が出ます（2回押しても消えます）。AR では光の柱で出て、山の陰の所も薄く見えます。AR の画面で景色を1回押すと、押した先の地面にピンが立ちます（何 m 先か出ます）。柱の足元を押すと消えます。ピンの横には、まっすぐ測った距離が出ます（3D は選んだ出発から、なければ今いる所から。AR は立っている所から）。
-          <div class="sub">「ピンへの道筋」を押すと、今いる所（作った範囲の外なら最初のピン）からピンを全部回る道筋を、3D・地図・AR に出します。3D の地表を押して「ここに立つ」を選ぶと、人形がそこに立ち、道筋もそこから出ます。行き先のピンは、先でも後でもかまいません。人形を押すと「立つのをやめる」が出て、今いる所に戻ります。「出発を選ぶ」を押して 3D か地図を押しても同じです（電波のあるうちに道筋を作っておけます）。勾配20%以上の所はなるべく避けて、一番短い道にします。避けると大きく遠回りになる所だけは20%以上を通り、その区間を赤で示します。斜面そのものが35°以上の所も、横切りを含めてなるべく避け、通るときは「急斜面」に長さを出します。歩く時間は、水平 4km/時に、登り 300m につき1時間を足した目安です（休みは入れていません）。「縦断図」を押すと、道筋に沿った標高と勾配のグラフが出ます。グラフをなぞると、3D と地図の同じ所に印が出ます。崖（45°以上の所）は通りません。崖を通らないと行けないピンや出発があるときは、道筋を出さずにそれを示します。色は勾配（緑 10%未満・黄 〜15%・橙 〜20%・赤 20%以上）です。地面の形だけで決めるので、藪・川・崖の小さな段差・道や柵は入っていません。</div></li>
+          <div class="sub">「ピンへの道筋」を押すと、今いる所（作った範囲の外なら最初のピン）からピンを全部回る道筋を、3D・地図・AR に出します。3D の地表を押して「立つ」を選ぶと、人形がそこに立ち、道筋もそこから出ます。行き先のピンは、先でも後でもかまいません。人形を押すと「立つのをやめる」が出て、今いる所に戻ります。「出発を選ぶ」を押して 3D か地図を押しても同じです（電波のあるうちに道筋を作っておけます）。勾配20%以上の所はなるべく避けて、一番短い道にします。避けると大きく遠回りになる所だけは20%以上を通り、その区間を赤で示します。斜面そのものが35°以上の所も、横切りを含めてなるべく避け、通るときは「急斜面」に長さを出します。歩く時間は、水平 4km/時に、登り 300m につき1時間を足した目安です（休みは入れていません）。「縦断図」を押すと、道筋に沿った標高と勾配のグラフが出ます。グラフをなぞると、3D と地図の同じ所に印が出ます。崖（45°以上の所）は通りません。崖を通らないと行けないピンや出発があるときは、道筋を出さずにそれを示します。色は勾配（緑 10%未満・黄 〜15%・橙 〜20%・赤 20%以上）です。地面の形だけで決めるので、藪・川・崖の小さな段差・道や柵は入っていません。</div></li>
         <li><b>AR で景色に重ねる</b>（スマホ）　「AR」を押すと、カメラの景色に等高線（計曲線は黄色と標高の数字）・流域・谷筋・断面（地面の下は半透明の壁）を重ねます。中央の十字の先の標高と水平距離が下に出ます。
-          <div class="sub">ずれていたら画面をなぞって、水色の線（いる所から見た稜線）を実際の稜線に重ねます。2本指で大きさを合わせます。立っている所はふだん GPS で決まります。近くを合わせたいときは「位置補正」で、立っている所（GPS のままでも可）と、見えている目印1つを地図で押します。押した所に印が出るので、よければ「決定」を押します。作った範囲の外の地形は入りません。離れた場所にいるときは、先に 3D で「ここに立つ」を選んでから「AR」を押すと、そこに立ったつもりの線をカメラの景色に重ねます。「表示」の「地面」で地形も半透明で重なり、「今いる所から」で GPS の位置に切り替わります。上の「表示」を押すと、「等高線」「道筋」で線を出す・消すを切り替えられます（両方消すとピンだけ）。合わせたあとは「画面ロック」を押しておくと、うっかり画面に触っても線が動きません。</div></li>
-        <li><b>ここから見る</b>　現場にいなくても、3D の地表を押して「ここから見る」を選ぶと、そこに立ったときの見え方を出します。地面は 3D と同じ色（航空写真など）で描き、等高線・ピンの光の柱・道筋を重ねます。スマホを向けて見回すほか、画面をなぞっても見回せます（「スマホの向き」を消すと指だけ）。上の「表示」を押すと、「高さ」で目の高さを 1.5m・10m・30m・100m に変えられます。「地面」を消すと、等高線などの線だけになります（山の陰の線は隠れたまま）。上に見ている方角、左下の小さな地図に立っている所と見ている向き（扇形）が出ます。小さな地図を押すと別の所へ移れ、「3Dに戻る」で戻ります。
+          <div class="sub">ずれていたら画面をなぞって、水色の線（いる所から見た稜線）を実際の稜線に重ねます。2本指で大きさを合わせます。立っている所はふだん GPS で決まります。近くを合わせたいときは「位置補正」で、立っている所（GPS のままでも可）と、見えている目印1つを地図で押します。押した所に印が出るので、よければ「決定」を押します。作った範囲の外の地形は入りません。離れた場所にいるときは、先に 3D で「立つ」を選んでから「AR」を押すと、そこに立ったつもりの線をカメラの景色に重ねます。「表示」の「地面」で地形も半透明で重なり、「今いる所から」で GPS の位置に切り替わります。上の「表示」を押すと、「等高線」「道筋」で線を出す・消すを切り替えられます（両方消すとピンだけ）。合わせたあとは「画面ロック」を押しておくと、うっかり画面に触っても線が動きません。</div></li>
+        <li><b>押した場所に立った目線で見る</b>　現場にいなくても、3D の地表を押して「見る」を選ぶと、そこに立ったときの見え方を出します。地面は 3D と同じ色（航空写真など）で描き、等高線・ピンの光の柱・道筋を重ねます。スマホを向けて見回すほか、画面をなぞっても見回せます（「スマホの向き」を消すと指だけ）。上の「表示」を押すと、「高さ」で目の高さを 1.5m・10m・30m・100m に変えられます。「地面」を消すと、等高線などの線だけになります（山の陰の線は隠れたまま）。上に見ている方角、左下の小さな地図に立っている所と見ている向き（扇形）が出ます。小さな地図を押すと別の所へ移れ、「3Dに戻る」で戻ります。
           <div class="sub">地面は標高の格子から作るので、木・建物は出ません。近くの地面はぼやけます。見えるのは作った範囲の中だけです（遠くの山並みまで見たいときは、範囲を広めに選びます）。</div></li>
-        <li><b>地質図</b>　産総研の「20万分の1日本シームレス地質図V2」を使います。3D の色で「地質」を選ぶと地形に貼り、押した所の地質（岩の種類・時代）が下に出ます。AR と「ここから見る」では上の「表示」の「地質」で地面に色を重ね、十字の先の地質と、今いる所の地質を出します。地図の右上の切り替えでも重ねられます。地図の現在地ボタンを押すと、今いる所の地質も出ます。
+        <li><b>地質図</b>　産総研の「20万分の1日本シームレス地質図V2」を使います。3D の色で「地質」を選ぶと地形に貼り、押した所の地質（岩の種類・時代）が下に出ます。AR と「見る」では上の「表示」の「地質」で地面に色を重ね、十字の先の地質と、今いる所の地質を出します。地図の右上の切り替えでも重ねられます。地図の現在地ボタンを押すと、今いる所の地質も出ます。
           <div class="sub">もとは 20万分の1の地図なので、境界は数百 m ずれることがあります。目安として使い、設計の根拠にはしないでください。地表の盛土・表土は入っていません。3D を作ったときに範囲の分を端末に残すので、そのあとは電波がなくても出ます（送られてきたファイルから開いた地形は、一度電波のある所で開いてください）。</div></li>
         <li><b>次に開いたとき</b>　最後に作った地形は、この端末に残ります。次に開くと、ピン・道筋・流域・表示の設定もそのままで出ます（一度電波のある所で開いておけば、このページごと電波がなくても開けます。地図・航空写真・重ね図の絵は、電波がないと出ません）。「情報・書き出し」の「この地形を保存」を押すと、いくつでも残せて、一覧から開けます（名前は押して変えられます）。「送る」で、ほかの人に渡せます。<b>リンク</b>は、受け取った人が電波のある所で開くと同じ地形を作り、その人のスマホに保存します。<b>ファイル</b>は地形ごと入っていて、受け取った人は「送られてきたファイルから開く」で取り込みます（電波は要りません）。</li>
         <li><b>書き出す</b>　この画面の「書き出し」から、AutoCAD 用の DXF や点の一覧 CSV を保存します。</li>
@@ -1053,7 +1054,7 @@ if (map) {
   mc.addEventListener('pointercancel', () => { c0 = null; if (cTmp) { cTmp.remove(); cTmp = null; } }, true);
 }
 let cutMode = false;
-/* ---------- 2点間を測る: 地形を押して「ここから測る」→ もう一方を押す。水平距離・高低差・勾配 ---------- */
+/* ---------- 2点間を測る: 地形を押して「測る」→ もう一方を押す。水平距離・高低差・勾配 ---------- */
 let MEAS = null, measMode = false, measObj = null;
 function measStart(a) { if (cutMode) setCutMode(false); if (startPick) setStartPick(false); MEAS = { a, b: null, G }; setMeasMode(true); measDraw(); }
 function setMeasMode(on) {
@@ -1692,7 +1693,7 @@ function hereChanged() { if (!ROUTE || START || !PINS.length || !mesh) return; i
 function updatePin() {
   pinLabels3D(); // 今いる所が変わったら、ピンの横の距離も
   if (pin) { scene.remove(pin); pin.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); pin = null; }
-  if (!mesh) return; const at = START || hereLL; if (!at) return; // 人形は、「ここに立つ」で選んだ所。選んでいなければ今いる所(GPS)
+  if (!mesh) return; const at = START || hereLL; if (!at) return; // 人形は、「立つ」で選んだ所。選んでいなければ今いる所(GPS)
   const fx = lon2px(at.lon, G.z) - G.px0 - 0.5, fy = lat2py(at.lat, G.z) - G.py0 - 0.5;
   if (fx < -0.5 || fy < -0.5 || fx > G.GW - 0.5 || fy > G.GH - 0.5) return; // 範囲の外
   if (!pIn(Math.min(G.GW - 1, Math.max(0, Math.round(fx))), Math.min(G.GH - 1, Math.max(0, Math.round(fy))))) return; // 囲んだ形の外
@@ -1816,7 +1817,7 @@ function pinNear3D(cx, cy, tol = 28) {
   }
   return best;
 }
-/** 画面の点 (cx, cy) が、「ここに立つ」で立たせた人形の上か */
+/** 画面の点 (cx, cy) が、「立つ」で立たせた人形の上か */
 function manNear3D(cx, cy, tol = 24) {
   if (!START || !pin) return false; const r = R.domElement.getBoundingClientRect(), v = new THREE.Vector3();
   return [0, 0.5, 1].some(q => { v.set(pin.position.x, pin.position.y + q * pin.userData.u * pin.scale.y, pin.position.z).project(cam); return v.z <= 1 && Math.hypot((v.x + 1) / 2 * r.width + r.left - cx, (1 - v.y) / 2 * r.height + r.top - cy) < tol; });
@@ -1843,18 +1844,19 @@ function tapOpen(cx, cy) {
   if (!mesh || AR.on || cutMode || measMode || startPick || PH.place) return; const ph = phNear3D(cx, cy); if (ph) { buzz(6); phOpen(ph); return; }
   const pn = pinNear3D(cx, cy), man = !pn && manNear3D(cx, cy), near = pn || (man ? START : null), h = near ? null : hitTerrain({ clientX: cx, clientY: cy }); if (!near && !h) return;
   const la = near ? near.lat : h.ll.lat, lo = near ? near.lon : h.ll.lng, m = $('tapMenu'), box = $('p3d').getBoundingClientRect(); m.textContent = '';
-  const t = document.createElement('b'), pm = pinInModel(la, lo); t.textContent = near ? `${man ? '立っている所' : 'ピン'}　標高 ${pm ? fmt(pm.h, 1) : '—'} m` : $('readout').dataset.h; m.appendChild(t);
+  const t = document.createElement('b'), pm = pinInModel(la, lo); const at = document.createElement('span'); at.textContent = man ? '立っている所で' : pn ? 'ピンの場所で' : 'この場所で'; // 下の短い言葉(立つ・見る…)の全部につながる言葉
+  t.append(at, near ? `標高 ${pm ? fmt(pm.h, 1) : '—'} m` : $('readout').dataset.h); m.appendChild(t);
   if (pn) for (const [k, c] of [['name', 'pn'], ['memo', 'pm']]) if (pn[k]) { const d = document.createElement('div'); d.className = c; d.textContent = pn[k]; m.appendChild(d); }
-  const it = (ic, s, f, del) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); if (del) b.className = 'del'; b.dataset.ic = del ? '' : ic; b.innerHTML = `<svg class="ic"><use href="#${ic}"/></svg>`; b.append(s); b.onclick = () => { tapClose(); buzz(8); f(); }; m.appendChild(b); };
+  const it = (ic, s, f, del) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.className = (del ? 'del ' : '') + (s.length > 3 ? 'w' : ''); b.dataset.ic = del ? '' : ic; b.innerHTML = `<svg class="ic"><use href="#${ic}"/></svg>`; b.append(s); b.onclick = () => { tapClose(); buzz(8); f(); }; m.appendChild(b); };
   if (pn) it('i-pen', pn.name || pn.memo ? '名前とメモを直す' : '名前とメモを付ける', () => pinEdit(pn));
   if (near) { if (!ROUTE && PINS.length) it('i-route', 'ピンへの道筋', () => routeRun()); }
-  else it('i-pin', 'ピンを立てる', () => { addPin(la, lo); ripple(h.p, new THREE.Color(PINS[PINS.length - 1].color).getHex()); });
-  if (!near) it('i-man', 'ここに立つ', () => { ripple(h.p, 0xe0218a); if (setStart({ lat: la, lon: lo }) && !PINS.length) pinHint('ここに立ちました。行き先にピンを立てると、道筋が出ます', 5000); });
-  it('i-eye', 'ここから見る', () => arStart(false, true, L.latLng(la, lo)));
-  it('i-ruler', 'ここから測る', () => measStart({ lat: la, lon: lo }));
+  else it('i-pin', 'ピン', () => { addPin(la, lo); ripple(h.p, new THREE.Color(PINS[PINS.length - 1].color).getHex()); });
+  if (!near) it('i-man', '立つ', () => { ripple(h.p, 0xe0218a); if (setStart({ lat: la, lon: lo }) && !PINS.length) pinHint('ここに立ちました。行き先にピンを立てると、道筋が出ます', 5000); });
+  it('i-eye', '見る', () => arStart(false, true, L.latLng(la, lo)));
+  it('i-ruler', '測る', () => measStart({ lat: la, lon: lo }));
   if (!near) {
-    const ob = basinNear(la, lo); it('i-basin', ob ? `流域${ob.no}を消す` : 'ここの流域', () => { addBasin(la, lo); pinHint($('cutHint').textContent); }, !!ob);
-    if (CUT) it('i-cut', '断面をやめる', removeCut, true); else it('i-cut', 'ここから断面', () => { setCutMode(true); cut3A = h; ripple(h.p); cut3Draw(null); $('cutHint').textContent = '断面のもう一方の端を押してください（回してからでも押せます）'; });
+    const ob = basinNear(la, lo); it('i-basin', ob ? `流域${ob.no}を消す` : '流域', () => { addBasin(la, lo); pinHint($('cutHint').textContent); }, !!ob);
+    if (CUT) it('i-cut', '断面をやめる', removeCut, true); else it('i-cut', '断面', () => { setCutMode(true); cut3A = h; ripple(h.p); cut3Draw(null); $('cutHint').textContent = '断面のもう一方の端を押してください（回してからでも押せます）'; });
   } else if (man) it('i-x', '立つのをやめる', () => { $('cutHint').hidden = true; setStart(null); }, true);
   else it('i-x', 'ピンを消す', () => removePin(near), true);
   if (!store.get('tapTip', false)) { store.set('tapTip', true); $('cutHint').hidden = true; }
@@ -2237,7 +2239,7 @@ function arRel(e) {
 const arSensOn = () => !AR.view || store.get('arViewSens', true);
 function arPose() {
   const s = AR.sens;
-  if (AR.view && (!s || !arSensOn())) { // ここから見る: 指だけで見回す(北向き・水平から)
+  if (AR.view && (!s || !arSensOn())) { // 「見る」: 指だけで見回す(北向き・水平から)
     arQT.setFromAxisAngle(arYax, AR.yaw).multiply(arQA.setFromAxisAngle(arXax, AR.pitch));
     if (!AR.qOk) { arCam.quaternion.copy(arQT); AR.qOk = true; } else arCam.quaternion.slerp(arQT, 0.6); return;
   }
@@ -2329,7 +2331,7 @@ function arBuildLines() {
   }
 }
 /** 稜線(この位置から見た空との境)。合わせる目印。範囲の端が一番高く見える向きは描かない。
-    ここから見るでは、手前の尾根の縁(その向こうが隠れている所)も細い線で描き、山の重なりを見分けやすくする */
+    「見る」では、手前の尾根の縁(その向こうが隠れている所)も細い線で描き、山の重なりを見分けやすくする */
 function arSky() {
   if (AR.sky) { arScene.remove(AR.sky); arDispose(AR.sky); AR.sky = null; }
   const N = 720, ey = AR.eye, pos = [], maxR = spanM * 1.6, lite = arLite(), rid = []; let prev = null, pr = [];
@@ -2350,10 +2352,10 @@ function arSky() {
   const o = lite ? arSeg(pos, 0x33302c, 2, { depthTest: false }, AR.sky) : arSeg(pos, 0x22e6ff, 2.5, { depthTest: false }, AR.sky); if (o) o.renderOrder = 6;
   const q = arSeg(rid, 0x33302c, 1.4, { depthTest: false, opacity: 0.6 }, AR.sky); if (q) q.renderOrder = 5; arVis();
 }
-/** カメラの AR で、見る所を切り替える: 「ここに立つ」で選んだ所(離れた場所の下見) か、今いる所(GPS) */
+/** カメラの AR で、見る所を切り替える: 「立つ」で選んだ所(離れた場所の下見) か、今いる所(GPS) */
 function arFromSet(stand) {
   AR.stand = AR.manual = stand; $('arFrom').textContent = stand ? '今いる所から' : '立つ所から'; arGlass();
-  if (stand) { arSetPos(START.lat, START.lon, 0, 'stand'); arMsg('「ここに立つ」で選んだ所から見た線を、カメラの景色に重ねています。「表示」の「地面」で、地形も半透明で重ねられます', 7000); return; }
+  if (stand) { arSetPos(START.lat, START.lon, 0, 'stand'); arMsg('「立つ」で選んだ所から見た線を、カメラの景色に重ねています。「表示」の「地面」で、地形も半透明で重ねられます', 7000); return; }
   const p = AR.gps ? [AR.gps.latitude, AR.gps.longitude, AR.gps.accuracy] : hereLL ? [hereLL.lat, hereLL.lon, hereLL.acc] : null;
   if (p) arSetPos(p[0], p[1], p[2] || 0, false); arMsg(p ? '今いる所（GPS）から見た線に切り替えました' : '現在地を取得中です。取れたら切り替わります', 3000);
 }
@@ -2366,7 +2368,7 @@ function arGlass() {
   const g = new THREE.Mesh(geo, m); g.renderOrder = -1; const dl = new THREE.DirectionalLight(0xfff1dc, sun.intensity); dl.position.copy(sun.position).sub(sun.target.position).normalize();
   AR.glass = new THREE.Group(); AR.glass.add(g, new THREE.HemisphereLight(0xdfe9ff, 0x5c5246, hemi.intensity), dl); arScene.add(AR.glass);
 }
-/** 立っている所を変える(GPS か、地図で指定。'stand' は「ここに立つ」で選んだ所) */
+/** 立っている所を変える(GPS か、地図で指定。'stand' は「立つ」で選んだ所) */
 async function arSetPos(lat, lon, acc, manual, fromWatch) {
   const [x, z] = toScene(lat, lon), moved = AR.x == null ? Infinity : Math.hypot(x - AR.x, z - AR.z);
   $('arPos').textContent = AR.view ? '' : manual ? (manual === 'stand' ? '位置: 立つ所' : '位置: 地図で指定') : `GPS ±${Math.round(acc)}m`;
@@ -2533,7 +2535,7 @@ function arTwo(step) {
       arMap.on('click', e => arTwoMap(e.latlng));
     }
     arMap.invalidateSize();
-    if (step === 'self') { if (AR.view) arMap.fitBounds([[G.bb.S, G.bb.W], [G.bb.N, G.bb.E]], { padding: [16, 16] }); else arMap.setView([AR.lat ?? G.midLat, AR.lon ?? G.midLon], 18); } // ここから見る: 作った範囲全体
+    if (step === 'self') { if (AR.view) arMap.fitBounds([[G.bb.S, G.bb.W], [G.bb.N, G.bb.E]], { padding: [16, 16] }); else arMap.setView([AR.lat ?? G.midLat, AR.lon ?? G.midLon], 18); } // 「見る」: 作った範囲全体
     if (AR.viewLy) { AR.viewLy.remove(); AR.viewLy = null; }
     if (AR.view && step === 'self') { // 作った範囲の枠とピン(立つ所を選ぶ目安)
       AR.viewLy = L.layerGroup().addTo(arMap);
@@ -2628,7 +2630,7 @@ async function arCamera(ios) {
     : 'カメラを開けませんでした。ほかのアプリでカメラを使っていたら閉じて、もう一度「AR」を押してください。' + (nm ? '（' + nm + '）' : ''));
   return null;
 }
-/** 地質図の色を地面に重ねる(カメラの AR は半透明、ここから見るは濃いめ)。山の陰は遮蔽物で隠れる */
+/** 地質図の色を地面に重ねる(カメラの AR は半透明、「見る」は濃いめ)。山の陰は遮蔽物で隠れる */
 async function arGeoApply() {
   const on = store.get('arGeo', false); $('arGeo').setAttribute('aria-pressed', String(on)); $('arGeoCr').hidden = !on;
   if (AR.geoMesh) { if (arScene) arScene.remove(AR.geoMesh); AR.geoMesh.material.dispose(); AR.geoMesh = null; }
@@ -2638,7 +2640,7 @@ async function arGeoApply() {
   let t = null; try { t = await geoTexAR(); } catch (e) {} $('prog').style.display = 'none';
   if (!t) { arMsg('地質図を読み込めませんでした（一度、電波のある所で開いてください）', 3500); return; }
   if (!AR.on || !store.get('arGeo', false) || AR.geoOn) return;
-  if (AR.view && AR.ground) { // ここから見る: 地面の色そのものを地質図に(陰影は残る)
+  if (AR.view && AR.ground) { // 「見る」: 地面の色そのものを地質図に(陰影は残る)
     AR.ground.userData.map0 = AR.ground.material.map; AR.ground.material.map = t; AR.ground.material.needsUpdate = true;
   } else { // カメラの AR: 半透明で重ねる
     AR.geoMesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4, side: THREE.DoubleSide, toneMapped: false }));
@@ -2652,7 +2654,7 @@ function arGeoHere(force) {
   const lat = AR.lat, lon = AR.lon;
   geoPoint(lat, lon).then(e => { const s = e ? e.sym : ''; if (!AR.on || (!force && s === AR.geoSym)) return; AR.geoSym = s; arMsg(`今いる所の地質: ${geoLong(e)}`, 5000); });
 }
-/** ここから見る(指だけのとき): 最初のピンか範囲の中心の方を向く */
+/** 「見る」(指だけのとき): 最初のピンか範囲の中心の方を向く */
 function arAim() {
   const t = PINS.find(p => pinInModel(p.lat, p.lon)) || { lat: G.midLat, lon: G.midLon }, [x, z] = toScene(t.lat, t.lon), dx = x - AR.x, dz = z - AR.z;
   AR.yaw = Math.hypot(dx, dz) < 30 ? 0 : Math.atan2(-dx, -dz); AR.pitch = 0; AR.qOk = false;
@@ -2664,12 +2666,12 @@ function arAimUp() {
   for (let t = 3; t < spanM * 1.6; t += Math.max(1, t * 0.01)) { const h = arGround(AR.x + sx * t, AR.z + sz * t); if (h === h) up = Math.max(up, (h - AR.eye) / t); }
   AR.pitch = Math.max(0, Math.atan(up) - arCam.fov * RAD * 0.2); AR.qOk = false;
 }
-/** ここから見る: 目の高さを変える */
+/** 「見る」: 目の高さを変える */
 function arSetEye(v) {
   AR.eyeH = v; $('arEyeH').textContent = `高さ ${v}m`;
   if (AR.gh == null) return; AR.eye = AR.gh + v; arCam.position.y = AR.eye; AR.skyAt = null; arSky();
 }
-/** ここから見る: 地面を出す／消す。消しても線を隠す役は残す(山の陰の線は見えない)。背景は暗くして線を見やすく */
+/** 「見る」: 地面を出す／消す。消しても線を隠す役は残す(山の陰の線は見えない)。背景は暗くして線を見やすく */
 function arGroundApply() {
   const on = store.get('arViewGround', true); $('arGround').setAttribute('aria-pressed', String(on));
   if (!AR.view || !arScene) return;
@@ -2677,10 +2679,10 @@ function arGroundApply() {
   arScene.background = new THREE.Color(on ? AR_SKY : 0x15181c).convertSRGBToLinear();
   if (AR.eye != null) { arBuildLines(); arSky(); } // 背景の明るさに合わせて線の色を変える
 }
-const AR_SKY = 0xffffff; // ここから見るの背景(本人「空の色いる？」「白かもっと明るく」)。背景の色は変換されずに出るので、白のほかは指定どおりの明るさにならない
-/** ここから見るで、明るい地面と白い背景の時か。線は焦げ茶にする(航空写真の上の等高線は、今までどおり白と黄色) */
+const AR_SKY = 0xffffff; // 「見る」の背景(本人「空の色いる？」「白かもっと明るく」)。背景の色は変換されずに出るので、白のほかは指定どおりの明るさにならない
+/** 「見る」で、明るい地面と白い背景の時か。線は焦げ茶にする(航空写真の上の等高線は、今までどおり白と黄色) */
 const arLite = () => AR.view && store.get('arViewGround', true), arDark = () => arLite() && $('skin').value !== 'photo';
-/** ここから見る(段彩): 標高の色だけだと、近くは一色・遠くの山と同じ濃さで、形も遠近も分からない。
+/** 「見る」(段彩): 標高の色だけだと、近くは一色・遠くの山と同じ濃さで、形も遠近も分からない。
     地面に細かい粒の模様(近くだけ)、急な所ほど濃い陰、遠いほど背景の色に霞む効果を足す。grain=false は霞だけ(範囲の外の平らな地面) */
 function arViewLook(m, sky, grain) {
   const far = Math.min(3000, Math.max(500, spanM * 0.45));
@@ -2701,7 +2703,7 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, ${grain ? '0.72' : '1.0'} * (1.0 
   };
   m.customProgramCacheKey = () => 'arViewLook' + grain;
 }
-/** ここから見る: カメラの代わりに、地面(3D と同じ色)と空を描く */
+/** 「見る」: カメラの代わりに、地面(3D と同じ色)と空を描く */
 function arViewScene() {
   arScene.background = new THREE.Color(AR_SKY).convertSRGBToLinear();
   const m = mesh.material.clone(); m.clippingPlanes = null; m.polygonOffset = true; m.polygonOffsetFactor = 4; m.polygonOffsetUnits = 8; m.side = THREE.DoubleSide;
@@ -2715,7 +2717,7 @@ function arViewScene() {
   const dir = sun.position.clone().sub(sun.target.position).normalize(), dl = new THREE.DirectionalLight(0xfff1dc, hyp ? 1.15 : sun.intensity); dl.position.copy(dir);
   arScene.add(new THREE.HemisphereLight(0xdfe9ff, hyp ? 0x8a8072 : 0x5c5246, hyp ? 0.8 : hemi.intensity), dl); // 段彩は日陰の斜面も色が分かる明るさに
 }
-/** AR を始める。test=true はカメラ・センサーなしで(確かめ用)。view=true は「ここから見る」(カメラ・GPS を使わない) */
+/** AR を始める。test=true はカメラ・センサーなしで(確かめ用)。view=true は「見る」(カメラ・GPS を使わない) */
 /** at = 立つ所(3D で押した所)。渡されたら、地図で選ぶ手順を飛ばす */
 async function arStart(test, view, at) {
   if (AR.on || !mesh) return;
@@ -2738,7 +2740,7 @@ async function arStart(test, view, at) {
   Object.assign(AR, { on: true, test: !!test, stream, sens: null, qOk: false, absSeen: false, offC: null, x: null, z: null, eye: null, skyAt: null, builtAt: null, manual: false, two: null, yaw: 0, pitch: 0,
     view: !!view, stand: !view && !!START && !!pinInModel(START.lat, START.lon), glass: null, eyeH: 1.5, gh: null, lat: null, lon: null, gps: view ? null : AR.gps, geoMesh: null, geoSym: null, geoOn: false, ground: null,
     decl: magDecl(G.midLat, G.midLon), toF: arAffine(), parent: R.domElement.parentNode, next: R.domElement.nextSibling });
-  arScene = new THREE.Scene(); arCam = arCam || new THREE.PerspectiveCamera(60, 1, 1, 30000); arCam.near = view || AR.stand ? 0.3 : 1; // ここから見る・立つ所からの AR: 目の前の斜面を突き抜けて見えないように
+  arScene = new THREE.Scene(); arCam = arCam || new THREE.PerspectiveCamera(60, 1, 1, 30000); arCam.near = view || AR.stand ? 0.3 : 1; // 「見る」・立つ所からの AR: 目の前の斜面を突き抜けて見えないように
   const occ = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 8 }));
   if (view) arViewScene(); else { occ.renderOrder = -1; arScene.add(occ); } AR.pins = null; arBuildPins(); arGeoApply();
   $('ar').classList.toggle('view', !!view); $('arSens').hidden = !(view && LITE && window.DeviceOrientationEvent); $('arEyeH').hidden = !view; $('arFrom').hidden = !AR.stand; arGlass(); arSetEye(1.5);
