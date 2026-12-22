@@ -17,48 +17,52 @@
    COLOUR and TYPE: 業務ボードと同じ白とグレーだけ。いつも明るい表示。色は小さな札(範囲の形・格子・系・勾配)と、
      地図・3D・グラフの上の線(範囲の赤・囲みの紫・断面の黄)だけに使う
    LAYOUT: PCは地図＋書き出し欄｜3D の2列。狭い画面は 地図・3D・書き出し をタブで切り替え */
-/* 形の決まり: 角丸は 8(小)・12(ボタン)・16(欄) の3つ、高さは 34(欄の中)・42(ふつう)・48(主) の3つ。枠線は引かず、欄の上は薄いグレーの面、地図・3D の上は白＋影で浮かせる */
-:root{color-scheme:light;--bg:#f4f4f4;--panel:#ffffff;--bar:#ffffff;--fill:#f2f2f2;--fill2:#e7e7e7;--ink:#1f1f1f;--sub:#666666;--line:#e6e6e6;--acc:#2b2b2b;--accSoft:#e7e7e7;--accInk:#fff;--warn:#b23a3a;--view:#e4e4e4;--r1:8px;--r2:12px;--r3:16px;--h1:34px;--h2:42px;--h3:48px;--sh:0 0 0 1px #0000000a,0 1px 2px #00000014,0 4px 14px #0000001a}
+/* 形の決まり: ボタンと入力欄は両端の丸いカプセル(--rb)、押せない枠と欄は角丸 8・12・16、高さは 34(欄の中)・42(ふつう)・48(主) の3つ。枠線は引かず、欄の上は薄いグレーの面、地図・3D の上は白＋影で浮かせる */
+:root{color-scheme:light;--bg:#f4f4f4;--panel:#ffffff;--bar:#ffffff;--fill:#f2f2f2;--fill2:#e7e7e7;--ink:#1f1f1f;--sub:#666666;--line:#e6e6e6;--acc:#2b2b2b;--accSoft:#e7e7e7;--accInk:#fff;--warn:#b23a3a;--view:#e4e4e4;--r1:8px;--r2:12px;--r3:16px;--rb:99px;--h1:34px;--h2:42px;--h3:48px;--sh:0 0 0 1px #0000000a,0 1px 2px #00000014,0 4px 14px #0000001a}
 /* 札: 業務ボードの業務名の札と同じ作り(色15%の塗り＋同じ色の濃い文字) */
 .tag{display:inline-block;border-radius:var(--r1);padding:0 7px;font-size:12px;line-height:20px;font-weight:400;background:var(--fill);color:var(--sub);white-space:nowrap;vertical-align:1px}
 .tag[data-c]{background:color-mix(in srgb,var(--c) 15%,#fff);color:color-mix(in srgb,var(--c) 60%,#000)}
 .tag[data-c=red]{--c:#ef4444}.tag[data-c=green]{--c:#22c55e}.tag[data-c=blue]{--c:#3b82f6}.tag[data-c=amber]{--c:#f59e0b}.tag[data-c=purple]{--c:#a855f7}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "BIZ UDPGothic","Yu Gothic UI","Hiragino Sans","Meiryo",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh}
+/* 文字の決まり: 大きさは 11・12・13・14・16・20 だけ。太さは ふつう400／ボタン500／見出しと選択中600／数字700。数字は大きく、単位と見出しは小さく */
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;font-feature-settings:"palt";-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;overflow:hidden;display:flex;flex-direction:column;height:100dvh}
 header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bar);flex-wrap:wrap}
-h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.03em;display:flex;align-items:center;gap:9px}
 h1 .mk{width:28px;height:28px;border-radius:var(--r1);background:var(--acc);color:#fff;display:grid;place-items:center;flex:none}
 h1 .mk .ic{width:16px;height:16px}
 form.search{display:flex;gap:6px;margin-left:auto;flex:1 1 260px;max-width:420px;position:relative}
 input,select{font:inherit;font-size:16px}
-input[type=search]{flex:1;padding:0 12px 0 38px;border:0;border-radius:var(--r2);color:var(--ink);min-height:var(--h2);-webkit-appearance:none;appearance:none;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23777' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4.5 4.5'/%3E%3C/svg%3E") 12px center/18px no-repeat}
+input[type=search]{flex:1;padding:0 14px 0 40px;border:0;border-radius:var(--rb);color:var(--ink);min-height:var(--h2);-webkit-appearance:none;appearance:none;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23777' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4.5 4.5'/%3E%3C/svg%3E") 14px center/18px no-repeat}
 input[type=search]::placeholder{color:#757575}
 /* ボタン: 薄いグレーの面。主なボタン(3Dを作る)と、入っている切り替えだけ濃い面に白い字 */
 :root{--btn:#ffffff;--btnH:#f7f7f7;--pri:#2b2b2b;--priH:#444444}
-button{font:inherit;font-size:15px;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:var(--h2);padding:0 16px;border:0;border-radius:var(--r2);background:var(--fill);color:var(--ink);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out,background-color .15s,color .15s,box-shadow .15s}
+button{font:inherit;font-size:14px;font-weight:500;letter-spacing:.02em;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:var(--h2);padding:0 16px;border:0;border-radius:var(--rb);background:var(--fill);color:var(--ink);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out,background-color .15s,color .15s,box-shadow .15s}
 @media (hover:hover){button:hover:not(:disabled){background:var(--fill2)}}
 /* 押している間だけ少し縮む(手応え) */
 button:active:not(:disabled){background:var(--fill2);transform:scale(.97)}
-button:is(.pri,.go){background:var(--pri);color:#fff;font-weight:700}
+button:is(.pri,.go){background:var(--pri);color:#fff;font-weight:600}
 button:is(.pri,.go):is(:hover,:active):not(:disabled){background:var(--priH)}
 button:disabled{background:var(--fill);color:#a3a3a3;cursor:default}
-button[aria-pressed=true],button[aria-pressed=true]:is(:hover,:active):not(:disabled){background:var(--pri);color:#fff}
+button[aria-pressed=true],button[aria-pressed=true]:is(:hover,:active):not(:disabled){background:var(--ic,var(--pri));color:#fff}
 #bSel[aria-pressed=true] .off,#bSel[aria-pressed=false] .on{display:none}
 #bSel[aria-pressed=true],#bSel[aria-pressed=true]:is(:hover,:active):not(:disabled){background:var(--fill2);color:var(--ink)}
 #bSel span{display:inline-flex;align-items:center;gap:7px}
 .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* 機能の色: 選んでいない時はアイコンだけ、選ぶとボタン全体がこの色。ここを消せば白とグレーだけに戻る */
+:is(#bBasin,[data-ic=i-basin]){--ic:#185fa5}:is(#bCut,[data-ic=i-cut]){--ic:#993c1d}#bRain{--ic:#0f6e56}:is(#bLook,[data-ic=i-eye]){--ic:#534ab7}[data-ic=i-man]{--ic:#c2186f}
+.ctl button:not([aria-pressed=true]) .ic{color:var(--ic,currentColor)}
 /* 選択欄 */
-.ctl select,.row select,.opt select{border:0!important;border-radius:var(--r2)!important;background-color:var(--fill)!important}
+.ctl select,.row select,.opt select{border:0!important;border-radius:var(--rb)!important;background-color:var(--fill)!important}
 .ctl select,.row select,.opt select{appearance:none;-webkit-appearance:none;padding-right:30px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a949c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:16px!important}
 /* 地図のボタン(＋−・現在地・地図の切替)も同じ見た目に */
-.leaflet-bar,.leaflet-touch .leaflet-bar{border:0!important;border-radius:var(--r2)!important;overflow:hidden;box-shadow:var(--sh)!important}
+.leaflet-bar,.leaflet-touch .leaflet-bar{border:0!important;border-radius:21px!important;overflow:hidden;box-shadow:var(--sh)!important}
 .leaflet-bar a,.leaflet-touch .leaflet-bar a{width:42px;height:42px;line-height:42px;font-weight:400;background:var(--btn)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important}
 .leaflet-bar a:last-child{border-bottom:0!important}
 .leaflet-bar a:hover{background:var(--btnH)!important}
 .leaflet-bar a:active{background:var(--fill2)!important}
 .leaflet-bar a.leaflet-disabled{color:var(--sub)!important;opacity:.6}
-.leaflet-control-layers,.leaflet-touch .leaflet-control-layers{background:var(--btn)!important;color:var(--ink);border:0!important;border-radius:var(--r2)!important;box-shadow:var(--sh)!important}
+.leaflet-control-layers,.leaflet-touch .leaflet-control-layers{background:var(--btn)!important;color:var(--ink);border:0!important;border-radius:21px!important;box-shadow:var(--sh)!important}
 .leaflet-control-layers-toggle,.leaflet-touch .leaflet-control-layers-toggle{width:38px!important;height:38px!important;background-size:20px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a949c' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 4L3 9l9 5 9-5z'/%3E%3Cpath d='M3 14l9 5 9-5'/%3E%3C/svg%3E")!important}
 .leaflet-control-layers-expanded{padding:10px 14px!important;border-radius:var(--r3)!important;font-size:14px;line-height:1.9}
 .leaflet-control-layers-expanded input{accent-color:var(--pri)}
@@ -73,7 +77,7 @@ button[aria-pressed=true],button[aria-pressed=true]:is(:hover,:active):not(:disa
 #prof[hidden],#sect[hidden],.ctl[hidden],.compass[hidden],button[hidden]{display:none}
 :is(#sect,#prof) .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 :is(#sect,#prof) .hd .sp{flex:1}
-:is(#sect,#prof) .hd button{min-height:var(--h1);padding:0 12px;font-size:13px;border-radius:var(--r1)}
+:is(#sect,#prof) .hd button{min-height:var(--h1);padding:0 12px;font-size:13px;border-radius:var(--rb)}
 :is(#sect,#prof) .hd :is(#sectInfo,#profInfo){color:var(--sub);font-variant-numeric:tabular-nums}
 :is(#sect,#prof) .gw{position:relative;flex:none;height:122px}
 #slopeInfo{font-size:13px;font-variant-numeric:tabular-nums;line-height:1.35}
@@ -85,7 +89,7 @@ button[aria-pressed=true],button[aria-pressed=true]:is(:hover,:active):not(:disa
 :is(#sectSvg,#profSvg) .ax{fill:var(--sub);font-size:11px}
 :is(#sectSvg,#profSvg) .gl{stroke:var(--line)}
 #p3d:is(.cut,.prof) .compass,#p3d:is(.cut,.prof) #readout{bottom:var(--sectH,194px)}
-.compass.arBtn{bottom:74px;font-size:15px;font-weight:700;letter-spacing:.04em}
+.compass.arBtn{bottom:74px;font-size:14px;font-weight:700;letter-spacing:.06em}
 #p3d:is(.cut,.prof) .compass.arBtn{bottom:calc(var(--sectH,194px) + 62px)}
 #cutHint{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);background:#1f1f1fe6;color:#fff;border-radius:var(--r2);padding:9px 14px;font-size:14px;line-height:1.45;text-align:center;z-index:2;pointer-events:none}
 #cutHint[hidden]{display:none}
@@ -100,17 +104,19 @@ button[aria-pressed=true],button[aria-pressed=true]:is(:hover,:active):not(:disa
 #tapMenu{position:absolute;z-index:5;width:184px;background:var(--panel);border-radius:var(--r3);box-shadow:0 0 0 1px #0000000d,0 10px 30px #00000033;padding:6px;transform-origin:0 40px;animation:tapIn .14s ease-out}
 #tapMenu[hidden],#tapDot[hidden]{display:none}
 #tapMenu b{display:block;padding:6px 10px 6px;font-size:13px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--sub)}
-#tapMenu button{display:flex;justify-content:flex-start;gap:12px;width:100%;padding:0 10px;border-radius:10px;background:none;font-size:15px}#tapMenu button:not(.del) .ic{color:var(--sub)}
+#tapMenu button{display:flex;justify-content:flex-start;gap:12px;width:100%;padding:0 10px;border-radius:var(--rb);background:none;font-size:14px}#tapMenu button:not(.del) .ic{color:var(--ic,var(--sub))}
 #tapMenu button:is(:hover,:active){background:var(--fill)}#tapMenu button.del{color:#c62828}
 #tapDot{position:absolute;z-index:4;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#ff8000;border:3px solid #fff;box-sizing:border-box;box-shadow:0 0 0 1px #0004;pointer-events:none}
 @keyframes tapIn{from{opacity:0;transform:scale(.96)}}
 #bCtl{padding:0 12px 0 16px;gap:4px}#bCtl .chev{transition:transform .2s}.ctl.open #bCtl .chev{transform:rotate(180deg)}
-#routeBox .nums{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:14px;color:var(--sub);margin-top:2px}#routeBox .nums span{white-space:nowrap}#routeBox .nums .m{color:var(--ink);font-size:16px;font-weight:700}#routeBox .nums .st{color:#c81e1e;font-weight:700}
+#routeBox .nums{display:flex;flex-wrap:wrap;column-gap:12px;font-size:12px;color:var(--sub);margin-top:4px}#routeBox .nums span{white-space:nowrap}#routeBox .nums .st{color:#c81e1e;font-weight:600}
+.met{display:flex;gap:18px;margin-top:4px}.met>span{display:flex;flex-direction:column;white-space:nowrap}.met i{font-style:normal;font-size:11px;line-height:1.4;color:var(--sub)}
+.met b{font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.01em}.met small{font-size:12px;font-weight:500;margin:0 2px 0 1px;letter-spacing:0}
 #routeBox div.lg{font-size:11px;gap:2px 9px;flex-wrap:nowrap;white-space:nowrap;margin-top:4px}#routeBox div.lg i{width:12px}#routeBox div.lg i.mx{width:8px;height:8px}
 #routeBox .rs{display:flex;flex-wrap:wrap;gap:8px}
-#routeBox .rs button{font-size:14px}#routeBox .rh button.sm{min-height:var(--h1);padding:0 11px;font-size:13px;border-radius:var(--r1)}
+#routeBox .rs button{font-size:14px}#routeBox .rh button.sm{min-height:var(--h1);padding:0 11px;font-size:13px;border-radius:var(--rb)}
 #routeBox .rh .sub{color:var(--sub);flex:1}#routeBox .rh b+.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#routeBox .bx,#basinBox .bx{min-height:0;height:var(--h1);width:var(--h1);padding:0;border-radius:var(--r1);background:none;color:var(--sub)}
+#routeBox .bx,#basinBox .bx{min-height:0;height:var(--h1);width:var(--h1);padding:0;border-radius:var(--rb);background:none;color:var(--sub)}
 #routeBox .lg{display:flex;flex-wrap:wrap;gap:2px 10px;color:var(--sub);font-size:12px}
 #routeBox .lg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
 #routeBox .lg i.mx{width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px #fff,0 0 0 3px #0003}
@@ -129,7 +135,7 @@ button[aria-pressed=true],button[aria-pressed=true]:is(:hover,:active):not(:disa
 #p3d:is(.cut,.prof) #hypLeg{bottom:calc(var(--sectH,194px) + 48px)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #hits{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:1200;background:var(--panel);border-radius:var(--r3);box-shadow:0 0 0 1px #0000000d,0 10px 30px #00000033;padding:6px;display:none}
-#hits button{display:block;width:100%;text-align:left;border-radius:10px;white-space:normal;background:none;padding:10px 12px}#hits button:is(:hover,:active){background:var(--fill)}
+#hits button{display:block;width:100%;text-align:left;border-radius:var(--rb);white-space:normal;background:none;padding:10px 12px}#hits button:is(:hover,:active){background:var(--fill)}
 nav.tabs{display:none}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:minmax(0,1fr) auto;min-height:0}
 #pMap{grid-column:1;grid-row:1;display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
@@ -139,7 +145,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gr
 .mapPin{background:none;border:0}.mapPin svg{display:block;filter:drop-shadow(0 1px 2px #0007)}
 #map.selecting,#map.selecting *{cursor:crosshair!important;touch-action:none!important}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px;background:var(--panel);border-top:1px solid var(--line)}
-.bar .msg{flex:1 1 200px;font-size:14px;color:var(--sub)}
+.bar .msg{flex:1 1 200px;font-size:13px;color:var(--sub);line-height:1.6}.bar .msg .ln{display:inline-block;white-space:nowrap}
 .bar .msg b{color:var(--ink);font-weight:700}
 .warn{color:var(--warn)}
 #view{position:absolute;inset:0}
@@ -150,12 +156,12 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gr
 .ctl label{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .ctl label[hidden]{display:none}
 /* 色の切り替え: 業務ボードと同じ一続きのボタン */
-.seg{position:relative;display:inline-flex;border-radius:var(--r2);overflow:hidden;background:var(--fill)}
+.seg{position:relative;display:inline-flex;border-radius:var(--rb);overflow:hidden;background:var(--fill)}
 .seg button{position:relative;z-index:1;border-radius:0;min-height:var(--h2);padding:0 12px;font-size:14px;color:var(--sub);background:transparent!important;transition:color .15s,transform .12s ease-out}
 .seg button:active:not(:disabled){transform:scale(.93)}
-.seg button[aria-pressed=true]{color:var(--ink);font-weight:700}
+.seg button[aria-pressed=true]{color:#fff;font-weight:600}
 /* 選んでいる印: 次のボタンへ滑って移る(少し行き過ぎてから止まる) */
-.seg .pill{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:9px;background:#fff;box-shadow:0 0 0 1px #0000000a,0 1px 3px #0000002e;transition:left .22s cubic-bezier(.3,1.2,.5,1),width .22s cubic-bezier(.3,1.2,.5,1)}
+.seg .pill{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:var(--rb);background:var(--pri);transition:left .22s cubic-bezier(.3,1.2,.5,1),width .22s cubic-bezier(.3,1.2,.5,1)}
 .seg .pill.now{transition:none}
 /* 札は出るときに小さい所からふくらむ */
 .tag{animation:tagPop .3s cubic-bezier(.3,1.5,.5,1)}
@@ -178,20 +184,23 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 #arVid{object-fit:cover}
 #ar.view #arVid{display:none}
 #arRead{white-space:pre!important;text-align:center;line-height:1.45}
-.geoCr{position:absolute;left:10px;bottom:4px;max-width:calc(100% - 90px);font-size:10px;line-height:1.3;color:var(--ink2,#555);background:color-mix(in srgb,var(--panel,#fff) 80%,transparent);border-radius:4px;padding:1px 5px;pointer-events:none}
+.geoCr{position:absolute;left:10px;bottom:4px;max-width:calc(100% - 90px);font-size:11px;line-height:1.3;color:var(--ink2,#555);background:color-mix(in srgb,var(--panel,#fff) 80%,transparent);border-radius:4px;padding:1px 5px;pointer-events:none}
 .geoCr[hidden]{display:none}
 #p3d:has(#geoCredit:not([hidden])) #readout{bottom:26px}
 #arGeoCr{left:50%;transform:translateX(-50%);bottom:calc(4px + env(safe-area-inset-bottom));max-width:calc(100% - 20px);background:rgba(20,20,20,.55);color:#fff;white-space:nowrap}
 #ar:has(#arGeoCr:not([hidden])) #arRead{bottom:calc(30px + env(safe-area-inset-bottom))}
-#arTop button#arEyeH{font-variant-numeric:tabular-nums}
-#arTop .brk{flex:0 0 100%;height:0;margin-top:-8px}
+#arMore{display:none;flex:0 1 auto;flex-wrap:wrap;gap:8px;max-width:340px;padding:10px;border-radius:var(--r3);background:var(--panel);box-shadow:var(--sh)}
+#arTop.open #arMore{display:flex}#arTop.open #arMenu .chev{transform:rotate(180deg)}#arMenu .chev{transition:transform .2s}
+#arTop::after{content:"";order:1;flex:0 0 100%;height:0;margin-top:-8px}#arMore{order:2}
+
 #arCross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;background:linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat;filter:drop-shadow(0 0 1.5px #000)}
 #arTop{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#arTop button{min-height:var(--h2);background:var(--btn);box-shadow:var(--sh)}#arTop button[aria-pressed=true]:not(.arT,#arLock){background:var(--pri)}
-#arTop :is(button.arT,#arEyeH,#arLock){min-height:var(--h1);padding:0 12px;font-size:13px;border-radius:17px}#arTop #arLock[aria-pressed=true]{background:#ff9f0a;color:#111;font-weight:700}
-#arTop button.arT[aria-pressed=true]{color:var(--ink)}#arTop button.arT[aria-pressed=false]{background:#1f1f1fb0;color:#ffffffe6;box-shadow:inset 0 0 0 1px #ffffff40}
+#arTop>button{padding:0 13px;font-size:14px;background:var(--btn);box-shadow:var(--sh)}#arTop>#arClose{width:var(--h2);padding:0}#arTop>#arMenu{gap:4px}#arTop>button[aria-pressed=true]{background:var(--pri)}
+#arMore button{min-height:38px;padding:0 13px;font-size:14px}#arEyeH{font-variant-numeric:tabular-nums}
+#arTop>#arLock[aria-pressed=true]{background:#ff9f0a;color:#111;font-weight:700}
+
 #arPos{margin-left:auto;color:#fff;font-size:13px;text-shadow:0 0 3px #000,0 0 3px #000}
-#arRead{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f1f1fcc;color:#fff;border-radius:var(--r2);padding:8px 14px;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+#arRead{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f1f1fcc;color:#fff;border-radius:var(--r2);padding:8px 14px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
 #arHint{position:absolute;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:#1f1f1fe6;color:#fff;border-radius:var(--r2);padding:9px 14px;font-size:14px;text-align:center;pointer-events:none}
 #arMapBox{position:absolute;left:0;right:0;bottom:0;height:55%;border-top:2px solid #fff;background:#ddd}
 #arMapBox[hidden]{display:none}
@@ -199,33 +208,34 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 #arMapBtns{position:absolute;right:10px;top:10px;z-index:1000;display:flex;gap:8px}
 #arMapBtns button{box-shadow:var(--sh)}#arMapBtns button:not(.pri){background:var(--btn)}
 #arOk{min-width:72px}
-#readout{position:absolute;left:10px;bottom:12px;max-width:calc(100% - 92px);background:var(--panel);box-shadow:var(--sh);border-radius:var(--r2);padding:9px 13px;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums;display:none}
+#readout{position:absolute;left:10px;bottom:12px;max-width:calc(100% - 92px);background:var(--panel);box-shadow:var(--sh);border-radius:var(--r2);padding:8px 14px 9px;font-size:12px;line-height:1.45;color:var(--sub);font-variant-numeric:tabular-nums;display:none}
+#readout b{font-size:20px;line-height:1.2;font-weight:700;color:var(--ink);margin:0 2px 0 5px}#readout .wt{color:var(--ink);margin-left:10px}
 #prog{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,80%);background:var(--panel);box-shadow:0 0 0 1px #0000000d,0 10px 30px #00000033;border-radius:var(--r3);padding:18px 20px 20px;display:none;text-align:center}
 #prog .track{height:6px;background:var(--fill2);border-radius:3px;overflow:hidden;margin-top:12px}
 #prog .fill{height:100%;width:0;background:var(--acc);transition:width .3s ease-out}
 .sec{padding:12px 14px}
-.sec h2{font-size:15px;margin:0 0 8px}
+.sec h2{font-size:14px;margin:0 0 8px}
 /* 情報・書き出し: 白いカードを縦に並べる */
 #pOut{background:var(--bg);padding:12px 12px 0}
 .card{background:var(--panel);border-radius:var(--r3);box-shadow:0 0 0 1px #0000000a,0 1px 2px #0000000a;padding:16px;margin:0 0 12px}
-.card h2{font-size:16px;margin:0 0 12px}
+.card h2{font-size:16px;font-weight:600;margin:0 0 12px}
 #bSave{width:100%;min-height:var(--h3);margin-bottom:8px}
 .slist{display:flex;flex-direction:column;border-radius:var(--r2);overflow:hidden;margin-bottom:8px;background:var(--fill)}.slist:empty{display:none}.slist button{background:#fff}
 .slist .si{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 14px;border-bottom:1px solid #fff}.slist .si:last-child{border-bottom:0}
 .slist .si.now{box-shadow:inset 3px 0 var(--acc)}
 .slist .si .tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
-.slist .si input{font:inherit;font-weight:600;font-size:15px;border:0!important;background:none!important;padding:2px 0;min-height:0;width:100%;color:var(--ink)}
+.slist .si input{font:inherit;font-weight:600;font-size:16px;border:0!important;background:none!important;padding:2px 0;min-height:0;width:100%;color:var(--ink)}
 .slist .si input:focus{outline:2px solid var(--acc,#2f6bff);outline-offset:1px;border-radius:4px}
-.slist .si small{font-size:12px;color:var(--sub)}
-.slist .si button{min-height:var(--h1);padding:0 14px;font-size:14px;border-radius:var(--r1)}
-.slist .sh{display:flex;gap:8px;padding:0 8px 8px 14px;border-bottom:1px solid #fff}.slist .sh:last-child{border-bottom:0}.slist .sh button{flex:1;font-size:14px;border-radius:var(--r1)}
+.slist .si small{font-size:11px;color:var(--sub)}
+.slist .si button{min-height:var(--h1);padding:0 14px;font-size:14px;border-radius:var(--rb)}
+.slist .si:has(+.sh){border-bottom:0}.slist .sh{display:flex;gap:8px;padding:0 8px 8px 14px;border-bottom:1px solid #fff}.slist .sh:last-child{border-bottom:0}.slist .sh button{flex:1;min-height:38px;font-size:13px;border-radius:var(--rb)}
 #bOpenFile{width:100%;font-size:14px;margin-bottom:6px}.slist .si button.bx{width:var(--h1);padding:0;background:none;color:var(--sub)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .tile{border-radius:var(--r2);padding:10px 12px;background:var(--fill)}
-.tile .k{font-size:12px;color:var(--sub)}
-.tile .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap}
-.tile .v small{font-size:13px;font-weight:400;margin-left:2px}
-.tile .s{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.tile .k{font-size:11px;color:var(--sub)}
+.tile .v{font-size:20px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap}
+.tile .v small{font-size:12px;font-weight:500;margin-left:2px;letter-spacing:0}
+.tile .s{font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
 #infoWarn:empty{display:none}
 #infoWarn{margin-top:8px;font-size:13px;color:var(--warn)}
 .more{margin-top:10px}
@@ -248,7 +258,7 @@ button.xrow:last-child{border-bottom:0}
 button.xrow:active:not(:disabled){transform:none}
 button.xrow .ic{width:38px;height:38px;padding:10px;border-radius:10px;background:#fff;color:var(--ink)}button.xrow:disabled .ic{color:#a3a3a3}
 button.xrow span{display:flex;flex-direction:column;line-height:1.35}
-button.xrow b{font-size:15px}
+button.xrow b{font-size:14px;font-weight:600}
 button.xrow small{font-size:12px;color:var(--sub)}button.xrow:disabled small{color:inherit}
 .saved:empty{display:none}
 .chk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:12px 0 0;font-size:14px}
@@ -274,7 +284,7 @@ td{font-variant-numeric:tabular-nums}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .row select{min-height:var(--h2);color:var(--ink);padding:0 12px}
 .note{font-size:13px;color:var(--sub);margin:6px 0 0}
-.how summary{font-size:15px;font-weight:700;cursor:pointer;padding:2px 0}
+.how summary{font-size:16px;font-weight:600;cursor:pointer;padding:2px 0}
 .how ol{margin:8px 0 0;padding-left:1.4em;font-size:14px;line-height:1.6}
 .how li{margin:0 0 6px}
 .how li b,.outs dt b{font-weight:700}
@@ -299,8 +309,8 @@ td{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){#prog .fill,button,.seg .pill,.seg button{transition:none!important}button:active:not(:disabled),.seg button:active:not(:disabled){transform:none}.tag,.trace-flow,.sel-pop{animation:none}.start-dot{transition:none}}
 @media (max-width:899px){
   header{padding:8px 12px 6px;gap:8px;flex-wrap:nowrap;border-bottom:0;padding-top:calc(8px + env(safe-area-inset-top))}
-  input[type=search]{padding:0 4px 0 36px;background-position:11px center}form.search button{padding:0 13px}
-  h1{font-size:15px;flex:none}
+  input[type=search]{padding:0 6px 0 38px;background-position:13px center}form.search button{padding:0 13px}
+  h1{font-size:14px;flex:none}
   form.search{max-width:none;flex:1 1 auto;margin-left:0}
 
 
@@ -308,10 +318,10 @@ td{font-variant-numeric:tabular-nums}
   /* 下の操作: 説明を上の段、ボタン2つを横に並べて幅いっぱい */
   .bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
   .bar .msg{grid-column:1/-1;order:-1;font-size:13px}
-  .bar button{width:100%;min-height:var(--h3);font-size:16px}
+  .bar button{width:100%;min-height:var(--h3)}.bar .pri{font-size:16px}#bSel{font-size:16px}
   nav.tabs{display:flex;gap:4px;padding:0 12px 8px;border-bottom:1px solid var(--line);background:var(--bar)}
-  nav.tabs button{flex:1 1 0;min-height:38px;padding:0 4px;font-size:14px;background:none;color:var(--sub);border-radius:10px;transform:none!important}
-  nav.tabs button[aria-selected=true]{background:var(--fill)!important;color:var(--ink);font-weight:700}
+  nav.tabs button{flex:1 1 0;min-height:38px;padding:0 4px;font-size:14px;background:none;color:var(--sub);border-radius:var(--rb);transform:none!important}
+  nav.tabs button[aria-selected=true]{background:var(--fill)!important;color:var(--ink);font-weight:600}
   main{display:block;position:relative}
   #pMap,#pOut,#p3d{position:absolute;inset:0;border:0;max-height:none;display:none}
   body[data-tab=map] #pMap{display:flex}
@@ -324,7 +334,7 @@ td{font-variant-numeric:tabular-nums}
   .ctl.open #bLook{grid-column:span 4}.ctl.open:has(#bDry:not([hidden])) #bLook{grid-column:span 2}
   .ctl.open>button{padding:0 4px;gap:6px;font-size:13px}.ctl.open .seg button{flex:1 1 auto}
   .ctl input[type=range]{flex:1;width:0}.ctl select{flex:1;width:0;font-size:14px;padding:0 26px 0 10px!important}
-  #hypLeg{bottom:80px}#readout{font-size:12px;padding:9px 12px}
+  #hypLeg{bottom:84px}
   .ctl{gap:8px}
   .seg button{padding:0 2px;font-size:13px}
   h1 .mk{width:26px;height:26px}
@@ -354,7 +364,7 @@ td{font-variant-numeric:tabular-nums}
 <header>
   <h1><span class="mk" aria-hidden="true"><svg class="ic"><use href="#i-mtn"/></svg></span>地形3D</h1>
   <form class="search" id="fSearch" role="search">
-    <input type="search" id="q" placeholder="地名・住所で移動" aria-label="地名・住所">
+    <input type="search" id="q" placeholder="地名・住所" aria-label="地名・住所">
     <button type="submit">移動</button>
     <div id="hits"></div>
   </form>
@@ -425,18 +435,20 @@ td{font-variant-numeric:tabular-nums}
       <div id="arTouch"></div>
       <div id="arCross"></div>
       <div id="arTop">
-        <button id="arClose"><svg class="ic"><use href="#i-x"/></svg>閉じる</button>
+        <button id="arClose" title="閉じる" aria-label="閉じる"><svg class="ic"><use href="#i-x"/></svg></button>
         <button id="arTwo" aria-pressed="false" title="立っている所と、見えている目印1つで合わせ直す">位置補正</button>
-        <button id="arReset">元に戻す</button>
-        <span class="brk"></span>
+        <button id="arMenu" aria-expanded="false" title="出す線・地面・目の高さなどを選ぶ">表示<svg class="ic chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button id="arLock" aria-pressed="false" title="画面を触っても線が動かないようにする（ピンも立ちません）">画面ロック</button>
+        <span id="arPos"></span>
+        <div id="arMore">
         <button id="arCon" class="arT" aria-pressed="true" title="等高線・稜線・流域・断面の線を出す／消す">等高線</button>
         <button id="arRt" class="arT" aria-pressed="true" title="道筋を出す／消す">道筋</button>
         <button id="arGround" class="arT" aria-pressed="true" hidden title="地面を出す／消す（消すと等高線などの線だけ）">地面</button>
         <button id="arGeo" class="arT" aria-pressed="false" title="地質図（産総研）の色を地面に重ねる／消す">地質</button>
         <button id="arSens" class="arT" aria-pressed="true" hidden title="スマホを向けて見回す（消すと指でなぞって見回す）">スマホの向き</button>
         <button id="arEyeH" hidden title="目の高さを変える">高さ 1.5m</button>
-        <button id="arLock" aria-pressed="false" title="画面を触っても線が動かないようにする（ピンも立ちません）">画面ロック</button>
-        <span id="arPos"></span>
+        <button id="arReset" title="向きと大きさを元に戻す">向きを戻す</button>
+        </div>
       </div>
       <div id="arHint" hidden></div>
       <div id="arRead"></div>
@@ -522,10 +534,10 @@ td{font-variant-numeric:tabular-nums}
         <li><b>ピンを立てる</b>　3D の地表か地図を2回続けて押すと、色付きのピンが立ちます（作った範囲の中だけ）。3D では1回押して出るメニューからも立てられます。ピンを押すと「ピンを消す」が出ます（2回押しても消えます）。AR では光の柱で出て、山の陰の所も薄く見えます。AR の画面で景色を1回押すと、押した先の地面にピンが立ちます（何 m 先か出ます）。柱の足元を押すと消えます。ピンの横には、まっすぐ測った距離が出ます（3D は選んだ出発から、なければ今いる所から。AR は立っている所から）。
           <div class="sub">「ピンへの道筋」を押すと、今いる所（作った範囲の外なら最初のピン）からピンを全部回る道筋を、3D・地図・AR に出します。3D の地表を押して「ここに立つ」を選ぶと、人形がそこに立ち、道筋もそこから出ます。行き先のピンは、先でも後でもかまいません。人形を押すと「立つのをやめる」が出て、今いる所に戻ります。「出発を選ぶ」を押して 3D か地図を押しても同じです（電波のあるうちに道筋を作っておけます）。勾配20%以上の所はなるべく避けて、一番短い道にします。避けると大きく遠回りになる所だけは20%以上を通り、その区間を赤で示します。斜面そのものが35°以上の所も、横切りを含めてなるべく避け、通るときは「急斜面」に長さを出します。歩く時間は、水平 4km/時に、登り 300m につき1時間を足した目安です（休みは入れていません）。「縦断図」を押すと、道筋に沿った標高と勾配のグラフが出ます。グラフをなぞると、3D と地図の同じ所に印が出ます。崖（45°以上の所）は通りません。崖を通らないと行けないピンや出発があるときは、道筋を出さずにそれを示します。色は勾配（緑 10%未満・黄 〜15%・橙 〜20%・赤 20%以上）です。地面の形だけで決めるので、藪・川・崖の小さな段差・道や柵は入っていません。</div></li>
         <li><b>AR で景色に重ねる</b>（スマホ）　「AR」を押すと、カメラの景色に等高線（計曲線は黄色と標高の数字）・流域・谷筋・断面（地面の下は半透明の壁）を重ねます。中央の十字の先の標高と水平距離が下に出ます。
-          <div class="sub">ずれていたら画面をなぞって、水色の線（いる所から見た稜線）を実際の稜線に重ねます。2本指で大きさを合わせます。立っている所はふだん GPS で決まります。近くを合わせたいときは「位置補正」で、立っている所（GPS のままでも可）と、見えている目印1つを地図で押します。押した所に印が出るので、よければ「決定」を押します。作った範囲の外の地形は入りません。上の「等高線」「道筋」で線を出す・消すを切り替えられます（両方消すとピンだけ）。合わせたあとは「画面ロック」を押しておくと、うっかり画面に触っても線が動きません。</div></li>
-        <li><b>ここから見る</b>　現場にいなくても、立つ所を地図で押すと、そこに立ったときの見え方を出します。地面は 3D と同じ色（航空写真など）で描き、等高線・ピンの光の柱・道筋を重ねます。スマホを向けて見回すほか、画面をなぞっても見回せます（「スマホの向き」を消すと指だけ）。「高さ」で目の高さを 1.5m・10m・30m・100m に変えられます。「地面」を消すと、等高線などの線だけになります（山の陰の線は隠れたまま）。「立つ所」で別の所へ移れます。
+          <div class="sub">ずれていたら画面をなぞって、水色の線（いる所から見た稜線）を実際の稜線に重ねます。2本指で大きさを合わせます。立っている所はふだん GPS で決まります。近くを合わせたいときは「位置補正」で、立っている所（GPS のままでも可）と、見えている目印1つを地図で押します。押した所に印が出るので、よければ「決定」を押します。作った範囲の外の地形は入りません。上の「表示」を押すと、「等高線」「道筋」で線を出す・消すを切り替えられます（両方消すとピンだけ）。合わせたあとは「画面ロック」を押しておくと、うっかり画面に触っても線が動きません。</div></li>
+        <li><b>ここから見る</b>　現場にいなくても、立つ所を地図で押すと、そこに立ったときの見え方を出します。地面は 3D と同じ色（航空写真など）で描き、等高線・ピンの光の柱・道筋を重ねます。スマホを向けて見回すほか、画面をなぞっても見回せます（「スマホの向き」を消すと指だけ）。上の「表示」を押すと、「高さ」で目の高さを 1.5m・10m・30m・100m に変えられます。「地面」を消すと、等高線などの線だけになります（山の陰の線は隠れたまま）。「立つ所」で別の所へ移れます。
           <div class="sub">地面は標高の格子から作るので、木・建物は出ません。近くの地面はぼやけます。見えるのは作った範囲の中だけです（遠くの山並みまで見たいときは、範囲を広めに選びます）。</div></li>
-        <li><b>地質図</b>　産総研の「20万分の1日本シームレス地質図V2」を使います。3D の色で「地質」を選ぶと地形に貼り、押した所の地質（岩の種類・時代）が下に出ます。AR と「ここから見る」では上の「地質」で地面に色を重ね、十字の先の地質と、今いる所の地質を出します。地図の右上の切り替えでも重ねられます。地図の現在地ボタンを押すと、今いる所の地質も出ます。
+        <li><b>地質図</b>　産総研の「20万分の1日本シームレス地質図V2」を使います。3D の色で「地質」を選ぶと地形に貼り、押した所の地質（岩の種類・時代）が下に出ます。AR と「ここから見る」では上の「表示」の「地質」で地面に色を重ね、十字の先の地質と、今いる所の地質を出します。地図の右上の切り替えでも重ねられます。地図の現在地ボタンを押すと、今いる所の地質も出ます。
           <div class="sub">もとは 20万分の1の地図なので、境界は数百 m ずれることがあります。目安として使い、設計の根拠にはしないでください。地表の盛土・表土は入っていません。3D を作ったときに範囲の分を端末に残すので、そのあとは電波がなくても出ます（送られてきたファイルから開いた地形は、一度電波のある所で開いてください）。</div></li>
         <li><b>次に開いたとき</b>　最後に作った地形は、この端末に残ります。次に開くと、ピン・道筋・流域・表示の設定もそのままで出ます（一度電波のある所で開いておけば、このページごと電波がなくても開けます。地図・航空写真・重ね図の絵は、電波がないと出ません）。「情報・書き出し」の「この地形を保存」を押すと、いくつでも残せて、一覧から開けます（名前は押して変えられます）。「送る」で、ほかの人に渡せます。<b>リンク</b>は、受け取った人が電波のある所で開くと同じ地形を作り、その人のスマホに保存します。<b>ファイル</b>は地形ごと入っていて、受け取った人は「送られてきたファイルから開く」で取り込みます（電波は要りません）。</li>
         <li><b>書き出す</b>　この画面の「書き出し」から、AutoCAD 用の DXF や点の一覧 CSV を保存します。</li>
@@ -854,8 +866,8 @@ function setBounds(b, poly = null) {
   const g = P.z === 17 ? '1m' : P.z === 15 ? '5m' : P.z === 14 ? '10m' : '約' + fmt(mPerPx(c.lat, P.z)) + 'm';
   const gx = P.z === 17 ? '（無い所は5m・10m）' : P.z === 15 ? '（無い所は10m）' : '';
   const ar = poly ? polyKm2(poly) : 0;
-  $('mSel').innerHTML = (poly ? `<span class="tag" data-c="purple">囲んだ形</span> 面積 <b>${ar < 1 ? fmt(ar * 100, 1) + 'ha' : fmt(ar, ar < 10 ? 2 : 1) + 'km²'}</b>（東西 ${fmt(ew, ew < 10 ? 2 : 1)}km × 南北 ${fmt(ns, ns < 10 ? 2 : 1)}km）`
-    : `<span class="tag" data-c="red">四角</span> 東西 <b>${fmt(ew, ew < 10 ? 2 : 1)}km</b> × 南北 <b>${fmt(ns, ns < 10 ? 2 : 1)}km</b>`) + `　<span class="tag" data-c="green">${g} 格子</span>${gx}　タイル ${poly ? '最大 ' : ''}${P.cnt}枚`
+  $('mSel').innerHTML = '<span class="ln">' + (poly ? `<span class="tag" data-c="purple">囲んだ形</span> 面積 <b>${ar < 1 ? fmt(ar * 100, 1) + 'ha' : fmt(ar, ar < 10 ? 2 : 1) + 'km²'}</b>（東西 ${fmt(ew, ew < 10 ? 2 : 1)}km × 南北 ${fmt(ns, ns < 10 ? 2 : 1)}km）`
+    : `<span class="tag" data-c="red">四角</span> 東西 <b>${fmt(ew, ew < 10 ? 2 : 1)}km</b> × 南北 <b>${fmt(ns, ns < 10 ? 2 : 1)}km</b>`) + `</span>　<span class="ln"><span class="tag" data-c="green">${g} 格子</span>${gx}</span>　<span class="ln">タイル ${poly ? '最大 ' : ''}${P.cnt}枚</span>`
     + (P.z === 17 ? '' : `<br><span class="note">1m の格子は ${KM1}km 四方までの範囲で使います</span>`);
   $('bBuild').disabled = false;
   if (!store.get('zoneFixed', false)) { $('zone').value = nearestZone(c.lat, c.lng); zoneTag(); }
@@ -1098,7 +1110,7 @@ function drawLoop() {
   if (AR.on) { setLow(false); arFrame(); DRAW.force = true; return; }
   if (!R.domElement.clientWidth) { DRAW.force = true; return; } // 見えていない
   const now = performance.now(), dt = now - DRAW.t; DRAW.t = now;
-  ctl.update(); facePin(); lowTick(dt); if (SIM) simStep(); contLabTick(); syncClip(); sceneSig();
+  ctl.update(); facePin(); lowTick(dt); if (SIM) simStep(); labTick(); contLabTick(); syncClip(); sceneSig();
   // 視点: 指を離した後のなめらかな止まり方が、目に見えない大きさになるまで
   const moved = cam.position.distanceTo(DRAW.pos) > 1e-5 * cam.position.distanceTo(ctl.target) || 1 - Math.abs(cam.quaternion.dot(DRAW.quat)) > 1e-10 || !cam.projectionMatrix.equals(DRAW.proj);
   const settle = !moved && DRAW.late; // 人のピンは視点に合わせて向きが変わるので、止まった時に影を合わせる
@@ -1443,8 +1455,8 @@ function labSprite(depth) {
 function setLab(sp, t) {
   if (sp.userData.txt === t) return; sp.userData.txt = t;
   const c = sp.material.map.image, g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
-  g.font = '700 34px system-ui,sans-serif'; const w = Math.min(c.width - 4, g.measureText(t).width + 24);
-  g.fillStyle = 'rgba(255,255,255,.93)'; g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 2;
+  g.font = '700 34px "Noto Sans JP","Hiragino Sans",system-ui,sans-serif'; const w = Math.min(c.width - 4, g.measureText(t).width + 24);
+  g.fillStyle = 'rgba(255,255,255,.93)'; g.strokeStyle = 'rgba(0,0,0,.14)'; g.lineWidth = 2;
   g.beginPath(); g.roundRect ? g.roundRect(2, 8, w, 48, 12) : g.rect(2, 8, w, 48); g.fill(); g.stroke();
   g.fillStyle = '#1a1a1a'; g.textBaseline = 'middle'; g.fillText(t, 14, 33); sp.material.map.needsUpdate = true;
 }
@@ -1506,8 +1518,8 @@ function tapOpen(cx, cy) {
   if (!mesh || AR.on || cutMode || basinMode || startPick) return;
   const pn = pinNear3D(cx, cy), man = !pn && manNear3D(cx, cy), near = pn || (man ? START : null), h = near ? null : hitTerrain({ clientX: cx, clientY: cy }); if (!near && !h) return;
   const la = near ? near.lat : h.ll.lat, lo = near ? near.lon : h.ll.lng, m = $('tapMenu'), box = $('p3d').getBoundingClientRect(); m.textContent = '';
-  const t = document.createElement('b'), pm = pinInModel(la, lo); t.textContent = near ? `${man ? '立っている所' : 'ピン'}　標高 ${pm ? fmt(pm.h, 1) : '—'} m` : $('readout').textContent.split('　')[0]; m.appendChild(t);
-  const it = (ic, s, f, del) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); if (del) b.className = 'del'; b.innerHTML = `<svg class="ic"><use href="#${ic}"/></svg>`; b.append(s); b.onclick = () => { tapClose(); buzz(8); f(); }; m.appendChild(b); };
+  const t = document.createElement('b'), pm = pinInModel(la, lo); t.textContent = near ? `${man ? '立っている所' : 'ピン'}　標高 ${pm ? fmt(pm.h, 1) : '—'} m` : $('readout').dataset.h; m.appendChild(t);
+  const it = (ic, s, f, del) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); if (del) b.className = 'del'; b.dataset.ic = del ? '' : ic; b.innerHTML = `<svg class="ic"><use href="#${ic}"/></svg>`; b.append(s); b.onclick = () => { tapClose(); buzz(8); f(); }; m.appendChild(b); };
   if (near) { if (!ROUTE && PINS.length) it('i-route', 'ピンへの道筋', () => routeRun()); }
   else it('i-pin', 'ピンを立てる', () => { addPin(la, lo); ripple(h.p, new THREE.Color(PINS[PINS.length - 1].color).getHex()); });
   if (!near) it('i-man', 'ここに立つ', () => { ripple(h.p, 0xe0218a); if (setStart({ lat: la, lon: lo }) && !PINS.length) pinHint('ここに立ちました。行き先にピンを立てると、道筋が出ます', 5000); });
@@ -1762,7 +1774,7 @@ async function drawRoute() {
   // 一番きつい所の印(画面の上でいつも同じ大きさ)
   const mk = P[ROUTE.maxK] || P[0], cv = document.createElement('canvas'), g2 = cv.getContext('2d'); cv.width = cv.height = 64;
   g2.fillStyle = '#ef4444'; g2.strokeStyle = '#fff'; g2.lineWidth = 8; g2.beginPath(); g2.arc(32, 32, 24, 0, 7); g2.fill(); g2.stroke();
-  g2.fillStyle = '#fff'; g2.font = '700 34px system-ui,sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('!', 32, 34);
+  g2.fillStyle = '#fff'; g2.font = '700 34px "Noto Sans JP","Hiragino Sans",system-ui,sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('!', 32, 34);
   const tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, sizeAttenuation: false, depthTest: false, transparent: true, toneMapped: false }));
   sp.scale.set(0.03, 0.03, 1); sp.center.set(0.5, 0.5); sp.renderOrder = 6; sp.position.set(...xyz(mk)); g.add(sp);
@@ -1792,10 +1804,12 @@ function routeUI(state) {
   if (ROUTE.err) { const d = document.createElement('div'); d.className = 'warn'; d.textContent = ROUTE.err; box.appendChild(d); return; }
   const nr = document.createElement('div'); nr.className = 'nums';
   const it = (t, c) => { const s = document.createElement('span'); s.textContent = t; if (c) s.className = c; nr.appendChild(s); };
-  it(ROUTE.len >= 1000 ? fmt(ROUTE.len / 1000, 2) + ' km' : fmt(ROUTE.len, 0) + ' m', 'm'); it(fmtWalk(ROUTE.min), 'm'); it(`最大 ${fmt(pctOf(ROUTE.deg), 0)}%`, 'm'); it(`登り ${fmt(ROUTE.up, 0)} m・下り ${fmt(ROUTE.dn, 0)} m`);
+  const mt = document.createElement('div'), met = (k, v) => `<span><i>${k}</i><b>${v.replace(/[^\d.,]+/g, u => `<small>${u.trim()}</small>`)}</b></span>`; mt.className = 'met'; // 大きな数字3つ
+  mt.innerHTML = met('道のり', ROUTE.len >= 1000 ? fmt(ROUTE.len / 1000, 2) + 'km' : fmt(ROUTE.len, 0) + 'm') + met('歩く時間 約', fmtWalk(ROUTE.min).replace('歩き約', '')) + met('一番きつい所', fmt(pctOf(ROUTE.deg), 0) + '%'); box.appendChild(mt);
+  it(`登り ${fmt(ROUTE.up, 0)} m・下り ${fmt(ROUTE.dn, 0)} m`);
   if (ROUTE.steep >= 1) it(`20%以上 ${fmt(ROUTE.steep, 0)} m`, 'st');
   if (ROUTE.side >= 1) it(`急斜面 ${fmt(ROUTE.side, 0)} m`, 'st');
-  nr.title = `道のり・歩く時間の目安（水平 4km/時、登り 300m につき1時間。休みは入れていません）・一番きつい所の勾配（${fmt(ROUTE.deg, 1)}°）・登りと下りの合計・20%以上を通る長さ（赤）・${ROUTE_OPT.SIDE}°以上の斜面を通る長さ`; box.appendChild(nr);
+  mt.title = nr.title = `道のり・歩く時間の目安（水平 4km/時、登り 300m につき1時間。休みは入れていません）・一番きつい所の勾配（${fmt(ROUTE.deg, 1)}°）・登りと下りの合計・20%以上を通る長さ（赤）・${ROUTE_OPT.SIDE}°以上の斜面を通る長さ`; box.appendChild(nr);
   if (ROUTE.note) { const d = document.createElement('div'); d.className = 'warn'; d.textContent = ROUTE.note; box.appendChild(d); }
   const lg = document.createElement('div'); lg.className = 'lg';
   [['〜10%', 0], ['〜15%', 1], ['〜20%', 2], ['20%〜', 3]].forEach(([s, i]) => { const c = document.createElement('span'); const dot = document.createElement('i'); dot.style.background = SLOPE_CLS[i][1]; c.append(dot, s); lg.appendChild(c); });
@@ -1923,8 +1937,8 @@ function arLabelNear(r, s, cam) { const b = this.userData.base; arLV.copy(cam.po
 function arLabel(t) {
   const dark = arDark(), key = dark ? t + 'd' : t;
   if (!AR.tex[key]) {
-    const c = document.createElement('canvas'), g = c.getContext('2d'), fs = 40; g.font = `700 ${fs}px system-ui,sans-serif`;
-    c.width = Math.ceil(g.measureText(t).width) + 16; c.height = fs + 14; g.font = `700 ${fs}px system-ui,sans-serif`;
+    const c = document.createElement('canvas'), g = c.getContext('2d'), fs = 40; g.font = `700 ${fs}px "Noto Sans JP","Hiragino Sans",system-ui,sans-serif`;
+    c.width = Math.ceil(g.measureText(t).width) + 16; c.height = fs + 14; g.font = `700 ${fs}px "Noto Sans JP","Hiragino Sans",system-ui,sans-serif`;
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = 'rgba(0,0,0,.85)'; g.fillStyle = dark ? '#2a1206' : '#ffe14a';
     if (!dark) g.strokeText(t, c.width / 2, c.height / 2); g.fillText(t, c.width / 2, c.height / 2);
     const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; AR.tex[key] = { tx, r: c.width / c.height };
@@ -2370,6 +2384,10 @@ function arStop() {
 const AR_OK = !!(LITE && navigator.mediaDevices && window.DeviceOrientationEvent); // スマホ・タブレットだけ(3D を作ったら出す)
 $('bAR').onclick = () => { if (!mesh) return; buzz(8); arStart(false); };
 $('arClose').onclick = arStop;
+/* 線・地面・目の高さなどは「表示」に畳む(景色をふさがない)。景色を触ったら畳む */
+const arShut = () => { $('arTop').classList.remove('open'); $('arMenu').setAttribute('aria-expanded', 'false'); };
+$('arMenu').onclick = () => { buzz(6); $('arMenu').setAttribute('aria-expanded', String($('arTop').classList.toggle('open'))); $('arHint').style.top = $('arTop').getBoundingClientRect().bottom + 10 + 'px'; };
+$('arTouch').addEventListener('pointerdown', arShut);
 $('arGround').onclick = () => { const v = !store.get('arViewGround', true); store.set('arViewGround', v); buzz(6); arGroundApply(); arMsg(v ? '地面を出しました' : '地面を消しました（等高線などの線だけ）', 2000); };
 $('arGeo').onclick = () => { const v = !store.get('arGeo', false); store.set('arGeo', v); buzz(6); arGeoApply(); if (v) arMsg('地質図の色を重ねます（十字の先の地質が下に出ます）', 3000); };
 $('bLook').onclick = () => { if (!mesh) return; buzz(8); arStart(false, true); };
@@ -2824,7 +2842,9 @@ function pick(e) {
   if (sd != null && sd >= 0.01) wt = `　水深 ${fmt(sd, 2)} m`;
   else if ($('skin').value === 'water') { const w = waterAt(i, j); if (w) wt = `　集まる面積 ${w.acc >= 1e4 ? fmt(w.acc / 1e4, 2) + ' ha' : fmt(w.acc, 0) + ' m²'}` + (w.dep >= POND ? `　たまる深さ ${fmt(w.dep, 1)} m` : ''); }
   if ($('skin').value === 'geo') { const ge = geoAt(G.latRow[j], G.lonCol[i]); if (ge) wt += `　地質 ${geoShort(ge)}`; }
-  ro.textContent = (Number.isNaN(h) ? '標高 データなし' : '標高 ' + fmt(h, 2) + ' m') + wt + `　X ${fmt(X, 1)}　Y ${fmt(Y, 1)}（第${ROMAN[zone]}系）`;
+  // 標高を大きく、座標は下の段に小さく。押したメニューの見出しは dataset.h を使う
+  ro.dataset.h = Number.isNaN(h) ? '標高 データなし' : '標高 ' + fmt(h, 2) + ' m';
+  ro.innerHTML = `<div>標高${Number.isNaN(h) ? ' データなし' : `<b>${fmt(h, 2)}</b>m`}<span class="wt"></span></div><div>X ${fmt(X, 1)}　Y ${fmt(Y, 1)}　第${ROMAN[zone]}系</div>`; ro.querySelector('.wt').textContent = wt.trim();
   ro.style.display = 'block';
 }
 
@@ -3293,7 +3313,7 @@ function contLab3D() {
       if (len >= spanM / 20) for (const c of own) cand.push(c); } }); // 短い輪には付けない
   const mats = new Map(), col = '#' + new THREE.Color(lineColors()[1]).getHexString();
   const cut = new THREE.SpriteMaterial({ sizeAttenuation: false, transparent: false, colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: CL_ST, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }); // 線を切る印(色は塗らない)
-  const mat = t => { let m = mats.get(t); if (m) return m; const c = document.createElement('canvas'), g = c.getContext('2d'), f = '700 40px system-ui,sans-serif'; g.font = f; c.width = Math.ceil(g.measureText(t).width) + 16; c.height = 60;
+  const mat = t => { let m = mats.get(t); if (m) return m; const c = document.createElement('canvas'), g = c.getContext('2d'), f = '700 40px "Noto Sans JP","Hiragino Sans",system-ui,sans-serif'; g.font = f; c.width = Math.ceil(g.measureText(t).width) + 16; c.height = 60;
     g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(t, c.width / 2, 32);
     const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; m = new THREE.SpriteMaterial({ map: tx, sizeAttenuation: false, transparent: true, depthWrite: false, toneMapped: false }); m.userData.r = c.width / c.height; mats.set(t, m); return m; };
   // 間隔の広い組から順に置き、細かい組はその間に入れる(どの数字も、その組の間隔より近くには置かない)
@@ -3305,12 +3325,21 @@ function contLab3D() {
       for (const [q, ro] of [[cut, 0.5], [m, 2]]) { const sp = new THREE.Sprite(q); sp.userData = u; sp.position.copy(u.base); sp.renderOrder = ro; sp.onBeforeRender = arLabelNear; cLab.add(sp); } } }
   scene.add(cLab);
 }
+/* 3D の文字と印の大きさ: 地形の幅が画面の上で 320px(スマホで全体が収まる大きさ)より大きければ、寄るほど少し大きく。それより小さく見えるほど引いたら、地形と一緒に縮める。
+   読めない小ささになった文字は消す(本人「引いてるのに文字がでかいまま」) */
+const zoomF = () => spanM * R.domElement.clientHeight / (2 * Math.tan(cam.fov * Math.PI / 360) * Math.max(1e-6, cam.position.distanceTo(ctl.target))) / 320;
+const zPx = (z, far, near) => z < 1 ? far * z : far + (near - far) * Math.min(1, z - 1);
+function labTick() {
+  if (!mesh) return; const z = zoomF(), u = 2 * Math.tan(cam.fov * Math.PI / 360) / R.domElement.clientHeight; // u = 画面 1px 分の倍率
+  if (pinObj) { const f = zPx(z, 12, 14), s = f / 34 * 64 * u; for (const one of pinObj.children) for (const o of one.children) if (o.userData.lab) { o.scale.set(s * 4, s, 1); o.material.opacity = f < 7 ? 0 : 1; } }
+  if (routeObj) for (const o of routeObj.children) { if (o.isSprite) o.scale.setScalar(Math.max(9, zPx(z, 22, 26)) * u); else if (o.material && o.material.linewidth) { const m = o.material; m.userData.w = m.userData.w || m.linewidth; m.linewidth = m.userData.w * Math.max(0.35, Math.min(1, z)); } }
+  if (profObj) profObj.scale.setScalar(Math.max(10, zPx(z, 20, 24)) * u);
+}
 /** 数字の高さ(倍率)・大きさ・出す数を、今の視点に合わせる */
 function contLabTick() {
-  if (!cLab) return; const H = R.domElement.clientHeight, k = 2 * Math.tan(cam.fov * Math.PI / 360), e = mesh.scale.y;
-  for (const o of cLab.children) { const u = o.userData; u.base.y = o.position.y = u.h * e; const d = u.base.distanceTo(cam.position), t = Math.min(1, Math.max(0, (d / spanM - 0.4) / 0.9)); // 範囲の幅の 0.4 倍より近ければ大きく、1.3 倍より遠ければ小さく
-    const s = (CL_NEAR + (CL_FAR - CL_NEAR) * t) / H * k; o.scale.set(s * u.r, o.renderOrder < 1 ? s * 0.75 : s, 1);
-    o.visible = u.cs > spanM / 3 || u.cs / (d * k / H) > 110; } // 隣の数字と 110px 以上あく組だけ
+  if (!cLab) return; const zf = zoomF(), px = zPx(zf, CL_FAR, CL_NEAR); const H = R.domElement.clientHeight, k = 2 * Math.tan(cam.fov * Math.PI / 360), e = mesh.scale.y;
+  for (const o of cLab.children) { const u = o.userData; u.base.y = o.position.y = u.h * e; const d = u.base.distanceTo(cam.position), s = px / H * k; o.scale.set(s * u.r, o.renderOrder < 1 ? s * 0.75 : s, 1);
+    o.visible = px >= 10 && (u.cs > spanM / 3 || u.cs / (d * k / H) > 110); } // 隣の数字と 110px 以上あく組だけ
 }
 /** 段彩の色の凡例: 帯と標高。段彩の時だけ出す */
 function hypLegend() {
@@ -3688,7 +3717,7 @@ async function deleteSaved(id) {
 function savedUI(flash) {
   const box = $('savedList'); box.textContent = ''; $('bSave').disabled = !G;
   const cur = CUR_SAVED && SAVED.find(s => s.id === CUR_SAVED);
-  $('bSave').lastChild.textContent = cur ? '保存し直す（ピンなども今の形に）' : 'この地形を保存';
+  $('bSave').lastChild.textContent = cur ? '今の状態で保存し直す' : 'この地形を保存';
   for (const e of SAVED) {
     const row = document.createElement('div'); row.className = 'si' + (e.id === CUR_SAVED ? ' now' : '');
     const tx = document.createElement('div'); tx.className = 'tx';
