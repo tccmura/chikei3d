@@ -103,7 +103,7 @@ nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;
 .compass,.ctl:not(.open) button:not([aria-pressed=true]),#routeBox .rs button:not(.go){background:var(--btn);box-shadow:var(--sh)}
 :is(.compass,.ctl:not(.open) button:not([aria-pressed=true]),#routeBox .rs button:not(.go)):is(:hover,:active):not(:disabled){background:var(--btnH)}
 .ctl:not(.open) button[aria-pressed=true],#routeBox .rs .go{box-shadow:var(--sh)}
-.compass svg{width:42px;height:42px}
+.compass svg{width:42px;height:42px}#compT{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);background:#1f1f1f;color:#fff;border-radius:var(--rb);padding:0 7px;font-size:11px;font-weight:700;line-height:17px;white-space:nowrap}
 :is(#sect,#prof){position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:4px;background:var(--panel);box-shadow:var(--sh);border-radius:var(--r3);padding:10px 12px 6px 14px;font-size:13px;z-index:2}
 #prof[hidden],#sect[hidden],.ctl[hidden],.compass[hidden],button[hidden]{display:none}
 :is(#sect,#prof) .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -281,7 +281,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 .slist .si input:focus{outline:2px solid var(--acc,#2f6bff);outline-offset:1px;border-radius:4px}
 .slist .si small{font-size:11px;color:var(--sub)}
 .slist .si button{min-height:var(--h1);padding:0 14px;font-size:14px;border-radius:var(--rb)}
-.slist .si:has(+.sh){border-bottom:0}.slist .sh{display:flex;gap:8px;padding:0 8px 8px 14px;border-bottom:1px solid #fff}.slist .sh:last-child{border-bottom:0}.slist .sh button{flex:1;min-height:38px;font-size:13px;border-radius:var(--rb)}
+.slist .si:has(+.sh){border-bottom:0}.slist .sh small{flex:1 0 100%;font-size:12px;color:var(--sub);line-height:1.4}.slist .sh{display:flex;flex-wrap:wrap;gap:8px;padding:0 8px 8px 14px;border-bottom:1px solid #fff}.slist .sh:last-child{border-bottom:0}.slist .sh button{flex:1;min-height:38px;font-size:13px;border-radius:var(--rb)}
 #bOpenFile{width:100%;font-size:14px;margin-bottom:6px}.slist .si button.bx{width:var(--h1);padding:0;background:none;color:var(--sub)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .tile{border-radius:var(--r2);padding:10px 12px;background:var(--fill)}
@@ -496,7 +496,7 @@ td{font-variant-numeric:tabular-nums}
       <button id="bRain" aria-pressed="false" title="雨を降らせる（もう一度押すと止める）"><svg class="ic"><use href="#i-rain"/></svg>雨</button>
       <button id="bDry" hidden title="たまった水を消す"><svg class="ic"><use href="#i-x"/></svg>水を消す</button>
     </div>
-    <button id="compass" class="compass" hidden title="方位（押すと北を上にします）" aria-label="方位。押すと北を上にします"><svg viewBox="-20 -20 40 40" aria-hidden="true"><g id="compN"><path d="M0 -14 L4.5 0 L-4.5 0Z" fill="#d0331a"/><path d="M0 14 L4.5 0 L-4.5 0Z" fill="currentColor" opacity=".5"/><text x="0" y="-15.5" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor">N</text></g></svg></button>
+    <button id="compass" class="compass" hidden title="真上から見る（北が上）" aria-label="真上から見る（北が上）"><svg viewBox="-20 -20 40 40" aria-hidden="true"><g id="compN"><path d="M0 -14 L4.5 0 L-4.5 0Z" fill="#d0331a"/><path d="M0 14 L4.5 0 L-4.5 0Z" fill="currentColor" opacity=".5"/><text x="0" y="-15.5" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor">N</text></g></svg><span id="compT">真上</span></button>
     <button id="bAR" class="compass arBtn" hidden title="カメラの景色に等高線などを重ねる" aria-label="AR（カメラの景色に重ねる）">AR</button>
     <button id="bCam3" class="compass" type="button" title="写真を撮る" aria-label="写真を撮る"><svg class="ic"><use href="#i-cam"/></svg></button>
     <div id="sect" hidden>
@@ -666,8 +666,9 @@ td{font-variant-numeric:tabular-nums}
           <div class="sub">位置が取れないとき・粗いときは、「終わる」を押すと1枚ずつ聞くので、地図か 3D の撮った所を押し、印の近くから撮った向きへなぞります。後からでも直せます。GPS は電波がなくても使えますが、Wi-Fi モデルの iPad には GPS がないので、位置は手で選びます。</div></li>
         <li><b>写真位置図と写真一覧</b>　出す番号を「1,3,5-8」のように入れるか、写真の下の印で選んで、PDF を作ります。何も入れなければ全部出ます。</li>
         <li><b>図面を入れる</b>　「写真」の「図面を入れる」で PDF を選び、図面で離れた2点を押して、それぞれの座標 X・Y を入れます。CAD から作った PDF なら、近くの交点や線の端に合います。地図・3D の地面・写真位置図の下地に使えます。
-          <div class="sub">座標が分からなければ、同じ場所を地図で押しても合わせられます。電波のある所で先に入れておくと、現場では電波がなくても使えます。パソコンで合わせた図面は「ほかの端末へ」で送り、受け取った端末の「控えから戻す」で開きます。保存した地形を開くと、その場所の図面に切り替わります。</div></li>
+          <div class="sub">座標が分からなければ、同じ場所を地図で押しても合わせられます。電波のある所で先に入れておくと、現場では電波がなくても使えます。パソコンで合わせた図面は、保存した地形の「送る」→「ファイルで送る」で、地形・ピン・道筋と一緒に送れます。受け取った端末では「送られてきたファイルから開く」で開きます。保存した地形を開くと、その場所の図面に切り替わります。</div></li>
         <li><b>写真を残す</b>　撮り終えて「終わる」を押すと保存の画面が開くので、「画像を保存」を選びます。番号・位置・コメントも写真の中に入るので、「写真を読み込む」で元に戻せます。後から直した写真には「まだ保存していない」と出るので、もう一度保存してください。現場ごと1つのファイルで渡すときは「控えを保存」です。</li>
+        <li><b>真上から見る</b>　3D の右下のコンパスを押すと、北を上にして真上から見ます。もう一度押すと斜めに戻ります。</li>
         <li><b>画像で保存</b>　「表示」の「画像で保存」で、今の見え方を方位・出典入りの1枚にします。</li>
         <li><b>ピンに名前を付ける</b>　ピンを押して「名前とメモを付ける」を選びます。名前とメモは、ピンを押したときに出ます。</li>
         <li><b>ピンを立てる</b>　3D の地表か地図を2回続けて押すと、色付きのピンが立ちます（作った範囲の中だけ）。3D では1回押して出るメニューからも立てられます。ピンを押すと「ピンを消す」が出ます（2回押しても消えます）。AR では光の柱で出て、山の陰の所も薄く見えます。AR の画面で景色を1回押すと、押した先の地面にピンが立ちます（何 m 先か出ます）。柱の足元を押すと消えます。ピンの横には、まっすぐ測った距離が出ます（3D は選んだ出発から、なければ今いる所から。AR は立っている所から）。
@@ -1269,7 +1270,7 @@ function init3d() {
   R.setAnimationLoop(drawLoop);
   R.domElement.addEventListener('webglcontextrestored', () => { DRAW.force = true; });
   document.addEventListener('visibilitychange', () => { DRAW.force = true; });
-  $('compass').onclick = northUp;
+  $('compass').onclick = compTap; R.domElement.addEventListener('pointerdown', () => { compTok++; }); R.domElement.addEventListener('wheel', () => { compTok++; }, { passive: true }); // 指で動かしたら、途中でも手に任せる
   R.domElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pick(e); });
   R.domElement.addEventListener('click', pick);
   R.domElement.addEventListener('pointerdown', e => { downXY = [e.clientX, e.clientY]; });
@@ -1529,7 +1530,7 @@ function applyEx() {
   $('exv').textContent = e + '倍'; setupSun();
 }
 function fit() {
-  if (!mesh) return; resize3d(); const e = +$('ex').value, mid = (G.mn + G.mx) / 2 * e, sp = spanM * Math.max(1, 1 / cam.aspect);
+  if (!mesh) return; compTok++; resize3d(); const e = +$('ex').value, mid = (G.mn + G.mx) / 2 * e, sp = spanM * Math.max(1, 1 / cam.aspect);
   cam.near = spanM / 5000; cam.far = spanM * 30; cam.updateProjectionMatrix();
   ctl.target.set(0, mid, 0); cam.position.set(-sp * 0.3, mid + sp * 0.95, sp * 1.25); ctl.update();
   const fc = new THREE.Color(getComputedStyle($('p3d')).backgroundColor).convertSRGBToLinear();
@@ -1972,6 +1973,7 @@ function profMark(k) {
 async function drawRoute() {
   const tok = ++routeDrw; // 描くのが重なったら、最後の1回だけを出す(前の線が消えずに残っていた)
   if (routeObj) { scene.remove(routeObj); routeObj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); routeObj = null; routeMats = []; }
+  if (scene) for (const o of scene.children.filter(o => o.userData.route)) scene.remove(o); // 万一、管理から外れた線があっても残さない
   routeMap.forEach(l => l.remove()); routeMap = [];
   profSync(); routeUI(); saveState(); if (AR.on) arBuildPins(); if (!ROUTE || !ROUTE.P || !mesh) return;
   const P = ROUTE.P, runs = []; // 同じ色が続く所をまとめる
@@ -2001,7 +2003,7 @@ async function drawRoute() {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, sizeAttenuation: false, depthTest: false, transparent: true, toneMapped: false }));
   sp.userData.r = cw / 100; sp.scale.set(0.03 * sp.userData.r, 0.03, 1); sp.center.set(0.5, 0); sp.renderOrder = 6; sp.position.set(...xyz(mk)); g.add(sp);
   if (map) routeMap.push(L.circleMarker([mk.lat, mk.lon], { radius: 7, color: '#fff', weight: 3, fillColor: '#1f1f1f', fillOpacity: 1, interactive: false }).addTo(map), L.marker([mk.lat, mk.lon], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'mxT', iconSize: [0, 0], html: `<span>${mt}</span>` }) }).addTo(map));
-  g.traverse(o => { o.userData.noClip = true; }); routeObj = g; scene.add(g);
+  g.traverse(o => { o.userData.noClip = true; }); g.userData.route = true; routeObj = g; scene.add(g);
 }
 /** 3D の左上の道筋の欄 */
 function routeUI(state) {
@@ -2697,6 +2699,7 @@ const v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
 let compAng = null;
 function updateCompass() {
   if (!mesh) return;
+  const top = ctl.getPolarAngle() < TOP_A; if (top !== compTop) { compTop = top; $('compT').textContent = top ? '斜め' : '真上'; $('compass').title = top ? '斜めから見る' : '真上から見る（北が上）'; $('compass').setAttribute('aria-label', $('compass').title); }
   cam.updateMatrixWorld();
   v1.copy(ctl.target).project(cam); v2.copy(ctl.target).add(new THREE.Vector3(0, 0, -spanM * 0.05)).project(cam);
   const dx = (v2.x - v1.x) * cam.aspect, dy = v2.y - v1.y;
@@ -2704,11 +2707,12 @@ function updateCompass() {
   const a = Math.atan2(dx, dy) * 180 / Math.PI;
   if (compAng === null || Math.abs(a - compAng) > 0.2) { compAng = a; $('compN').setAttribute('transform', `rotate(${a.toFixed(1)})`); }
 }
-/** 北が上になるよう、真南から見る向きに回す(高さと距離は今のまま) */
-function northUp() {
-  if (!mesh) return;
-  const off = cam.position.clone().sub(ctl.target), sp = new THREE.Spherical().setFromVector3(off);
-  sp.theta = 0; off.setFromSpherical(sp); cam.position.copy(ctl.target).add(off); ctl.update();
+/** コンパス: 斜めから見ている時は「真上から・北が上」へ、真上の時は前の傾きの斜めへ(向きは今のまま)。見ている所と距離は変えない */
+const TOP_A = 0.09; let compTop = null, compTok = 0, compPhi = 0.95;
+function compTap() {
+  if (!mesh) return; buzz(6); const tok = ++compTok, s0 = new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)), top = s0.phi >= TOP_A; if (top) compPhi = Math.min(1.3, Math.max(0.5, s0.phi));
+  const p1 = top ? 0.0005 : compPhi, t0 = Math.atan2(Math.sin(s0.theta), Math.cos(s0.theta)), t1 = top ? 0 : t0, off = new THREE.Vector3(), s = new THREE.Spherical();
+  tween(450, u => { if (tok !== compTok || !mesh) return false; s.set(s0.radius, s0.phi + (p1 - s0.phi) * u, t0 + (t1 - t0) * u); cam.position.copy(ctl.target).add(off.setFromSpherical(s)); ctl.update(); }, () => saveState());
 }
 
 /* ---------- 断面: 地図に引いた線で 3D を切る ---------- */
@@ -4316,10 +4320,7 @@ async function phRestore(f) {
   for (const r of J.list) {
     if (r && /^\w{1,30}$/.test(r.id) && byId.has(r.id) && await phTake(r, sid, m.get(byId.get(r.id)))) n++;
   }
-  let nd = 0; for (const d of Array.isArray(J.dws) ? J.dws : []) { // 図面
-    const nums = v => Array.isArray(v) && v.length === 4 && v.every(isNum); if (!d || !/^\w{1,30}$/.test(d.id) || PH.dws.some(q => q.id === d.id) || !/^image\/(png|jpeg)$/.test(d.type) || !(d.w > 0 && d.h > 0 && d.w < 2e4 && d.h < 2e4) || !Array.isArray(d.a) || d.a.length !== 2 || !d.a.every(nums) || !dwT(d.a)) continue;
-    const get = m.get(`図面_${d.id}.${d.type === 'image/png' ? 'png' : 'jpg'}`); if (!get) continue; const D = { id: d.id, set: sid, name: typeof d.name === 'string' ? d.name.slice(0, 50) : '図面', w: d.w, h: d.h, pw: isNum(d.pw) ? d.pw : null, ph: isNum(d.ph) ? d.ph : null, type: d.type, at: isNum(d.at) ? d.at : Date.now(), a: d.a };
-    await IDB.put('dw:' + D.id, await get()); await IDB.put('dm:' + D.id, D); PH.dws.push(D); nd++; }
+  let nd = 0; for (const d of Array.isArray(J.dws) ? J.dws : []) if (await dwTake(d, sid, d && m.get(`図面_${d.id}.${d.type === 'image/png' ? 'png' : 'jpg'}`))) nd++; // 図面
   PH.cur = sid; PH.pick = null; if (nd) dwSet().dw = J.set && PH.dws.some(d => d.id === J.set.dw && d.set === sid) ? J.set.dw : dwList()[0].id; await phSets(); phUI(); drawPhotos(); dwShow(); phMsg(n || nd ? `${[n ? `写真 ${n}枚` : '', nd ? `図面 ${nd}枚` : ''].filter(Boolean).join('と')}を戻しました` : '全部、もう入っています', 6000); return n + nd;
 }
 $('bPhRe').onclick = () => { $('fPhRe').value = ''; $('fPhRe').click(); }; $('fPhRe').onchange = () => { const f = $('fPhRe').files[0]; if (f) phRestore(f).catch(() => phMsg('戻せませんでした', 6000)); };
@@ -4457,9 +4458,18 @@ const DwLay = window.L ? L.Layer.extend({
   an(e) { this.put(e.zoom, this._map._latLngToNewLayerPoint(this.o, e.zoom, e.center)); }
 }) : null;
 const dwBlob = async D => { const b = await IDB.get('dw:' + D.id); if (!b) throw new Error('dw'); return new Blob([b], { type: D.type }); };
+/** 送られてきた図面を、この端末に残す。もうある図面は、向こうの方が後で合わせ直していれば、位置だけ新しくする */
+async function dwTake(d, sid, get) {
+  const nums = v => Array.isArray(v) && v.length === 4 && v.every(isNum); if (!d || !/^\w{1,30}$/.test(d.id) || !/^image\/(png|jpeg)$/.test(d.type) || !(d.w > 0 && d.h > 0 && d.w < 2e4 && d.h < 2e4) || !Array.isArray(d.a) || d.a.length !== 2 || !d.a.every(nums) || !dwT(d.a)) return false;
+  const aat = isNum(d.aat) ? d.aat : 0, o = PH.dws.find(q => q.id === d.id); if (o) { if (!(aat > (o.aat || 0)) || o.w !== d.w || o.h !== d.h) return false; o.a = d.a; o.aat = aat; await IDB.put('dm:' + o.id, o); return true; }
+  if (!get) return false; const D = { id: d.id, set: sid, name: typeof d.name === 'string' ? d.name.slice(0, 50) : '図面', w: d.w, h: d.h, pw: isNum(d.pw) ? d.pw : null, ph: isNum(d.ph) ? d.ph : null, type: d.type, at: isNum(d.at) ? d.at : Date.now(), aat, a: d.a };
+  await IDB.put('dw:' + D.id, await get()); await IDB.put('dm:' + D.id, D); PH.dws.push(D); return true;
+}
+/** この範囲にかかる図面(1つの現場の分)。今の現場を先に見る */
+function dwOf(bb) { const a = PH.dws.filter(d => d.a && d.a.length === 2 && dwFits(d, bb)).sort((x, y) => y.at - x.at), f = a.find(d => d.set === PH.cur) || a[0]; return f ? a.filter(d => d.set === f.set) : []; }
 const dwInG = (la, lo) => la > G.bb.S && la < G.bb.N && lo > G.bb.W && lo < G.bb.E;
 /** 図面が、今の 3D の範囲にかかっているか */
-function dwFits(D) { if (!G) return true; const T = dwT(D.a); return L.latLngBounds([[0, 0], [D.w, 0], [0, D.h], [D.w, D.h]].map(q => dwLL(T, ...q))).intersects([[G.bb.S, G.bb.W], [G.bb.N, G.bb.E]]); }
+function dwFits(D, bb = G && G.bb) { if (!bb) return true; const T = dwT(D.a); return L.latLngBounds([[0, 0], [D.w, 0], [0, D.h], [D.w, D.h]].map(q => dwLL(T, ...q))).intersects([[bb.S, bb.W], [bb.N, bb.E]]); }
 /** 保存した地形を開いた時: 今の現場がその場所のものでなければ、そこに図面のある現場へ切り替える */
 async function dwFollow(skin) {
   if (!G) return; const c = dwCur();
@@ -4616,7 +4626,7 @@ $('dwZn').onchange = () => { const S = PH.dwa; [0, 1].forEach(i => { if (S.ty[i]
 $('dwSw').onclick = () => { DWF.forEach((r, i) => { const [a, b] = r.map(f => $(f).value); if (!a.trim() && !b.trim()) return; $(r[0]).value = b; $(r[1]).value = a; dwRead(i); }); dwDraw(); dwView(); };
 $('dwOk').onclick = async () => {
   if (!PH.dwa.T) { phMsg(PH.dwa.st, 6000); return; } if ($('dwZn').value) store.set('dwzn', $('dwZn').value);
-  const S = PH.dwa, D = S.D, T0 = [0, 1].map(i => [...S.P[i], ...S.M[i]]); buzz(10); dwEnd(true); D.a = T0;
+  const S = PH.dwa, D = S.D, T0 = [0, 1].map(i => [...S.P[i], ...S.M[i]]); buzz(10); dwEnd(true); D.a = T0; D.aat = Date.now();
   try {
     if (!PH.cur) await phNewSet(); D.set = D.set || PH.cur; if (!PH.dws.includes(D)) { await IDB.put('dw:' + D.id, await S.blob.arrayBuffer()); PH.dws.push(D); } if (S.sg && S.sg.length) await IDB.put('dg:' + D.id, S.sg).catch(() => {}); await IDB.put('dm:' + D.id, D); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   } catch (e) { PH.dws = PH.dws.filter(d => d !== D); IDB.del('dw:' + D.id).catch(() => {}); phMsg('図面を残せませんでした。端末の空きが足りない可能性があります', 10000); return; }
@@ -4817,7 +4827,7 @@ function savedUI(flash) {
     if (shareOpen === e.id) { const sh = document.createElement('div'); sh.className = 'sh';
       const a = document.createElement('button'); a.textContent = 'リンクで送る'; a.onclick = () => shareLink(e.id);
       const b = document.createElement('button'); b.textContent = 'ファイルで送る'; b.onclick = () => shareFile(e.id);
-      sh.append(a, b); box.appendChild(sh); }
+      sh.append(a, b); if (PH.dws.length) { const t = document.createElement('small'); t.textContent = 'ファイルなら、重ねた図面も一緒に送れます。リンクに図面は入りません。'; sh.appendChild(t); } box.appendChild(sh); }
   }
 }
 $('bSave').onclick = () => saveCurrent();
@@ -4832,7 +4842,7 @@ const shareState = st => ({ pins: (st.pins || []).map(p => pinData(p, r6)), star
   cam: st.cam ? { p: st.cam.p.map(v => Math.round(v * 10) / 10), t: st.cam.t.map(v => Math.round(v * 10) / 10) } : null });
 async function shareLink(id) {
   const e = SAVED.find(s => s.id === id), r = e && await IDB.get('sv:' + id).catch(() => null); if (!r) return; buzz(8);
-  const T = r.terrain, d = { v: 1, n: e.name, z: T.z, bb: T.bb, poly: T.poly ? T.poly.map(([a, b]) => [r6(a), r6(b)]) : null, st: shareState(r.state) };
+  const T = r.terrain, d = { v: 1, n: e.name, z: T.z, bb: T.bb, poly: T.poly ? T.poly.map(([a, b]) => [r6(a), r6(b)]) : null, st: shareState(r.state) }; if (d.st.skin === 'dwg') d.st.skin = 'hyp'; // 図面はリンクに入らない
   const js = new TextEncoder().encode(JSON.stringify(d)), z = window.CompressionStream ? await gzip(js) : null;
   const url = location.origin + location.pathname + '#' + (z ? 's=' + b64u(z) : 'j=' + b64u(js));
   if (navigator.share) { try { await navigator.share({ title: e.name, text: `${e.name}（地形3D）`, url }); } catch (x) {} return; }
@@ -4861,7 +4871,8 @@ async function shareFile(id) {
   const T = r.terrain, parts = [], at = {}; let off = 0;
   for (const k of ['H', 'SRC', 'M']) if (T[k]) { at[k] = [off, T[k].byteLength]; parts.push(T[k]); off += T[k].byteLength; }
   const meta = Object.assign({}, T); delete meta.H; delete meta.SRC; delete meta.M;
-  const hd = new TextEncoder().encode(JSON.stringify({ app: 'chikei3d', v: 1, name: e.name, size: e.size, mpp: e.mpp, meta, state: shareState(r.state), at })), n = new DataView(new ArrayBuffer(4)); n.setUint32(0, hd.length);
+  let dw = null; for (const D of dwOf(T.bb)) { const b = await IDB.get('dw:' + D.id).catch(() => null); if (!b) continue; const s = PH.sets.find(q => q.id === D.set); if (!s) break; dw = dw || { set: { id: s.id, name: s.name, at: s.at, dw: s.dw, dwm: s.dwm }, list: [] }; dw.list.push(Object.assign({}, D, { pos: [off, b.byteLength] })); parts.push(b); off += b.byteLength; } // 重ねた図面
+  const hd = new TextEncoder().encode(JSON.stringify({ app: 'chikei3d', v: 1, name: e.name, size: e.size, mpp: e.mpp, meta, state: shareState(r.state), at, dw })), n = new DataView(new ArrayBuffer(4)); n.setUint32(0, hd.length);
   const blob = new Blob([new TextEncoder().encode('CK3D'), n.buffer, hd, ...parts], { type: 'application/octet-stream' });
   const fname = (e.name.replace(/[\\/:*?"<>|\s]/g, '') || 'chikei3d') + '.chikei', file = new File([blob], fname, { type: 'application/octet-stream' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: e.name }); } catch (x) {} return; }
@@ -4878,7 +4889,10 @@ async function openFile(f) {
     if (!await unpackTerrain(T)) throw 0;
     const id = 't' + Date.now().toString(36), e = { id, name: String(typeof hd.name === 'string' && hd.name ? hd.name : f.name.replace(/\.chikei$/, '')).slice(0, 60), at: Date.now(), size: typeof hd.size === 'string' ? hd.size.slice(0, 40) : sizeOf(T.bb), mpp: isNum(hd.mpp) ? hd.mpp : null };
     await IDB.put('sv:' + id, { terrain: T, state: cleanState(hd.state) || cleanState({}) }); SAVED.unshift(e); await IDB.put('savedList', SAVED);
-    await openSaved(id); pinHint(`「${e.name}」を開いて、このスマホに保存しました`);
+    let nd = 0; if (hd.dw && Array.isArray(hd.dw.list) && hd.dw.set) try { // 一緒に送られてきた図面
+      const L0 = hd.dw.list.filter(d => d && Array.isArray(d.pos) && d.pos.length === 2 && d.pos.every(isNum)); if (L0.length) { const sid = phSetOf(hd.dw.set); for (const d of L0) { await dwTake(d, sid, async () => buf.slice(base + d.pos[0], base + d.pos[0] + d.pos[1])); if (PH.dws.some(q => q.id === d.id)) nd++; }
+        const got = PH.dws.filter(q => q.set === sid && L0.some(d => d.id === q.id)); if (got.length) { PH.cur = sid; PH.pick = null; dwSet().dw = (got.find(q => q.id === hd.dw.set.dw) || got[0]).id; } await phSets(); phUI(); drawPhotos(); } } catch (x) { nd = -1; }
+    await openSaved(id); pinHint(nd < 0 ? `「${e.name}」を開きました。図面は入れられませんでした（端末の空きが足りない可能性があります）` : `「${e.name}」を${nd ? '図面ごと' : ''}開いて、このスマホに保存しました`, 6000);
   } catch (x) { pinHint('このファイルは開けませんでした（地形3D で送ったファイルを選んでください）'); }
 }
 $('bOpenFile').onclick = () => { buzz(6); $('fOpen').value = ''; $('fOpen').click(); };
@@ -4995,7 +5009,7 @@ window.T3 = {
   meas: { get v() { return MEAS; }, val: measVal, clear: measClear }, shot: shotCanvas,
   pins: { add: addPin, get list() { return PINS; }, clear() { PINS = []; drawPins(); }, near: pinNear3D, click: pinClick, get obj() { return pinObj; }, get mks() { return pinMks; }, get ar() { return AR.pins; } },
   setHere(lat, lon) { hereLL = { lat, lon, acc: 5 }; updatePin(); }, get pin() { return pin; }, toScene, hBil,
-  cut(a, b) { return setCut(L.latLng(a), L.latLng(b)); }, get CUT() { return CUT; }, removeCut, northUp, get compAng() { updateCompass(); return compAng; },
+  cut(a, b) { return setCut(L.latLng(a), L.latLng(b)); }, get CUT() { return CUT; }, removeCut, compTap, get compAng() { updateCompass(); return compAng; },
   cutLL(k) { const p = CUT.pts[k], fx = CUT.ax + CUT.dx * p.t, fy = CUT.ay + CUT.dy * p.t; return [py2lat(G.py0 + fy + 0.5, G.z), px2lon(G.px0 + fx + 0.5, G.z)]; }, get three() { return { R, scene, cam, ctl, sun }; }, get map() { return map; }, get G() { return G; }, get P() { return P; }, get fails() { return fails; },
   elevAt(lat, lon) { const i = Math.floor(lon2px(lon, G.z)) - G.px0, j = Math.floor(lat2py(lat, G.z)) - G.py0; return (i < 0 || j < 0 || i >= G.GW || j >= G.GH) ? null : { h: hAt(i, j), src: SRCN[G.SRC[j * G.GW + i]] }; },
   saveTerrain, loadTerrain, saveStateNow, restoreLast, IDB, get START() { return START; }, setStart: (lat, lon) => setStart({ lat, lon })
