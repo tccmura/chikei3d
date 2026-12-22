@@ -75,18 +75,18 @@ nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;
 @media(min-width:760px) and (orientation:landscape){#dw .pn{flex-direction:row}#dwC{flex-direction:row;flex-wrap:wrap;gap:8px 16px}#dwC .r{flex:1 1 300px}#dwC .z{flex:0 1 300px}#dwS{min-height:0}}@media(max-height:480px){#dw .hd b{display:none}#dw .hd{position:absolute;right:10px;top:8px;z-index:2}#dwS{padding-right:90px;min-height:42px;font-size:13px}}.dwM{filter:drop-shadow(0 1px 2px #0006)}
 #dwPk{position:fixed;inset:0;z-index:2310;background:var(--panel);overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 12px 20px}#dwPk .hd{display:flex;align-items:center;margin-bottom:12px}#dwPk .hd b{flex:1}#dwPg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}#dwPg button{height:auto;min-height:80px;padding:8px;border-radius:var(--r2);display:flex;flex-direction:column;gap:6px;align-items:center}#dwPg canvas{max-width:100%;max-height:150px;background:#fff}
 #phGo{position:fixed;inset:0;z-index:3200;background:#0005;display:grid;place-items:center;padding:16px}#phGo>div{background:var(--panel);border-radius:var(--r3);padding:18px;width:min(340px,100%)}#phGo p{margin:4px 0 14px;font-size:13px;color:var(--sub);overflow-wrap:anywhere}#phGo .rw{display:flex;gap:8px;justify-content:flex-end}
-#phCard .rw{display:flex;gap:8px;margin-bottom:10px;align-items:center}#phCard .rw>button{flex:1}#phCard .rw>button.sm{flex:none;padding:0 14px}#phCard .rw select{flex:1;min-height:var(--h2);border:0;border-radius:var(--rb);background:var(--fill);color:var(--ink);padding:0 14px;font-size:14px}
+#phCard .rw{display:flex;gap:8px;margin-bottom:10px;align-items:center}#phCard .rw>button{flex:1}#phCard .rw>button.sm{flex:none;padding:0 14px}#phCard .rw select{flex:1;min-height:var(--h2);border:0;border-radius:var(--rb);background:var(--fill);color:var(--ink);padding:0 12px;font-size:14px}
 #phBk{background:#fff4e0;border-radius:var(--r2);padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;font-size:13px;margin-bottom:12px}#phBk[hidden]{display:none}#phBk span{flex:1;color:#7a4300}#phBk button{flex:none;font-size:13px}
 #phGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-bottom:12px}.pt button{position:relative;display:block;width:100%;aspect-ratio:1;min-height:0;padding:0;border-radius:var(--r2);overflow:hidden}.pt img{width:100%;height:100%;object-fit:cover;display:block}
 .pt b{position:absolute;left:6px;top:6px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:#fff;color:#e0201b;box-shadow:0 0 0 2px #e0201b;font-size:13px;line-height:24px;text-align:center}.pt i{position:absolute;left:0;right:0;bottom:0;background:#b45309e0;color:#fff;font-style:normal;font-size:12px;line-height:22px;text-align:center}
-.pt label{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--sub);padding:5px 0;min-height:32px}.pt input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--pri)}body:has(#phBar:not([hidden])) .tour{display:none}@media(min-width:900px){#phBm,#phB3{display:none}}
+.pt label{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--sub);padding:5px 0;min-height:32px}.pt input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--pri)}body:has(#phBar:not([hidden])) .tour{display:none}@media(min-width:1000px),(min-width:900px) and (min-height:481px){#phBm,#phB3{display:none}}
 .pt label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt.off button{opacity:.35}
 #phOutBox[hidden]{display:none}#phPick{width:100%;min-height:var(--h2);border:0;border-radius:var(--rb);background:var(--fill);color:var(--ink);padding:0 16px;margin-bottom:4px}#phCard .ol{display:block;font-size:13px;color:var(--sub);margin:4px 0 6px}
 [data-ic=i-pin]{--ic:#0f6e56}[data-ic=i-ruler]{--ic:#8a5a00}[data-ic=i-eye]{--ic:#534ab7}[data-ic=i-man]{--ic:#c2186f}
 .ctl button:not([aria-pressed=true]) .ic{color:var(--ic,currentColor)}
 /* 選択欄 */
-.ctl select,.row select,.opt select{border:0!important;border-radius:var(--rb)!important;background-color:var(--fill)!important}
-.ctl select,.row select,.opt select{appearance:none;-webkit-appearance:none;padding-right:30px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a949c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:16px!important}
+.ctl select,.row select,.opt select,.chk select,#phCard .rw select,#dwC select{border:0!important;border-radius:var(--rb)!important;background-color:var(--fill)!important}
+.ctl select,.row select,.opt select,.chk select,#phCard .rw select,#dwC select{appearance:none;-webkit-appearance:none;padding-right:30px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a949c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:16px!important}
 /* 地図のボタン(＋−・現在地・地図の切替)も同じ見た目に */
 .leaflet-bar,.leaflet-touch .leaflet-bar{border:0!important;border-radius:21px!important;overflow:hidden;box-shadow:var(--sh)!important}
 .leaflet-bar a,.leaflet-touch .leaflet-bar a{width:42px;height:42px;line-height:42px;font-weight:400;background:var(--btn)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important}
@@ -235,7 +235,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 #arRead{white-space:pre!important;text-align:center;line-height:1.45}
 .geoCr{position:absolute;left:10px;bottom:4px;max-width:calc(100% - 90px);font-size:11px;line-height:1.3;color:var(--ink2,#555);background:color-mix(in srgb,var(--panel,#fff) 80%,transparent);border-radius:4px;padding:1px 5px;pointer-events:none}
 .geoCr[hidden]{display:none}
-#p3d:has(#geoCredit:not([hidden])) #readout{bottom:26px}
+#geoCredit{bottom:calc(var(--gB,0px) + 4px)}#p3d:is(.cut,.prof) #geoCredit{--gB:calc(var(--sectH,194px) - 8px)}
+/* 出典の文字を出している間は、下に出る欄をその分(--gH)上げる */
+#p3d:has(#geoCredit:not([hidden])) :is(#readout,#cutHint,#measBox){margin-bottom:var(--gH,20px)}
 #arGeoCr{left:50%;transform:translateX(-50%);bottom:calc(4px + env(safe-area-inset-bottom));max-width:calc(100% - 20px);background:rgba(20,20,20,.55);color:#fff;white-space:nowrap}
 #ar:has(#arGeoCr:not([hidden])) #arRead{bottom:calc(30px + env(safe-area-inset-bottom))}
 #arMore{display:none;flex:0 1 auto;flex-wrap:wrap;gap:8px;max-width:340px;padding:10px;border-radius:var(--r3);background:var(--panel);box-shadow:var(--sh)}
@@ -301,7 +303,7 @@ summary::after{content:"";width:18px;height:18px;flex:none;background:url("data:
 .more[open] summary{margin-bottom:4px}
 .more table{font-size:13px}
 .opt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.opt select{min-height:var(--h2);padding:0 12px;color:var(--ink)}
+.opt select,.chk select{min-height:var(--h2);padding:0 12px;color:var(--ink)}.chk select{font-size:14px}
 .opt #zone{flex:1 1 130px}
 .ol{font-size:13px;color:var(--sub);flex:none}
 .opt .ol{width:3em}
@@ -323,7 +325,7 @@ button.xrow small{font-size:12px;color:var(--sub)}button.xrow:disabled small{col
 .chk input:disabled{opacity:.35}
 .chk .sub{font-size:12px;color:var(--sub)}
 #contInfo:empty{display:none}
-@media (min-width:900px){
+@media (min-width:1000px),(min-width:900px) and (min-height:481px){
   .ctl button{padding:0 10px}.ctl select{font-size:14px}#routeBox{max-width:min(440px,calc(100% - 20px))}
   .xlist{display:grid;grid-template-columns:1fr 1fr}
   button.xrow:nth-child(odd){border-right:1px solid #fff}
@@ -361,7 +363,7 @@ td{font-variant-numeric:tabular-nums}
 @keyframes selPop{0%{stroke-width:7px;fill-opacity:0;transform:scale(1.04)}30%{fill-opacity:.32;transform:scale(.995)}100%{stroke-width:2px;transform:scale(1)}}
 /* 「動きを減らす」設定の人には動かさない */
 @media (prefers-reduced-motion:reduce){#prog .fill,button,.seg .pill,.seg button{transition:none!important}button:active:not(:disabled),.seg button:active:not(:disabled){transform:none}.tag,.trace-flow,.sel-pop{animation:none}.start-dot{transition:none}}
-@media (max-width:899px){
+@media (max-width:899px),(max-width:999px) and (max-height:480px){
   header{padding:8px 12px 6px;gap:8px;flex-wrap:nowrap;border-bottom:0;padding-top:calc(8px + env(safe-area-inset-top))}
   input[type=search]{padding:0 6px 0 38px;background-position:13px center}form.search button{padding:0 13px}
   h1{font-size:14px;flex:none}
@@ -405,6 +407,37 @@ td{font-variant-numeric:tabular-nums}
   h1 .mk{width:26px;height:26px}
   #routeBox .rs button{font-size:13px;padding:0 11px}
 }
+/* 幅のとても狭いスマホ: 選択欄の文字が切れないように広げる */
+@media (max-width:350px){
+  .opt #zone{flex-basis:100%;order:-1}.opt .ol{display:none}#phBg,#dwMd,#phSt{flex-grow:1.5!important}#phCard .rw>button{padding:0 8px;font-size:13px}#phCard .rw>button .ic{width:16px}.ctl.open>button:not(#bCtl) .ic{display:none}
+  .ctl.open>label:has(#cOn){grid-column:span 2;padding:0;gap:4px}.ctl.open>label:has(#cInt){grid-column:span 4}
+}
+/* スマホの横向き: 上の欄とタブを1段に、地図の下の操作も1段にして、地図と 3D を広く取る。
+   3D の右端はボタン、その左に標高の色の見本と流域、グラフは左下に置いて、重ならないようにする */
+@media (min-width:560px) and (max-width:999px) and (max-height:480px){
+  body{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) auto;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  main{grid-column:1/-1;min-height:0}
+  header{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px;border-bottom:1px solid var(--line)}
+  nav.tabs{align-items:center;gap:2px;padding:env(safe-area-inset-top) 10px 0 0}nav.tabs button{padding:0 12px!important}
+  #map,#mapWrap{min-height:0}
+  .bar{grid-template-columns:auto minmax(0,1fr) auto;padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
+  .bar .msg{grid-column:auto;order:0;font-size:12px;line-height:1.5}.bar button{width:auto;min-height:var(--h2)}.bar .pri,#bSel{font-size:14px}
+  .tour{left:64px}
+  .ctl.open{display:flex;width:calc(100% - 88px);max-height:calc(100% - 20px);overflow:auto;z-index:4}
+  .ctl.open>:is(button,label){flex:1 1 auto}.ctl.open>:is(label:has(#ex),.seg){flex:1 1 60%}.ctl.open>.seg{flex-basis:100%}.ctl.open>button{padding:0 10px}.ctl.open select{width:auto}
+  .compass,#p3d:is(.cut,.prof) .compass{bottom:12px}.compass.arBtn,#p3d:is(.cut,.prof) .compass.arBtn{bottom:74px}#bCam3,#p3d:is(.cut,.prof) #bCam3{bottom:136px}
+  #hypLeg,#p3d:is(.cut,.prof) #hypLeg{left:auto;right:78px;bottom:12px}
+  #basinBox,#p3d:is(.cut,.prof) #basinBox{right:78px;top:10px;bottom:auto;max-height:calc(100% - 154px);overflow:auto}
+  #cutHint{right:164px}#measBox{right:auto;gap:14px}
+  /* グラフを出している間は、左にグラフ、右に地形 */
+  #p3d:is(.cut,.prof) #view{left:50%}:is(#sect,#prof){right:50%;padding:8px 10px 4px 12px}:is(#sect,#prof) .hd{gap:4px 6px;font-size:12px}#sect .hd .sp{flex:0 0 100%;margin-top:-4px}:is(#sect,#prof) .hd button{padding:0 9px;gap:4px;font-size:12px}:is(#sect,#prof) .gw{height:92px}
+  #p3d:is(.cut,.prof) :is(#cutHint,#readout){left:calc(50% + 4px);bottom:12px;max-width:calc(50% - 168px)}#p3d:is(.cut,.prof) #measBox{z-index:3;right:auto;width:calc(50% - 10px)}#p3d:is(.cut,.prof) #geoCredit{max-width:calc(50% - 10px)}
+  #routeBox{max-width:min(383px,calc(100% - 174px))}#p3d:is(.cut,.prof,:has(.ctl.open)) #routeBox:has(.sum){width:calc(50% - 10px)}
+  #p3d:is(.cut,.prof):has(.ctl.open) #routeBox{display:none}
+  #tapMenu{display:grid;grid-template-columns:auto auto;max-width:400px}#tapMenu>:not(button){grid-column:1/-1}
+  body[data-tab=view] #phMsg{top:calc(62px + env(safe-area-inset-top))}
+}
+@media (min-width:560px) and (max-width:999px) and (max-height:359px){#p3d.cut:not(.prof) #routeBox{display:none}}
 </style>
 </head>
 <body data-tab="map">
@@ -600,7 +633,7 @@ td{font-variant-numeric:tabular-nums}
       <div id="savedList" class="slist"></div>
       <button id="bOpenFile" class="sub2"><svg class="ic"><use href="#i-open"/></svg>送られてきたファイルから開く</button>
       <input type="file" id="fOpen" hidden>
-      <p class="note" id="savedNote">保存すると、ピン・道筋・流域ごと、このスマホに残ります。一度電波のある所でこのページを開いておけば、電波がなくても開けます。</p>
+      <p class="note" id="savedNote">保存すると、ピン・道筋・流域・断面ごと、このスマホに残ります。一度電波のある所でこのページを開いておけば、電波がなくても開けます。</p>
     </div>
     <div class="card">
       <h2>書き出し</h2>
@@ -649,7 +682,7 @@ td{font-variant-numeric:tabular-nums}
     <details class="card how">
       <summary>使い方</summary>
       <ol>
-        <li><b>場所を探す</b>　上の欄に地名や住所を入れて「移動」。地図の左上の現在地ボタン（◎）で、今いる場所へ移動します。</li>
+        <li><b>場所を探す</b>　上の欄に地名・住所か、緯度・経度（例: 36.5583, 136.7383）を入れて「移動」。地図の左上の現在地ボタン（◎）で、今いる場所へ移動します。</li>
         <li><b>範囲を選ぶ</b>　「範囲を選ぶ」を押して、地図を指かマウスでなぞります。
           <div class="sub">斜めになぞると四角（赤）、ぐるっと囲むとその形（紫）で選びます。</div></li>
         <li><b>3Dを作る</b>　選んだ範囲の地形を立体にします。
@@ -810,12 +843,21 @@ if (map) {
   }
 }
 
+/** 「36.5583, 136.7383」「北緯36度33分30秒 東経136度44分18秒」などを [緯度, 経度] にする。日本の範囲の緯度・経度でなければ null */
+function parseLL(q) {
+  const s = q.normalize('NFKC').replace(/[′’]/g, "'").replace(/[″”]/g, '"').trim(); if (!/^[\d\s.,、。:;()°゜度分秒'"北緯東経NEne]+$/.test(s)) return null;
+  const n = (s.match(/\d+(?:\.\d+)?/g) || []).map(Number), m = n.length / 2; if (![1, 2, 3].includes(m)) return null;
+  const at = a => a.slice(1).some(v => v >= 60) ? NaN : a.reduce((t, v, i) => t + v / 60 ** i, 0); let a = at(n.slice(0, m)), b = at(n.slice(m)); if (a > b) [a, b] = [b, a];
+  return a > 20 && a < 46 && b > 122 && b < 154 ? [a, b] : null;
+}
+let llMark = null;
 /* 地名検索 */
 $('fSearch').addEventListener('submit', async e => {
   e.preventDefault();
   const q = $('q').value.trim(), box = $('hits');
   box.textContent = ''; box.style.display = 'none';
-  if (!q || !map) return;
+  if (!q || !map) return; if (llMark) { llMark.remove(); llMark = null; }
+  const ll = parseLL(q); if (ll) { $('q').blur(); showTab('map'); map.setView(ll, 16); llMark = L.circleMarker(ll, { radius: 7, color: '#fff', weight: 3, fillColor: '#2b2b2b', fillOpacity: 1, interactive: false }).addTo(map); return; }
   try {
     const r = await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(q));
     const key = s => String(s).normalize('NFKC').replace(/\s/g, ''), hit = f => key(f.properties.title) === key(q), all = await r.json();
@@ -1064,8 +1106,12 @@ const mPerPx = (lat, z) => 2 * Math.PI * 6378137 * Math.cos(lat * D2R) / W0(z);
 /** 緯度経度の多角形の面積(km²)。範囲が狭いので、中心で平らに広げて測る */
 function polyKm2(poly) {
   const lat0 = poly.reduce((s, p) => s + p[0], 0) / poly.length, ky = 111.32, kx = 111.32 * Math.cos(lat0 * D2R);
-  let a = 0; for (let k = 0; k < poly.length; k++) { const p = poly[k], q = poly[(k + 1) % poly.length]; a += p[1] * kx * q[0] * ky - q[1] * kx * p[0] * ky; }
-  return Math.abs(a) / 2;
+  const n = poly.length, X = poly.map(p => (p[1] - poly[0][1]) * kx), Y = poly.map(p => (p[0] - poly[0][0]) * ky);
+  let a = 0; for (let k = 0; k < n; k++) { const q = (k + 1) % n; a += X[k] * Y[q] - X[q] * Y[k]; } a = Math.abs(a) / 2;
+  // 線が交わる形(8の字)は、上の式だと打ち消し合う。3D にする所と同じ数え方で、細い帯に分けて足した広さと比べ、違えばそちらを使う
+  const lo = Math.min(...Y), h = (Math.max(...Y) - lo) / 1000; let t = 0;
+  for (let r = 0; r < 1000; r++) { const y = lo + (r + 0.5) * h, xs = []; for (let k = 0; k < n; k++) { const q = (k + 1) % n; if ((Y[k] <= y) !== (Y[q] <= y)) xs.push(X[k] + (y - Y[k]) * (X[q] - X[k]) / (Y[q] - Y[k])); } xs.sort((u, v) => u - v); for (let k = 0; k + 1 < xs.length; k += 2) t += (xs[k + 1] - xs[k]) * h; }
+  return Math.abs(t - a) > t * 0.01 ? t : a;
 }
 function setBounds(b, poly = null) {
   bounds = b; bPoly = poly; P = planFor(b); if (P) P.poly = poly; setTimeout(tourUpd, 0);
@@ -1570,14 +1616,20 @@ function applyEx() {
   $('exv').textContent = e + '倍'; setupSun();
 }
 function fit() {
-  if (!mesh) return; compTok++; resize3d(); const e = +$('ex').value, mid = (G.mn + G.mx) / 2 * e, sp = spanM * Math.max(1, 1 / cam.aspect);
+  if (!mesh) return; compTok++; resize3d(); const e = +$('ex').value, mid = (G.mn + G.mx) / 2 * e; let sp = spanM * Math.max(1, 1 / cam.aspect);
   cam.near = spanM / 5000; cam.far = spanM * 30; cam.updateProjectionMatrix();
-  ctl.target.set(0, mid, 0); cam.position.set(-sp * 0.3, mid + sp * 0.95, sp * 1.25); ctl.update();
+  // 縁の壁と地面の点が画面の端にかかる間は、少しずつ引く
+  const pts = [], v = new THREE.Vector3(); for (const [o, n] of [[skirt, 800], [mesh, 1500]]) { if (!o) continue; const P = o.geometry.attributes.position, I = o.geometry.index, c = I ? I.count : P.count; for (let k = 0, d = Math.max(1, Math.floor(c / n)); k < c; k += d) { const i = I ? I.getX(k) : k; pts.push([P.getX(i), P.getY(i) * o.scale.y, P.getZ(i)]); } }
+  for (let k = 0; k < 12; k++) {
+    ctl.target.set(0, mid, 0); cam.position.set(-sp * 0.3, mid + sp * 0.95, sp * 1.25); ctl.update(); cam.updateMatrixWorld();
+    let m = 0; for (const p of pts) { v.fromArray(p).project(cam); m = Math.max(m, Math.abs(v.x) / 0.95, Math.abs(v.y) / 0.92); } if (m <= 1) break; sp *= Math.max(1.02, 1 + (m - 1) * 0.8);
+  }
   const fc = new THREE.Color(getComputedStyle($('p3d')).backgroundColor).convertSRGBToLinear();
   scene.fog = new THREE.Fog(fc, sp * 1.8, sp * 8);
 }
 $('ex').oninput = applyEx; $('bFit').onclick = fit;
 new ResizeObserver(() => { const c = $('ctl'); $('p3d').style.setProperty('--ctlB', (c.offsetTop + c.offsetHeight) + 'px'); }).observe($('ctl')); // 道筋の欄を操作欄のすぐ下に
+new ResizeObserver(() => { const h = $('geoCredit').offsetHeight; if (h) $('p3d').style.setProperty('--gH', h + 'px'); }).observe($('geoCredit'));
 { // 色の切り替えボタン: 隠した選択欄を動かす(処理は選択欄の onchange のまま)
   const SH = { hyp: '段彩', slope: '傾斜', photo: '写真', ovl: '重ね図', geo: '地質', dwg: '図面', cont: '等高線', water: '水' }, seg = $('skinSeg'), sk = $('skin');
   const pill = document.createElement('span'); pill.className = 'pill'; seg.appendChild(pill);
@@ -2790,7 +2842,7 @@ function setCut(a, b) {
   }
   if (PROF) { profOpen(false); routeUI(); } // 同じ場所に出すので、縦断図は閉じる
   slopeSel = null; $('slopeInfo').hidden = true; // 切り直したら、勾配の区間も選び直し
-  CUT = { a, b, ax, ay, dx, dy, t0, t1, flip: false, forG: G, sweep: 0 }; histNote();
+  CUT = { a, b, ax, ay, dx, dy, t0, t1, flip: false, forG: G, sweep: 0 }; saveState();
   updateCut();
   // 地図: 引いた線(実線)と、延ばした線(破線)
   cutMap.forEach(o => o.remove());
@@ -2874,7 +2926,7 @@ function removeCut() {
   sectMark(-1); slopeSel = null; drawSlope3D(); $('slopeInfo').hidden = true; CUT = null;
   if (cutObj && scene) { scene.remove(cutObj); cutObj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
   cutObj = null; cutMap.forEach(o => o.remove()); cutMap = [];
-  $('sect').hidden = true; $('p3d').classList.remove('cut'); histNote();
+  $('sect').hidden = true; $('p3d').classList.remove('cut'); saveState();
 }
 /** きりのよい目盛りの間隔 */
 function niceStep(r, n) { const s = r / n, p = 10 ** Math.floor(Math.log10(s)), m = s / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
@@ -3028,7 +3080,7 @@ $('sectSvg').addEventListener('pointerleave', e => {
 new ResizeObserver(() => { if (CUT) drawSect(); }).observe($('sectSvg'));
 // 断面の欄の高さ(勾配の行の有無・折り返しで変わる)に合わせて、方位の印と標高の表示をその上に置く
 new ResizeObserver(() => { const h = $('sect').offsetHeight; if (h) $('p3d').style.setProperty('--sectH', (h + 22) + 'px'); }).observe($('sect'));
-$('bFlip').onclick = () => { if (CUT) { CUT.flip = !CUT.flip; updateCut(); } };
+$('bFlip').onclick = () => { if (CUT) { CUT.flip = !CUT.flip; updateCut(); saveState(); } };
 $('bCutOff').onclick = removeCut;
 $('bCut').onclick = () => setCutMode(false); // 断面の2点目を待っている間だけ出す
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && cutMode) setCutMode(false); });
@@ -3727,7 +3779,7 @@ function showInfo() {
   const rows = [
     ['範囲', G.M ? `囲んだ形　面積 約 ${area}（東西 ${km(ew)} × 南北 ${km(ns)} の中）` : `四角　東西 ${km(ew)} × 南北 ${km(ns)}（約 ${area}）`],
     ['位置', `北緯 ${fmt(B.S, 5)}〜${fmt(B.N, 5)}、東経 ${fmt(B.W, 5)}〜${fmt(B.E, 5)}`],
-    ['標高の細かさ', `約 ${fmt(G.mpp, 1)} m ごと（${fmt(G.GW)} × ${fmt(G.GH)} 点）`],
+    ['点の間隔', `約 ${fmt(G.mpp, 1)} m ごと（${fmt(G.GW)} × ${fmt(G.GH)} 点）`],
     ['使った標高', used || 'なし'],
     ['一番高い所', fmt(G.mx, 2) + ' m' + at(G.mxAt)],
     ['一番低い所', fmt(G.mn, 2) + ' m' + at(G.mnAt)],
@@ -3740,13 +3792,14 @@ function showInfo() {
   rows.forEach(([a, b]) => { const tr = tb.insertRow(), th = document.createElement('th'); th.textContent = a; tr.appendChild(th); const td = tr.insertCell(); td.textContent = b; if (a === '取れなかった') td.className = 'warn'; });
   // 大事な数字だけ札にして上に出す。残りは「詳しく」
   const top = [6, 1, 2, 3, 4, 5].filter(c => G.cnt[c]).sort((a, b) => G.cnt[b] - G.cnt[a])[0], src = top ? DN[top].replace(/^[^（]*（|）$/g, '') : '';
+  const NM = { 6: 1, 1: 5, 2: 5, 3: 5, 4: 10 }, fine = c => Math.max(NM[c] || 0, NM[c] && G.mpp < NM[c] * 1.3 ? 0 : G.mpp), low = Math.max(0, ...Object.keys(NM).filter(c => G.cnt[c] > tot * 0.005).map(fine)), top1 = top ? fine(top) : G.mpp, mt = v => fmt(v, v % 1 ? 1 : 0);
   const [av, au] = km2 < 1 ? [fmt(km2 * 100, 1), 'ha'] : [fmt(km2, 2), 'km²'];
   const tiles = [
     ['面積', av, au, G.M ? '囲んだ形' : `${km(ew)} × ${km(ns)}`],
     ['一番高い所', fmt(G.mx, 1), 'm', ''],
     ['一番低い所', fmt(G.mn, 1), 'm', ''],
     ['高低差', fmt(G.mx - G.mn, 1), 'm', ''],
-    ['標高の細かさ', fmt(G.mpp, 1), 'm ごと', src],
+    ['標高の細かさ', mt(top1), 'm ごと', src + (low > top1 ? `・一部 ${mt(low)}m` : '')],
     ['書き出しの点', fmt(G.mpp * G.E.s, 1), 'm ごと', `${fmt(G.E.nx)} × ${fmt(G.E.ny)} 点`],
   ];
   const box = $('infoTiles'); box.textContent = '';
@@ -4804,6 +4857,7 @@ async function loadTerrain() { return unpackTerrain(await IDB.get('terrain')); }
 /** ピン・道筋・流域・表示の設定・見ている向き */
 function stateNow() {
   return { pins: PINS.map(p => pinData(p)), route: !!(ROUTE && !ROUTE.err), start: START, savedId: CUR_SAVED,
+    cut: CUT ? { a: { lat: CUT.a.lat, lon: CUT.a.lng }, b: { lat: CUT.b.lat, lon: CUT.b.lng }, sign: CUT.sign, flip: !!CUT.flip } : null,
     basins: BASINS.map(b => ({ st: b.F.st, lat: py2lat(G.py0 + (b.cy + 0.5) * b.F.st, G.z), lon: px2lon(G.px0 + (b.cx + 0.5) * b.F.st, G.z) })),
     skin: $('skin').value, ex: +$('ex').value, cOn: $('cOn').checked, cInt: $('cInt').value,
     cam: cam && ctl ? { p: cam.position.toArray(), t: ctl.target.toArray() } : null };
@@ -4846,7 +4900,8 @@ function cleanState(st) {
   if (!st || typeof st !== 'object') return null;
   const arr = v => Array.isArray(v) ? v : [], n3 = v => Array.isArray(v) && v.length === 3 && v.every(isNum);
   const pins = arr(st.pins).filter(okLL).slice(0, 50).map((p, i) => pinData({ lat: p.lat, lon: p.lon, color: PIN_COLS.includes(p.color) ? p.color : PIN_COLS[i % PIN_COLS.length], name: pinText(p.name, 30), memo: pinText(p.memo, 200) }));
-  return { pins, start: okLL(st.start) ? { lat: st.start.lat, lon: st.start.lon } : null, route: !!st.route,
+  const c = st.cut, cut = c && okLL(c.a) && okLL(c.b) ? { a: { lat: c.a.lat, lon: c.a.lon }, b: { lat: c.b.lat, lon: c.b.lon }, sign: c.sign === -1 ? -1 : 1, flip: !!c.flip } : null;
+  return { pins, cut, start: okLL(st.start) ? { lat: st.start.lat, lon: st.start.lon } : null, route: !!st.route,
     basins: arr(st.basins).filter(okLL).slice(0, 50).map(b => ({ lat: b.lat, lon: b.lon })),
     skin: typeof st.skin === 'string' && /^\w+$/.test(st.skin) ? st.skin : null, ex: isNum(+st.ex) && st.ex !== '' && st.ex != null ? String(+st.ex) : null,
     cOn: st.cOn == null ? null : !!st.cOn, cInt: typeof st.cInt === 'string' ? st.cInt : null,
@@ -4874,6 +4929,7 @@ async function applyState(st) {
   if (st.cOn != null) $('cOn').checked = st.cOn; drawContours();
   for (const b of st.basins || []) addBasin(b.lat, b.lon, !b.st || b.st === waterFlow().st);
   if (st.cam && cam && ctl) { cam.position.fromArray(st.cam.p); ctl.target.fromArray(st.cam.t); ctl.update(); }
+  if (st.cut && setCut(L.latLng(st.cut.a.lat, st.cut.a.lon), L.latLng(st.cut.b.lat, st.cut.b.lon))) { CUT.sign = st.cut.sign; CUT.flip = st.cut.flip; updateCut(); }
   drawStart(); if (st.route && PINS.length) await routeRun();
 }
 async function restoreLast() {
@@ -4915,13 +4971,14 @@ async function saveCurrent(name, quiet) {
   } catch (err) { pinHint('保存できませんでした（このスマホの空きが足りない可能性があります）'); await savedLoad(); savedUI(); }
   finally { btn.disabled = !G; }
 }
-/** 今の地形に、まだ保存していないピン・出発・流域があるか */
+/** 今の地形(ページを開いた直後は、前回の続き)に、まだ保存していないピン・出発・流域・断面があるか */
 async function workDirty() {
-  if (!G) return false; const c = cleanState(stateNow()); let s = null;
-  if (CUR_SAVED) try { const r = await IDB.get('sv:' + CUR_SAVED); s = r && cleanState(r.state); } catch (x) {}
-  if (!s) return !!(c.pins.length || c.start || c.basins.length);
+  let c = null, s = null; try { c = cleanState(G ? stateNow() : await IDB.get('terrain') && await IDB.get('state')); } catch (x) {} if (!c) return false;
+  if (c.savedId) try { const r = await IDB.get('sv:' + c.savedId); s = r && cleanState(r.state); } catch (x) {}
+  if (!s) return !!(c.pins.length || c.start || c.basins.length || c.cut);
   const near = (a, b) => a === b || !!(a && b) && Math.hypot(a.lat - b.lat, a.lon - b.lon) < 2e-4; // 流域の出口は、開き直すと少し動くことがある
-  return JSON.stringify(c.pins) !== JSON.stringify(s.pins) || !near(c.start, s.start) || c.basins.length !== s.basins.length || c.basins.some((b, i) => !near(b, s.basins[i]));
+  return JSON.stringify(c.pins) !== JSON.stringify(s.pins) || !near(c.start, s.start) || c.basins.length !== s.basins.length || c.basins.some((b, i) => !near(b, s.basins[i]))
+    || !c.cut !== !s.cut || !!c.cut && (!near(c.cut.a, s.cut.a) || !near(c.cut.b, s.cut.b) || c.cut.flip !== s.cut.flip || c.cut.sign !== s.cut.sign);
 }
 const leaveOk = async name => !(await workDirty()) || confirm(`今の地形に、まだ保存していない変更（ピンや流域など）があります。\n保存しないで「${name}」を開きますか？`);
 async function openSaved(id) {
@@ -4968,6 +5025,7 @@ const r6 = v => Math.round(v * 1e6) / 1e6;
 /** 送る相手に渡す状態(保存先の印は外す) */
 const shareState = st => ({ pins: (st.pins || []).map(p => pinData(p, r6)), start: st.start ? { lat: r6(st.start.lat), lon: r6(st.start.lon) } : null,
   route: !!st.route, basins: (st.basins || []).map(b => ({ lat: r6(b.lat), lon: r6(b.lon) })), skin: st.skin, ex: st.ex, cOn: st.cOn, cInt: st.cInt,
+  cut: st.cut ? { a: { lat: r6(st.cut.a.lat), lon: r6(st.cut.a.lon) }, b: { lat: r6(st.cut.b.lat), lon: r6(st.cut.b.lon) }, sign: st.cut.sign, flip: st.cut.flip } : null,
   cam: st.cam ? { p: st.cam.p.map(v => Math.round(v * 10) / 10), t: st.cam.t.map(v => Math.round(v * 10) / 10) } : null });
 async function shareLink(id) {
   const e = SAVED.find(s => s.id === id), r = e && await IDB.get('sv:' + id).catch(() => null); if (!r) return; buzz(8);
@@ -4984,6 +5042,7 @@ async function openShared() {
   history.replaceState(null, '', location.pathname + location.search);
   if (!d || d.v !== 1 || !d.bb) { pinHint('リンクを読めませんでした'); return false; }
   if (!navigator.onLine) { showTab('map'); pinHint('送られてきた地形を作るには電波が要ります。電波のある所でリンクを開き直してください'); return true; }
+  if (!await leaveOk(typeof d.n === 'string' && d.n.slice(0, 60) || '送られてきた地形')) { const tell = () => pinHint('今の地形を保存してから、リンクをもう一度開いてください', 8000); if (G) { tell(); return true; } await restoreLast(); tell(); return true; }
   const b = L.latLngBounds([d.bb.S, d.bb.W], [d.bb.N, d.bb.E]); if (rect) rect.remove();
   rect = d.poly ? L.polygon(d.poly, LASSOST).addTo(map) : L.rectangle(b, SELST).addTo(map); mapFit(b); setBounds(b, d.poly);
   const st = cleanState(d.st) || cleanState({}); if (typeof d.n !== 'string') d.n = null; else d.n = d.n.slice(0, 60); restoring = true;
