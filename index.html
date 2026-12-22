@@ -69,7 +69,7 @@ nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;
 #phTop{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:3200;box-sizing:border-box;width:calc(100% - 20px);max-width:420px;background:#1f1f1f;color:#fff;border-radius:var(--r3);padding:14px 16px;text-align:center;line-height:1.4;pointer-events:none}#phTop[hidden]{display:none}
 #phTop b{display:block;font-size:20px;font-weight:700}#phTop span{display:block;font-size:13px;margin-top:4px}#phTop span:empty{display:none}#phTop i{font-style:normal;white-space:nowrap}
 #phMsg{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3100;width:max-content;max-width:calc(100% - 24px);background:#1f1f1ff0;color:#fff;border-radius:var(--r2);padding:10px 14px;font-size:14px;line-height:1.45;pointer-events:none}
-#dw{position:fixed;inset:0;z-index:2300;background:var(--panel);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));gap:8px}#dw[hidden],#dwPk[hidden],#dwRow[hidden]{display:none}
+#dw{position:fixed;inset:0;z-index:2300;background:var(--panel);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));gap:8px}#dw[hidden],#dwPk[hidden],#dwRow[hidden],#dwBar[hidden],#dwRow #dwSelR[hidden],#saPR[hidden]{display:none}
 #dw .hd{display:flex;align-items:center;gap:8px}#dw .hd b{flex:1;font-size:16px;font-weight:700}#dwS{font-size:14px;line-height:1.45;min-height:41px;margin:0}
 #dw .pn{flex:1;min-height:0;display:flex;gap:8px;flex-direction:column}#dw .pn>div{flex:1;min-height:0;position:relative;border-radius:var(--r2);overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--line)}#dw .pn>div:has(.on){box-shadow:0 0 0 3px #1f5fe0}#dwA,#dwB{position:absolute;inset:0;background:#e9e9e9}
 #dw .pn span.lb{position:absolute;right:8px;top:8px;z-index:500;background:#1f1f1fcc;color:#fff;border-radius:var(--rb);padding:3px 10px;font-size:12px;font-weight:600;pointer-events:none}#dwPh{position:absolute;right:8px;bottom:24px;z-index:500;font-size:13px;min-height:36px;padding:0 12px;background:var(--btn);box-shadow:var(--sh)}#dwPh[aria-pressed=true]{background:var(--pri);color:#fff}
@@ -428,7 +428,7 @@ td{font-variant-numeric:tabular-nums}
 }
 /* 幅のとても狭いスマホ: 選択欄の文字が切れないように広げる */
 @media (max-width:350px){
-  .opt #zone{flex-basis:100%;order:-1}.opt .ol{display:none}#phBg,#dwMd,#phSt{flex-grow:1.5!important}#phCard .rw>button{padding:0 8px;font-size:13px}#phCard .rw>button .ic{width:16px}.ctl.open>button:not(#bCtl) .ic{display:none}
+  .opt #zone{flex-basis:100%;order:-1}.opt .ol{display:none}#phBg{flex-grow:1.5!important}#phCard .rw>button{padding:0 8px;font-size:13px}#phCard .rw>button .ic{width:16px}.ctl.open>button:not(#bCtl) .ic{display:none}
   .ctl.open>label:has(#cOn){grid-column:span 2;padding:0;gap:4px}.ctl.open>label:has(#cInt){grid-column:span 4}
   /* グラフを出したまま点を選ぶ間も、道筋の欄をしまう(「やめる」の段が増えて、案内の場所がなくなるため) */
   #p3d.picking:is(.cut,.prof) #routeBox{display:none}
@@ -626,9 +626,9 @@ td{font-variant-numeric:tabular-nums}
       <div class="rw"><button id="bPhIn" type="button"><svg class="ic"><use href="#i-img"/></svg>写真を読み込む</button><button id="bDw" type="button"><svg class="ic"><use href="#i-open"/></svg>図面を入れる</button></div>
       <input type="file" id="fDw" accept="application/pdf,.pdf,image/*" hidden>
       <div id="dwRow" hidden>
-        <span class="ol">図面</span>
-        <div class="rw"><select id="dwSel" aria-label="使う図面"></select><select id="dwMd" aria-label="地図への出し方"><option value="mul">地図に重ねる</option><option value="only">図面だけ</option><option value="off">地図だけ</option></select></div>
-        <div class="rw"><button id="bDwA" type="button">合わせ直す</button><button id="bDwS" type="button">ほかの端末へ</button><button id="bDwD" type="button">消す</button></div>
+        <span class="ol" id="dwNm"></span>
+        <div class="rw" id="dwSelR"><select id="dwSel" aria-label="使う図面"></select></div>
+        <div class="rw"><button id="bDwA" type="button">合わせ直す</button><button id="bDwD" type="button">消す</button></div>
         <p class="note" id="dwIn"></p>
       </div>
       <p class="note" id="phNo0">撮るときは、3D の画面のカメラのボタンを押します。撮った写真はここに並びます。</p>
@@ -4655,7 +4655,7 @@ async function phTake(r, sid, get) {
   const mates = PH.list.filter(q => q.set === sid && q.id !== p.id); if (mates.some(q => q.no === p.no)) p.no = Math.max(...mates.map(q => q.no)) + 1; // 同じ番号がもうあれば、後ろの番号に
   await IDB.put('ph:' + p.id, buf); await phKeep(p); PH.list = PH.list.filter(q => q.id !== p.id).concat(p); return true;
 }
-$('bPhBk2').onclick = $('bDwS').onclick = e => phBusy(e.currentTarget, async () => { const k = await phBackup(); if (k && await phOut(k.name, k.parts, 'application/zip')) for (const p of k.a) { p.bk = k.now; await phKeep(p); } });
+$('bPhBk2').onclick = e => phBusy(e.currentTarget, async () => { const k = await phBackup(); if (k && await phOut(k.name, k.parts, 'application/zip')) for (const p of k.a) { p.bk = k.now; await phKeep(p); } });
 async function phRestore(f) {
   let J = null; const m = await zipRead(f).catch(() => null); try { J = JSON.parse(new TextDecoder().decode(await m.get('photos.json')())); } catch (e) {}
   if (!J || J.app !== 'chikei3d-photo' || !Array.isArray(J.list)) { phMsg('写真の控えのファイルではありません', 6000); return 0; }
@@ -5079,13 +5079,13 @@ $('dwOk').onclick = async () => {
 };
 $('bDw').onclick = () => { $('fDw').value = ''; $('fDw').click(); }; $('fDw').onchange = () => { const f = $('fDw').files[0]; if (f) dwImport(f); };
 $('dwSel').onchange = () => { dwSet().dw = $('dwSel').value; phSets().catch(() => {}); phUI(); dwShow(); };
-$('dwMd').onchange = () => { dwSet().dwm = $('dwMd').value; phSets().catch(() => {}); phUI(); dwShow(); };
 $('bDwA').onclick = async () => { const D = dwCur(); if (D) try { const b = await dwBlob(D), old = D.a; if (!(await dwAlign(D, b, IDB.get('dg:' + D.id)))) D.a = old; } catch (e) { phMsg('図面を読めませんでした'); } };
 async function dwDel(D) { PH.dws = PH.dws.filter(d => d !== D); try { await IDB.del('dm:' + D.id); await IDB.del('dw:' + D.id); await IDB.del('dg:' + D.id); await IDB.del('dp:' + D.id); } catch (e) {} }
 $('bDwD').onclick = async () => { const D = dwCur(); if (!D || !confirm(`図面「${D.name}」を消しますか？\n写真は消えません。`)) return; await dwDel(D); const s = dwSet(), l = dwList(); s.dw = l.length ? l[0].id : null; phSets().catch(() => {}); phUI(); dwShow(); };
 function dwUI() {
   const l = dwList(), D = dwCur(), o = $('phBg').querySelector('[value=dw]'); $('dwRow').hidden = !D; o.disabled = o.hidden = !D; if (!D && $('phBg').value === 'dw') $('phBg').value = 'map';
-  $('dwSel').replaceChildren(...l.map(d => { const e = document.createElement('option'); e.value = d.id; e.textContent = d.name; return e; })); if (D) { $('dwSel').value = D.id; $('dwMd').value = dwMode(); const I = dwInfo(D, dwT(D.a)); $('dwIn').textContent = I.s ? `合わせた縮尺 ${dwSc(I.s)}（${dwPaper(D)}）` : `図面の横幅 約 ${fmt(I.m * D.w, 0)}m`; }
+  $('dwSel').replaceChildren(...l.map(d => { const e = document.createElement('option'); e.value = d.id; e.textContent = d.name; return e; })); $('dwSelR').hidden = l.length < 2; if (D) { $('dwSel').value = D.id; $('dwNm').textContent = l.length < 2 ? `図面　${D.name}` : '図面'; // 1枚だけなら、選ぶ欄は出さない
+    const I = dwInfo(D, dwT(D.a)); $('dwIn').textContent = I.s ? `合わせた縮尺 ${dwSc(I.s)}（${dwPaper(D)}）` : `図面の横幅 約 ${fmt(I.m * D.w, 0)}m`; }
 }
 /** 図面を下地にした写真位置図: 図面の向きのまま、用紙いっぱいに */
 async function dwMapPage(a, size) {
