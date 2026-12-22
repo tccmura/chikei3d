@@ -79,6 +79,9 @@ nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;
 #dwPk{position:fixed;inset:0;z-index:2310;background:var(--panel);overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 12px 20px}#dwPk .hd{display:flex;align-items:center;margin-bottom:12px}#dwPk .hd b{flex:1}#dwPg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}#dwPg button{height:auto;min-height:80px;padding:8px;border-radius:var(--r2);display:flex;flex-direction:column;gap:6px;align-items:center}#dwPg canvas{max-width:100%;max-height:150px;background:#fff}
 #phGo{position:fixed;inset:0;z-index:3200;background:#0005;display:grid;place-items:center;padding:16px}#phGo>div{background:var(--panel);border-radius:var(--r3);padding:18px;width:min(340px,100%)}#phGo p{margin:4px 0 14px;font-size:13px;color:var(--sub);overflow-wrap:anywhere}#phGo .rw{display:flex;gap:8px;justify-content:flex-end}
 #phCard .rw{display:flex;gap:8px;margin-bottom:10px;align-items:center}#phCard .rw>button{flex:1}#phCard .rw>button.sm{flex:none;padding:0 14px}#phCard .rw select{flex:1;min-height:var(--h2);border:0;border-radius:var(--rb);background:var(--fill);color:var(--ink);padding:0 12px;font-size:14px}
+/* 写真一覧の様式: 出来上がりのイメージを押して選ぶ */
+#phLays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}#phLays button{display:block;height:auto;padding:8px 2px 6px;border-radius:var(--r2);background:var(--fill);font-size:12px;line-height:1.35;font-weight:400}
+#phPer{flex-grow:1.35!important}#phLays button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);font-weight:600}#phLays canvas{display:block;width:calc(100% - 10px);max-width:120px;margin:0 auto 6px;background:#fff;box-shadow:0 0 0 1px #0000001f}
 #phLk{background:var(--fill);border-radius:var(--r2);padding:8px 8px 8px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;line-height:1.45;margin-bottom:12px}#phLk[hidden]{display:none}#phLk span{flex:1 0 auto;max-width:100%}#phLk button{flex:none;margin-left:auto;background:#fff;font-size:13px}
 #phBk{background:#fff4e0;border-radius:var(--r2);padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;font-size:13px;margin-bottom:12px}#phBk[hidden]{display:none}#phBk span{flex:1;color:#7a4300}#phBk button{flex:none;font-size:13px}
 #phGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-bottom:12px}.pt button{position:relative;display:block;width:100%;aspect-ratio:1;min-height:0;padding:0;border-radius:var(--r2);overflow:hidden}.pt img{width:100%;height:100%;object-fit:cover;display:block}
@@ -635,8 +638,9 @@ td{font-variant-numeric:tabular-nums}
         <span class="ol">写真位置図（PDF）</span>
         <div class="rw"><select id="phBg" aria-label="下地"><option value="map">地図</option><option value="photo">航空写真</option><option value="cont">等高線</option><option value="dw" disabled hidden>図面</option></select><select id="phSize" aria-label="用紙"><option>A4</option><option>A3</option></select><button id="bPhMap" type="button">作る</button></div>
         <span class="ol">写真一覧（PDF）</span>
-        <div class="rw"><select id="phSt" aria-label="様式"><option value="A">表の様式</option><option value="B">写真を大きく</option><option value="C">位置の地図つき</option></select><select id="phSd" aria-label="写真の置き場所"><option value="L">写真を左</option><option value="R">写真を右</option></select></div>
-        <div class="rw"><select id="phPer" aria-label="1ページの枚数"><option value="1">1ページに 1枚</option><option value="2">1ページに 2枚</option><option value="3" selected>1ページに 3枚</option><option value="4">1ページに 4枚</option><option value="6">1ページに 6枚</option><option value="8">1ページに 8枚</option></select><button id="bPhList" type="button">作る</button></div>
+        <div id="phLays" role="group" aria-label="様式"></div><select id="phSt" hidden><option value="A">表の様式</option><option value="B">写真を大きく</option><option value="C">地図つき</option></select>
+        <div class="rw"><select id="phPer" aria-label="1ページの枚数"><option value="1">1ページに 1枚</option><option value="2">1ページに 2枚</option><option value="3" selected>1ページに 3枚</option><option value="4">1ページに 4枚</option><option value="6">1ページに 6枚</option><option value="8">1ページに 8枚</option></select><select id="phSd" aria-label="写真の置き場所"><option value="L">写真を左</option><option value="R">写真を右</option></select></div>
+        <div class="rw"><button id="bPhList" type="button">一覧を作る</button></div>
         <p class="note">番号と矢印の DXF は「情報・書き出し」から出せます。</p>
         <div class="chk"><label><input type="checkbox" id="cPhS" checked> 地図と 3D に番号を出す</label></div>
         <div class="rw"><button id="bPhBk2" type="button">控えを保存</button><button id="phDelAll" type="button">この現場の写真を消す</button></div>
@@ -4656,10 +4660,40 @@ async function phListPages(a, per, st = 'A', right = false) {
   }
   for (const t of tiles.values()) { const m = await t; if (m && m.close) m.close(); } phListPages.miss = miss; return pages;
 }
+/** 様式のイメージ(A4 の1ページ目)。置き方の数字は phListPages と同じ PH_LAY から取る */
+function phLayPic(cv, st, per, right) {
+  const K = 2.4; cv.width = 210 * K; cv.height = 297 * K; const g = cv.getContext('2d'); g.scale(K, K);
+  const [co, ph, th, z] = PH_LAY[st][per], side = per === 3 && st !== 'B', sw = st === 'A' ? 72 : 68, pw = side ? 180 - sw : co === 1 ? 180 : 88.5;
+  const box = (x, y, w, h, c) => { if (c) { g.fillStyle = c; g.fillRect(x, y, w, h); } g.strokeStyle = '#8a8a8a'; g.lineWidth = 0.9; g.strokeRect(x, y, w, h); }, bar = (x, y, w, h = 2.6, c = '#b4b4b4') => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const no = (x, y, n) => { const R = 4.2 * z; g.beginPath(); g.arc(x, y, R, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = PH_RED; g.lineWidth = 1.2; g.stroke(); g.fillStyle = PH_RED; g.textAlign = 'center'; g.textBaseline = 'middle'; phFont(g, R * 1.3, true); g.fillText(String(n), x, y + 0.2); };
+  const pic = (x, y, w, h) => { const W = Math.min(w, h * 4 / 3), H = W * 3 / 4; x += (w - W) / 2; y += (h - H) / 2; g.save(); g.beginPath(); g.rect(x, y, W, H); g.clip(); bar(x, y, W, H, '#dfe5ea'); // 写真(山の絵)
+    g.fillStyle = '#9fb09d'; g.beginPath(); g.moveTo(x, y + H); g.lineTo(x, y + H * 0.62); g.lineTo(x + W * 0.32, y + H * 0.28); g.lineTo(x + W * 0.58, y + H * 0.66); g.lineTo(x + W * 0.78, y + H * 0.45); g.lineTo(x + W, y + H * 0.7); g.lineTo(x + W, y + H); g.fill(); g.restore(); };
+  const lines = (x, y, w, h) => { const s = 5.4 * z; for (let i = 0; i < 3 && (i + 1) * s <= h; i++) bar(x, y + i * s, w * [0.92, 0.8, 0.5][i], 2.4 * z); };
+  const map = (x, y, w, h) => { box(x, y, w, h, '#f1efe6'); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.strokeStyle = '#c9a97a'; g.lineWidth = 0.8; for (let i = 1; i < 6; i++) { g.beginPath(); g.ellipse(x + w * 0.3, y + h * 0.25, w * 0.17 * i, h * 0.2 * i, 0.4, 0, 7); g.stroke(); } g.restore(); }; // 位置の地図(等高線の絵)
+  const rows = per / co, hB = Math.min(pw * 3 / 4, ph), gB = rows > 1 ? Math.min(12, (261 - rows * (hB + th)) / (rows - 1)) : 0; // 写真を大きく: 4:3 の写真を上から詰めた時の高さと間
+  bar(15, 13, 62, 4.4, '#6b6b6b');
+  for (let i = 0; i < per; i++) {
+    const row = Math.floor(i / co), x0 = 15 + (i % co) * 91.5, pH = st === 'B' ? hB : ph, by = 22 + row * (st === 'B' ? hB + th + gB : (side ? ph : ph + th) + 3), bx = side && right ? x0 + sw : x0, tx = side && !right ? x0 + pw : x0, ty = side ? by : by + pH, tw = side ? sw : pw;
+    if (st !== 'B') box(bx, by, pw, ph, '#f4f4f4'); pic(bx + 1, by + 1, pw - 2, pH - 2);
+    if (st === 'A') {
+      if (side) { for (let q = 0; q < 4; q++) { const y = ty + q * 9, h = q < 3 ? 9 : th - 27; box(tx, y, 20, h, '#e4e4e4'); box(tx + 20, y, tw - 20, h, '#fff'); if (q < 3) bar(tx + 24, y + 3.2, q ? 26 : 8); } lines(tx + 24, ty + 32, tw - 30, th - 34); }
+      else { const r = 6.6 * z, u = tw / 88.5, W = [11, 9, 13, 24.5, 13, 18].map(v => v * u); let x = tx; W.forEach((w, q) => { box(x, ty, w, r, q % 2 ? '#fff' : '#e4e4e4'); if (q % 2) bar(x + w * 0.2, ty + r / 2 - 1.2, w * 0.6, 2.4); x += w; }); box(tx, ty + r, W[0], th - r, '#e4e4e4'); box(tx + W[0], ty + r, tw - W[0], th - r, '#fff'); lines(tx + W[0] + 3, ty + r + 3, tw - W[0] - 8, th - r - 3); }
+    } else if (st === 'B') { no(tx + 4.4 * z, ty + 1 + 4.2 * z, i + 1); bar(tx + 11 * z, ty + 4 * z, tw * 0.4, 2.4 * z); bar(tx + tw * 0.76, ty + 4 * z, tw * 0.24, 2.4 * z, '#d0d0d0'); }
+    else {
+      const mw = side ? tw : Math.min(tw * 0.5, th * 1.3), mh = side ? 46 : th, qx = side ? tx : tx + mw, qy = side ? ty + mh : ty, qw = side ? tw : tw - mw, qh = side ? th - mh : th;
+      map(tx, ty, mw, mh); no(tx + mw / 2, ty + mh / 2, i + 1); box(qx, qy, qw, qh, '#fff'); no(qx + 3 + 4.2 * z, qy + 3 + 4.2 * z, i + 1); bar(qx + 13 * z, qy + 3.4 * z, Math.min(24 * z, qw - 15 * z), 2.2 * z); bar(qx + 13 * z, qy + 7.4 * z, Math.min(18 * z, qw - 15 * z), 2.2 * z); lines(qx + 4, qy + 15 * z, qw - 8, qh - 15 * z);
+    }
+  }
+}
 /** 様式・枚数・左右の欄。選んだ物を覚えておく */
 function phListUI(e) {
   const st = $('phSt').value, per = $('phPer'); for (const o of per.options) o.disabled = o.hidden = !PH_LAY[st][o.value]; if (per.selectedOptions[0].disabled) per.value = '4';
-  $('phSd').hidden = per.value !== '3' || st === 'B'; if (e) store.set('phList', [st, per.value, $('phSd').value]);
+  $('phSd').hidden = per.value !== '3' || st === 'B'; const box = $('phLays');
+  for (const o of $('phSt').options) { // どの様式も、いまの枚数で見せる。その枚数がない様式は、選んだ時と同じ4枚で
+    let b = box.querySelector(`[data-v=${o.value}]`); if (!b) { b = document.createElement('button'); b.type = 'button'; b.dataset.v = o.value; b.append(document.createElement('canvas'), o.textContent); b.onclick = () => { buzz(6); $('phSt').value = o.value; phListUI(true); }; box.appendChild(b); }
+    b.setAttribute('aria-pressed', String(o.value === st)); phLayPic(b.firstChild, o.value, PH_LAY[o.value][per.value] ? +per.value : 4, $('phSd').value === 'R');
+  }
+  if (e) store.set('phList', [st, per.value, $('phSd').value]);
 }
 { const v = store.get('phList', null); if (Array.isArray(v) && PH_LAY[v[0]] && PH_LAY[v[0]][v[1]]) { $('phSt').value = v[0]; $('phPer').value = v[1]; $('phSd').value = v[2] === 'R' ? 'R' : 'L'; } phListUI(); for (const i of ['phSt', 'phPer', 'phSd']) $(i).onchange = phListUI; }
 /** 写真位置図: 真北が上。縮尺は紙の上でそのとおりになる */
