@@ -1195,9 +1195,37 @@ async function buildRun() {
   if (!some()) throw fails ? noNet() : new Error('この範囲には標高のデータがありません（海など）' + keep);
   const D = { z, px0, py0, GW, GH, H, SRC, M, poly: P.poly, bb: { N: P.N, S: P.S, W: P.W, E: P.E }, fails };
   stopChk(); $('progX').hidden = true;
-  CUR_SAVED = null; await finishBuild(D); savedUI();
-  if (fails) pinHint(`標高のタイルを ${fails} 枚取れませんでした。その所は粗い標高か空白です。電波のよい所で作り直してください`, 10000);
+  const old = restoring ? null : workNow(); // 送られてきたリンクを開く時は、中の物を後で入れる
+  CUR_SAVED = null; await finishBuild(D); savedUI(); const told = workBack(old);
+  const say = [fails ? `標高のタイルを ${fails} 枚取れませんでした。その所は粗い標高か空白です。電波のよい所で作り直してください` : '', ...told].filter(Boolean); if (say.length) pinHint(say.join('。'), 10000);
   saveTerrain(D); // 次に開いたときに戻せるよう、端末に残す
+}
+/** 作り直す前の、ピンの数・出発・流域・断面・道筋 */
+const workNow = () => G ? { pins: PINS.length, start: START, route: routeWant, z: G.z, px0: G.px0, py0: G.py0,
+  basins: BASINS.map(b => ({ no: b.no, color: b.color, area: b.area, out: b.out, st: b.F.st, lat: py2lat(G.py0 + (b.cy + 0.5) * b.F.st, G.z), lon: px2lon(G.px0 + (b.cx + 0.5) * b.F.st, G.z) })),
+  cut: CUT ? { a: CUT.a, b: CUT.b, flip: CUT.flip, sign: CUT.sign } : null } : null;
+/** 升の並びが変わった時の、元と同じ流域の出口。範囲の中に収まっていた流域は、近く(10m)で集まる面積が元に一番近い升(一番集まる所へ寄せると、下流の別の沢になる)。
+    外へ続いていた流域は、上流が増えるので、押した時と同じく近く(15m)で一番集まる升 */
+function basinSame(q) {
+  const F = waterFlow(), { W, Hh, st, d } = F, cx = Math.floor((lon2px(q.lon, G.z) - G.px0) / st), cy = Math.floor((lat2py(q.lat, G.z) - G.py0) / st), R = Math.max(q.out ? 2 : 3, Math.ceil((q.out ? 15 : 10) / d)); let best = Infinity, at = [cx, cy];
+  for (let y = Math.max(0, cy - R); y <= Math.min(Hh - 1, cy + R); y++) for (let x = Math.max(0, cx - R); x <= Math.min(W - 1, cx + R); x++) {
+    const k = y * W + x, far = Math.hypot(x - cx, y - cy); if (!F.ok[k] || far > R) continue; const v = q.out ? -F.acc[k] : Math.abs(Math.log(F.acc[k] / q.area)) + far / R * 0.1; if (v < best) { best = v; at = [x, y]; } }
+  return [py2lat(G.py0 + (at[1] + 0.5) * st, G.z), px2lon(G.px0 + (at[0] + 0.5) * st, G.z)];
+}
+/** 作り直した地形に、流域・断面・道筋を同じ場所で出し直す。知らせる文を返す(ピンと出発は finishBuild が外す) */
+function workBack(o) {
+  if (!o || !G) return []; const lost = [], chg = [], dup = [], np = o.pins - PINS.length;
+  if (np > 0) lost.push(`ピン${np}本`); if (o.start && !START) lost.push('出発');
+  if (o.basins.length) {
+    let gone = 0; for (const q of o.basins) { if (!pinInModel(q.lat, q.lon)) { gone++; continue; }
+      const st = waterFlow().st, same = o.z === G.z && q.st === st && (o.px0 - G.px0) % st === 0 && (o.py0 - G.py0) % st === 0; // 升の並びが同じなら、出口をそのまま使う
+      const [la, lo] = same ? [q.lat, q.lon] : basinSame(q), b = basinFor(la, lo, true); if (!b) gone++; else if (BASINS.some(x => x.c === b.c)) dup.push(q.no); else { b.no = q.no; b.color = q.color; BASINS.push(b); if (!b.out && (b.area < q.area * 0.8 || !q.out && b.area > q.area * 1.25)) chg.push(b.no); } }
+    drawBasins(); basinList(); if (gone) lost.push(`流域${gone}か所`);
+  }
+  if (o.cut) { const { a, b, flip, sign } = o.cut; let on = false; for (let k = 0; k <= 40 && !on; k++) on = !!pinInModel(a.lat + (b.lat - a.lat) * k / 40, a.lng + (b.lng - a.lng) * k / 40); // 引いた線が範囲にかかる時だけ
+    if (on && setCut(a, b)) { CUT.sign = sign; CUT.flip = flip; updateCut(); } else lost.push('断面'); }
+  if (o.route) { if (PINS.length + (START || hereLL && pinInModel(hereLL.lat, hereLL.lon) ? 1 : 0) > 1) routeRun(); else lost.push('道筋'); }
+  return [lost.length ? `作った範囲の外になったので、${lost.join('・')}を外しました` : '', dup.length ? `流域${dup.join('・')}は、ほかの流域と同じ所になったので外しました` : '', chg.length ? `流域${chg.join('・')}の面積が大きく変わりました。出口の場所を確かめてください` : ''];
 }
 /** 標高の格子から 3D を組み立てる(作ったときと、保存から戻すとき) */
 async function finishBuild(D, restored) {
@@ -4037,12 +4065,18 @@ function camClose() {
 }
 document.addEventListener('visibilitychange', async () => { const C = PH.cam; if (!C || document.hidden || !C.stream.getTracks().some(t => t.readyState === 'ended' || t.muted)) return; // ほかのアプリから戻って映像が止まっていたら開き直す
   try { C.stream.getTracks().forEach(t => t.stop()); C.stream = await camStream(); $('camV').srcObject = C.stream; $('camV').play().catch(() => {}); } catch (e) { camClose(); } });
+/** 撮った写真に、位置と向きが入ったかを伝える(足りない物があれば、選ぶボタンを目立たせる) */
+function camSaid(p) {
+  const pos = phHas(p), dir = isNum(p.az);
+  $('camS2').textContent = pos && dir ? '位置と向きを記録' : pos ? '向きがまだです' : '位置がまだです';
+  $('camPl').textContent = pos && dir ? '位置を直す' : pos ? '向きを選ぶ' : '位置を選ぶ'; $('camPl').classList.toggle('pri', !(pos && dir));
+}
 async function camShoot() {
   const C = PH.cam, v = $('camV'); if (!C || C.busy || !v.videoWidth) return; C.busy = true; camInfo(); buzz(20);
   const g = camFix(), ok = g && g.acc <= PH_ACC, m = { az: C.az == null ? null : Math.round(C.az * 10) / 10, azSrc: C.az == null ? null : 'sensor' };
   if (ok) Object.assign(m, { lat: g.lat, lon: g.lon, acc: Math.round(g.acc), src: 'gps' }); else if (g) m.near = { lat: g.lat, lon: g.lon };
   const fl = $('camFl'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
-  try { const p = await phAdd(v, v.videoWidth, v.videoHeight, m, camRot(C)); C.last = p; (C.shot = C.shot || []).push(p); $('camNew').hidden = false; $('camTh').src = p.th; $('camT').textContent = `${p.no}番を撮りました`; $('camS2').textContent = ok ? '位置と向きを記録' : '位置がまだです'; $('camPl').textContent = ok ? '位置を直す' : '位置を選ぶ'; $('camPl').classList.toggle('pri', !ok); } catch (e) {}
+  try { const p = await phAdd(v, v.videoWidth, v.videoHeight, m, camRot(C)); C.last = p; (C.shot = C.shot || []).push(p); $('camNew').hidden = false; $('camTh').src = p.th; $('camT').textContent = `${p.no}番を撮りました`; camSaid(p); } catch (e) {}
   C.busy = false;
 }
 /** 撮り終えたら: 位置のない写真を順に選んでもらい、元の画面に番号を出す */
@@ -4057,7 +4091,7 @@ function camDone() {
   }; next();
 }
 $('bCam3').onclick = camOpen; $('camX').onclick = camDone; $('camS').onclick = camShoot;
-$('camPl').onclick = () => { const p = PH.cam.last; $('cam').hidden = true; phPlace(p, () => { if (PH.cam) { $('cam').hidden = false; $('camV').play().catch(() => {}); $('camS2').textContent = phHas(p) ? '位置と向きを記録' : '位置がまだです'; $('camPl').textContent = phHas(p) ? '位置を直す' : '位置を選ぶ'; $('camPl').classList.toggle('pri', !phHas(p)); } }); };
+$('camPl').onclick = () => { const p = PH.cam.last; $('cam').hidden = true; phPlace(p, () => { if (PH.cam) { $('cam').hidden = false; $('camV').play().catch(() => {}); camSaid(p); } }); };
 $('camMe').onclick = () => phOpen(PH.cam.last, true);
 
 /* ---- 位置と向きを選ぶ: 押した所が立つ所、印の近くからなぞると向き。地図でも 3D でも ---- */
@@ -4875,10 +4909,21 @@ async function saveCurrent(name, quiet) {
     await IDB.put('sv:' + id, { terrain: await packTerrain(curD()), state: st });
     e.at = Date.now(); await IDB.put('savedList', SAVED); saveStateNow(); savedUI(id);
     if (!quiet) pinHint('保存しました');
-    if (e.name === '名前を付けています…') { const n = await placeName(G.midLat, G.midLon); e.name = n ? n + '付近' : '地形 ' + fmtDate(e.at); await IDB.put('savedList', SAVED); savedUI(); }
+    if (e.name === '名前を付けています…') { const n = await placeName(G.midLat, G.midLon);
+      if (e.name === '名前を付けています…') { e.name = n ? n + '付近' : '地形 ' + fmtDate(e.at); await IDB.put('savedList', SAVED); // 待っている間に自分で付けた名前は変えない
+        const f = document.activeElement; if (!(f && f.dataset.sv === id)) savedUI(); } } // 名前を書いている途中なら、欄を作り直さない
   } catch (err) { pinHint('保存できませんでした（このスマホの空きが足りない可能性があります）'); await savedLoad(); savedUI(); }
   finally { btn.disabled = !G; }
 }
+/** 今の地形に、まだ保存していないピン・出発・流域があるか */
+async function workDirty() {
+  if (!G) return false; const c = cleanState(stateNow()); let s = null;
+  if (CUR_SAVED) try { const r = await IDB.get('sv:' + CUR_SAVED); s = r && cleanState(r.state); } catch (x) {}
+  if (!s) return !!(c.pins.length || c.start || c.basins.length);
+  const near = (a, b) => a === b || !!(a && b) && Math.hypot(a.lat - b.lat, a.lon - b.lon) < 2e-4; // 流域の出口は、開き直すと少し動くことがある
+  return JSON.stringify(c.pins) !== JSON.stringify(s.pins) || !near(c.start, s.start) || c.basins.length !== s.basins.length || c.basins.some((b, i) => !near(b, s.basins[i]));
+}
+const leaveOk = async name => !(await workDirty()) || confirm(`今の地形に、まだ保存していない変更（ピンや流域など）があります。\n保存しないで「${name}」を開きますか？`);
 async function openSaved(id) {
   const e = SAVED.find(s => s.id === id); if (!e) return; buzz(8);
   let r = null; try { r = await IDB.get('sv:' + id); } catch (x) {}
@@ -4898,12 +4943,13 @@ function savedUI(flash) {
   for (const e of SAVED) {
     const row = document.createElement('div'); row.className = 'si' + (e.id === CUR_SAVED ? ' now' : '');
     const tx = document.createElement('div'); tx.className = 'tx';
-    const nm = document.createElement('input'); nm.value = e.name; nm.setAttribute('aria-label', '名前'); nm.enterKeyHint = 'done';
+    const nm = document.createElement('input'); nm.value = e.name; nm.setAttribute('aria-label', '名前'); nm.enterKeyHint = 'done'; nm.dataset.sv = e.id;
     nm.onchange = async () => { e.name = nm.value.trim() || e.name; nm.value = e.name; try { await IDB.put('savedList', SAVED); } catch (x) {} };
+    nm.onblur = () => { nm.value = e.name; };
     nm.onkeydown = ev => { if (ev.key === 'Enter') nm.blur(); };
     const sm = document.createElement('small'); sm.textContent = `${fmtDate(e.at)}・${e.size}${e.id === CUR_SAVED ? '・開いています' : ''}`;
     tx.append(nm, sm); row.appendChild(tx);
-    if (e.id !== CUR_SAVED) { const o = document.createElement('button'); o.textContent = '開く'; o.onclick = () => openSaved(e.id); row.appendChild(o); }
+    if (e.id !== CUR_SAVED) { const o = document.createElement('button'); o.textContent = '開く'; o.onclick = async () => { if (await leaveOk(e.name)) openSaved(e.id); }; row.appendChild(o); }
     const s = document.createElement('button'); s.textContent = '送る'; s.setAttribute('aria-expanded', String(shareOpen === e.id)); s.onclick = () => { buzz(6); shareOpen = shareOpen === e.id ? null : e.id; savedUI(); }; row.appendChild(s);
     const x = document.createElement('button'); x.className = 'bx'; x.title = '消す'; x.setAttribute('aria-label', '消す'); x.innerHTML = '<svg class="ic"><use href="#i-x"/></svg>'; x.onclick = () => deleteSaved(e.id); row.appendChild(x);
     box.appendChild(row);
@@ -4970,6 +5016,7 @@ async function openFile(f) {
     const T = Object.assign({}, hd.meta); for (const [k, [o, l]] of Object.entries(hd.at)) T[k] = buf.slice(base + o, base + o + l);
     if (!await unpackTerrain(T)) throw 0;
     const id = 't' + Date.now().toString(36), e = { id, name: String(typeof hd.name === 'string' && hd.name ? hd.name : f.name.replace(/\.chikei$/, '')).slice(0, 60), at: Date.now(), size: typeof hd.size === 'string' ? hd.size.slice(0, 40) : sizeOf(T.bb), mpp: isNum(hd.mpp) ? hd.mpp : null };
+    if (!await leaveOk(e.name)) return;
     await IDB.put('sv:' + id, { terrain: T, state: cleanState(hd.state) || cleanState({}) }); SAVED.unshift(e); await IDB.put('savedList', SAVED);
     let nd = 0; if (hd.dw && Array.isArray(hd.dw.list) && hd.dw.set) try { // 一緒に送られてきた図面
       const L0 = hd.dw.list.filter(d => d && Array.isArray(d.pos) && d.pos.length === 2 && d.pos.every(isNum)); if (L0.length) { const sid = phSetOf(hd.dw.set); for (const d of L0) { await dwTake(d, sid, async () => buf.slice(base + d.pos[0], base + d.pos[0] + d.pos[1])); if (PH.dws.some(q => q.id === d.id)) nd++; }
