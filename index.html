@@ -390,7 +390,7 @@ td{font-variant-numeric:tabular-nums}
   nav.tabs button{flex:1 1 auto!important;padding:0 8px!important}
   body[data-tab=view] #phMsg{bottom:auto;top:calc(172px + env(safe-area-inset-top))}
   /* 開いた「表示」: 列をそろえた6列の升目 */
-  .ctl.open{display:grid;grid-template-columns:repeat(6,1fr);width:calc(100% - 20px)}
+  .ctl.open{display:grid;grid-template-columns:repeat(6,1fr);width:calc(100% - 20px);overflow:auto;overscroll-behavior:contain}
   .ctl.open>*{grid-column:span 2}.ctl.open>:is(#bCtl,#bUndo,label){grid-column:span 3}.ctl.open>:is(.seg,label:has(#ex)){grid-column:1/-1}
   .ctl.open:has(#bUndo[hidden]) #bCtl{grid-column:1/-1}
   .ctl.open:has(#bDry:not([hidden]))>:is(#bFit,#bRain,#bShot,#bDry){grid-column:span 3}
@@ -447,7 +447,7 @@ td{font-variant-numeric:tabular-nums}
   #tapMenu{display:grid;grid-template-columns:auto auto;max-width:400px}#tapMenu>:not(button){grid-column:1/-1}
   body[data-tab=view] #phMsg{top:calc(62px + env(safe-area-inset-top))}
 }
-@media (min-width:560px) and (max-width:999px) and (max-height:359px){#p3d.cut:not(.prof) #routeBox{display:none}#p3d:has(.ctl.open) #hypLeg{display:none}}
+@media (min-width:560px) and (max-width:999px) and (max-height:359px){#p3d.cut:not(.prof) #routeBox{display:none}#p3d:has(.ctl.open) :is(#hypLeg,#routeBox){display:none}}
 </style>
 </head>
 <body data-tab="map">
@@ -3479,6 +3479,13 @@ const LANDQ = matchMedia('(min-width:560px) and (max-width:999px) and (max-heigh
 const topAt = x => Math.max(0, ...[$('ctl'), $('routeBox')].map(e => e.hidden || !e.offsetHeight || e.offsetLeft + e.offsetWidth <= x ? 0 : e.offsetTop + e.offsetHeight));
 /** 下に出ているグラフ(断面・縦断図)の上の端までの高さ */
 const graphH = () => { const c = $('p3d').classList, g = c.contains('prof') ? $('prof') : c.contains('cut') ? $('sect') : null; return g ? g.offsetHeight + 22 : 12; };
+/** 下に出ている案内の分の高さ */
+const hintH = () => { const h = $('cutHint').offsetHeight; return h ? h + 8 : 0; };
+/** スマホの縦で開いた「表示」が、グラフや案内に届く時は、そこまでの高さにして、残りは欄の中で動かす */
+function ctlFit() {
+  const c = $('ctl'), p = $('p3d'); if (!p.clientHeight) return;
+  const h = p.clientHeight - graphH() - hintH() - c.offsetTop, on = c.classList.contains('open') && innerWidth < 900 && !LANDQ.matches && c.scrollHeight > h; c.style.maxHeight = on ? Math.max(62, h) + 'px' : '';
+}
 /** 右のボタン(カメラ・AR・方位)が上の欄に重ならないようにする */
 function toolFit() {
   const p = $('p3d'); if (!p.clientHeight) return; const room = p.clientHeight - graphH() - topAt(p.clientWidth - 66) - 4, ar = !$('bAR').hidden;
@@ -3487,9 +3494,12 @@ function toolFit() {
 /** 流域の一覧の場所: ふつうは右のボタンの上。上の欄との間に入りきらない時は、ボタンの左へ移して長く取り、それでも足りない分は一覧の中で動かす */
 function basinFit() {
   const box = $('basinBox'), p = $('p3d'), st = box.style, off = o => { p.classList.toggle('legOff', !!o); };
-  if (box.hidden || !p.clientHeight || LANDQ.matches) { st.right = st.bottom = st.maxHeight = st.visibility = ''; box.classList.remove('side'); off(); return; }
+  st.top = ''; if (box.hidden || !p.clientHeight || LANDQ.matches) {
+    st.right = st.bottom = st.maxHeight = st.visibility = ''; box.classList.remove('side'); off(); if (box.hidden || !p.clientHeight || !$('ctl').classList.contains('open')) return;
+    const top = $('ctl').offsetTop + $('ctl').offsetHeight + 8, h = p.clientHeight - top - 12 - hintH(); st.top = top + 'px'; st.maxHeight = Math.max(0, h) + 'px'; st.visibility = h < 40 ? 'hidden' : ''; off(h >= 40); return; // 横向きで「表示」を開いている間は、その下へ
+  }
   const H = p.clientHeight, W = p.clientWidth, need = box.scrollHeight, left = r => W - r - box.offsetWidth, tp = x => Math.max(2, topAt(x)) + 8;
-  const base = graphH(), hint = $('cutHint').offsetHeight, up = hint ? hint + 8 : 0, low = base === 12 && innerWidth >= 900 ? 112 : Math.max(70, up); // low = 下に出る案内と標高の欄の分。up = いま出ている案内の分
+  const base = graphH(), up = hintH(), low = base === 12 && innerWidth >= 900 ? 112 : Math.max(70, up); // low = 下に出る案内と標高の欄の分。up = いま出ている案内の分
   let b = base + 192, top = tp(left(12)), side = H - top - b < need; if (side) { top = tp(left(78)); b = base + (H - top - base - low >= Math.min(need, 110) ? low : up); }
   const h = H - top - b; st.right = side ? '78px' : ''; st.bottom = b + 'px'; st.maxHeight = Math.max(0, h) + 'px'; st.visibility = h < 40 ? 'hidden' : ''; box.classList.toggle('side', side); off(side && left(78) < 77);
 }
@@ -3502,7 +3512,7 @@ function legFit() {
   st.bottom = base + 'px'; st.height = h + 'px'; p.style.setProperty('--legR', g.offsetLeft + g.offsetWidth + 8 + 'px'); set(true, false);
   if ($('cutHint').offsetHeight > room - base) set(false, true); // 長い案内が上の欄に届く間は、見本を隠して案内を広く取る
 }
-{ const o = new ResizeObserver(() => { toolFit(); legFit(); basinFit(); }); for (const id of ['p3d', 'ctl', 'routeBox', 'basinBox', 'sect', 'prof', 'compass', 'hypLeg', 'cutHint']) o.observe($(id)); }
+{ const o = new ResizeObserver(() => { ctlFit(); toolFit(); legFit(); basinFit(); }); for (const id of ['p3d', 'ctl', 'routeBox', 'basinBox', 'sect', 'prof', 'compass', 'hypLeg', 'cutHint']) o.observe($(id)); }
 function basinList() {
   const box = $('basinBox'), y = box.scrollTop, n0 = box.querySelectorAll('.brow').length; box.textContent = '';
   box.hidden = !BASINS.length;
