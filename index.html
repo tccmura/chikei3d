@@ -185,6 +185,7 @@ nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;
 #p3d:is(.cut,.prof) #basinBox{bottom:calc(var(--sectH,194px) + 192px)}
 #basinBox .brow{display:flex;align-items:center;gap:7px}#basinBox .brow .bx{margin-left:auto}
 #basinBox .all{position:sticky;bottom:0;box-shadow:0 0 0 4px var(--panel);display:block;width:calc(100% + 6px);margin:3px 0 3px -6px;min-height:var(--h1);font-size:13px}
+#basinBox .sumb{display:flex;align-items:center;gap:4px;min-height:var(--h1);padding:0 6px 0 0;font-size:14px;background:none}#basinBox .sumb[aria-expanded=true] .ic{transform:rotate(180deg)}
 #basinBox .bdot{width:10px;height:10px;border-radius:50%;flex:none}#basinBox small{display:block;font-size:12px}
 
 #p3d.picking canvas{cursor:crosshair}
@@ -198,7 +199,7 @@ nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;
 #p3d:is(.cut,.prof) #hypLeg{bottom:calc(var(--sectH,194px) + 66px)}#p3d:is(.cut,.prof) #cutHint{bottom:var(--sectH,194px)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #hits{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:1200;background:var(--panel);border-radius:var(--r3);box-shadow:0 0 0 1px #0000000d,0 10px 30px #00000033;padding:6px;display:none}
-#hits button{display:block;width:100%;text-align:left;border-radius:var(--rb);white-space:normal;background:none;padding:10px 12px}#hits button:is(:hover,:active){background:var(--fill)}
+#hits button{display:block;width:100%;text-align:left;border-radius:var(--rb);white-space:normal;background:none;padding:10px 12px}#hits small{font-size:12px;color:var(--sub);margin-left:8px}#hits button:is(:hover,:active){background:var(--fill)}
 nav.tabs{display:none}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:minmax(0,1fr) auto;min-height:0}
 #pMap{grid-column:1;grid-row:1;display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
@@ -214,7 +215,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gr
 #view{position:absolute;inset:0}
 #view canvas{display:block;touch-action:none}
 .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--sub);padding:24px;pointer-events:none}
-.empty svg{width:min(260px,60%);height:auto;display:block;margin:0 auto 10px}
+.empty div>span{display:none}.empty button{margin:0 auto;pointer-events:auto}.empty svg{width:min(260px,60%);height:auto;display:block;margin:0 auto 10px}
 .ctl{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);box-shadow:var(--sh);border-radius:var(--r3);padding:10px;font-size:14px;max-width:calc(100% - 20px)}.ctl button{font-size:14px;padding:0 13px}.ctl>label{padding:0 4px}
 .ctl label{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .ctl label[hidden]{display:none}
@@ -341,6 +342,7 @@ button.xrow small{font-size:12px;color:var(--sub)}button.xrow:disabled small{col
 .chk .sub{font-size:12px;color:var(--sub)}
 #contInfo:empty{display:none}
 @media (min-width:1000px),(min-width:900px) and (min-height:481px){
+  #bToMap{display:none}.empty div>span{display:inline}
   .ctl button{padding:0 10px}.ctl select{font-size:14px}#routeBox{max-width:min(440px,calc(100% - 20px))}
   .xlist{display:grid;grid-template-columns:1fr 1fr}
   button.xrow:nth-child(odd){border-right:1px solid #fff}
@@ -536,7 +538,8 @@ td{font-variant-numeric:tabular-nums}
     <div class="empty" id="empty">
       <div>
         <svg viewBox="0 0 260 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"><path d="M10 100 L60 60 L90 75 L130 25 L170 70 L200 55 L250 100Z"/><path d="M45 100 L80 78 L105 88 L130 58 L160 86 L185 76 L215 100" opacity=".6"/><path d="M10 100H250"/></g></svg>
-        地図で範囲を選んで「3Dを作る」を押すと、ここに地形が出ます。
+        <span>地図で範囲を選んで「3Dを作る」を押すと、ここに地形が出ます。</span>
+        <button id="bToMap" class="pri" type="button">地図で範囲を選ぶ</button>
       </div>
     </div>
     <div class="ctl" id="ctl" hidden>
@@ -813,7 +816,7 @@ const nearestZone = (lat, lon) => { let b = 9, bd = 1e9; for (let z = 1; z <= 19
 
 /* ---------- 地図 ---------- */
 const tabs = document.querySelectorAll('nav.tabs button');
-function showTab(t) { document.body.dataset.tab = t; tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.t === t)); if (t === 'map' && map) { map.invalidateSize(); if (mapFitB) { const b = mapFitB; mapFitB = null; map.fitBounds(b); } } if (t === 'view') resize3d(); }
+function showTab(t) { document.body.dataset.tab = t; tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.t === t)); if (t === 'map' && map) { map.invalidateSize(); if (mapFitB) { const b = mapFitB; mapFitB = null; map.fitBounds(b); } farUpd(); } if (t === 'view') resize3d(); }
 /** 地図を範囲に合わせる。地図が隠れている間(スマホの別のタブ)は大きさが 0 で世界全体になってしまうので、地図を出した時に合わせる */
 let mapFitB = null;
 function mapFit(b) { if ($('map').offsetWidth) { mapFitB = null; map.invalidateSize(); map.fitBounds(b); } else mapFitB = b; }
@@ -888,13 +891,17 @@ $('fSearch').addEventListener('submit', async e => {
   const ll = parseLL(q); if (ll) { $('q').blur(); showTab('map'); map.setView(ll, 16); llMark = L.circleMarker(ll, { radius: 7, color: '#fff', weight: 3, fillColor: '#2b2b2b', fillOpacity: 1, interactive: false }).addTo(map); return; }
   try {
     const r = await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(q));
-    const key = s => String(s).normalize('NFKC').replace(/\s/g, ''), hit = f => key(f.properties.title) === key(q), all = await r.json();
-    // 入れた言葉とぴったり同じ名前を先に出す(同じ所の重なりは1つに)。「金沢」のように同じ名前が3か所以上ある時は、市町村名の付いた候補が見えるよう、地理院の順のまま
-    const top = []; for (const f of all.filter(hit)) { const [x, y] = f.geometry.coordinates; if (!top.some(({ geometry: { coordinates: c } }) => Math.hypot(c[0] - x, c[1] - y) < 0.05)) top.push(f); }
-    const js = (top.length && top.length < 3 ? [...top, ...all.filter(f => !hit(f))] : all).slice(0, 6);
+    const key = s => String(s).normalize('NFKC').replace(/\s/g, ''), K = key(q), T = f => key(f.properties.title), hit = f => T(f) === K, all = await r.json();
+    const near = (a, b) => Math.hypot(a.geometry.coordinates[0] - b.geometry.coordinates[0], a.geometry.coordinates[1] - b.geometry.coordinates[1]) < 0.05, uniq = a => a.filter((f, i) => !a.slice(0, i).some(o => near(o, f)));
+    // 先に出す順: 1) その名前の市町村(「石川県金沢市」。「金沢」と入れた時も) 2) ぴったり同じ名前の所。県や市の名前が付いた方を出す。同じ名前が3か所以上ある時は、地理院の順のまま
+    const PREF = /^(?:北海道|東京都|京都府|大阪府|.{2,3}県)(.+)$/, isMuni = f => { const m = T(f).match(PREF); return !!m && [m[1], m[1].replace(/^.{1,6}?郡/, '')].some(t => t.startsWith(K) && (t === K ? /[市区町村]$/ : /^[市区町村]$/).test(t.slice(t === K ? 0 : K.length))); };
+    const muni = uniq(all.filter(isMuni).sort((a, b) => T(a).length - T(b).length)), same = uniq(all.filter(hit)), few = same.length < 3;
+    const top = few ? same.map(f => all.find(o => !hit(o) && PREF.test(T(o)) && T(o).endsWith(K) && near(o, f)) || f) : [];
+    const js = [...new Set([...muni, ...top, ...all.filter(f => !(few && hit(f)) && !(isMuni(f) && !muni.includes(f)))])].slice(0, 6);
     if (!js.length) { const p = document.createElement('div'); p.className = 'note'; p.style.padding = '8px 10px'; p.textContent = '見つかりませんでした。'; box.appendChild(p); }
     js.forEach(f => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = f.properties.title;
+      const cd = f.properties.addressCode; if (cd) muniLoad().then(() => { const t = document.createElement('small'); t.textContent = MUNI_P[+cd] || ''; b.appendChild(t); }).catch(() => {}); // 県や市の名前がない候補は、どこの物かを添える
       b.onclick = () => { const [lon, lat] = f.geometry.coordinates; map.setView([lat, lon], 14); box.style.display = 'none'; showTab('map'); };
       box.appendChild(b);
     });
@@ -924,7 +931,7 @@ function tourUpd() {
   t.querySelector('.t').textContent = selMode ? '見たい所を、斜めになぞって選びます' : ok ? '「3Dを作る」を押します' : '見たい場所へ地図を動かして、「範囲を選ぶ」を押します';
 }
 function tourEnd() { if (!TOUR) return; TOUR = false; store.set('tour', true); tourUpd(); }
-$('tourX').onclick = tourEnd;
+$('tourX').onclick = tourEnd; $('bToMap').onclick = () => { buzz(6); showTab('map'); };
 function setSel(on) {
   selMode = on; mc.classList.toggle('selecting', on); setTimeout(tourUpd, 0);
   for (const h of ['dragging', 'touchZoom', 'boxZoom']) on ? map[h].disable() : map[h].enable(); // 2回押しは地図の dblclick で扱う(ピン)
@@ -1141,7 +1148,16 @@ function polyKm2(poly) {
   for (let r = 0; r < 1000; r++) { const y = lo + (r + 0.5) * h, xs = []; for (let k = 0; k < n; k++) { const q = (k + 1) % n; if ((Y[k] <= y) !== (Y[q] <= y)) xs.push(X[k] + (y - Y[k]) * (X[q] - X[k]) / (Y[q] - Y[k])); } xs.sort((u, v) => u - v); for (let k = 0; k + 1 < xs.length; k += 2) t += (xs[k + 1] - xs[k]) * h; }
   return Math.abs(t - a) > t * 0.01 ? t : a;
 }
+/** 選んだ範囲が地図の外にある間は「3Dを作る」を押せなくする(別の所へ移って押すと、前の範囲の 3D ができてしまうため)。範囲が見えれば元に戻す */
+let FAR = false;
+function farUpd() {
+  if (!P || selMode || BUILD_AC || !mc.offsetWidth) return; const f = !map.getBounds().intersects(bounds); if (f === FAR) return;
+  FAR = f; if (!f) return setBounds(bounds, bPoly);
+  $('bBuild').disabled = true; $('mSel').textContent = '選んだ範囲は地図の外です。「範囲を選ぶ」で選び直せます'; tourUpd();
+}
+if (map) map.on('moveend', farUpd);
 function setBounds(b, poly = null) {
+  FAR = false;
   bounds = b; bPoly = poly; P = planFor(b); if (P) P.poly = poly; setTimeout(tourUpd, 0);
   const c = b.getCenter(), ew = b.getSouthWest().distanceTo(b.getSouthEast()) / 1000, ns = b.getSouthWest().distanceTo(b.getNorthWest()) / 1000;
   const inJp = c.lat > 20 && c.lat < 46 && c.lng > 122 && c.lng < 154;
@@ -1154,6 +1170,7 @@ function setBounds(b, poly = null) {
     + (P.z === 17 ? '' : `<br><span class="note">1m の格子は ${KM1}km 四方までの範囲で使います</span>`);
   $('bBuild').disabled = false;
   if (!store.get('zoneFixed', false)) { $('zone').value = nearestZone(c.lat, c.lng); zoneTag(); }
+  farUpd();
 }
 
 /* ---------- 標高タイル ---------- */
@@ -1200,7 +1217,7 @@ $('progX').onclick = () => { if (BUILD_AC) { buzz(8); BUILD_AC.abort(); } };
 async function build() {
   if (!P) return; const f0 = fails; tourEnd(); BUILD_AC = new AbortController(); $('progX').hidden = false;
   try { await buildRun(); } catch (e) { fails = f0; $('prog').style.display = 'none'; $('bBuild').disabled = false; throw e; }
-  finally { BUILD_AC = null; $('progX').hidden = true; }
+  finally { BUILD_AC = null; $('progX').hidden = true; if (FAR) $('bBuild').disabled = true; else farUpd(); }
 }
 async function buildRun() {
   const sig = BUILD_AC.signal, stopChk = () => { if (sig.aborted) throw Object.assign(new Error('やめました'), { stop: true }); }; // 合図は、この回の分を持っておく
@@ -1853,7 +1870,7 @@ function tapClose() { clearTimeout(tapT); $('tapMenu').hidden = $('tapDot').hidd
 function tapOpen(cx, cy) {
   if (!mesh || AR.on || cutMode || measMode || PH.place) return; const ph = phNear3D(cx, cy); if (ph) { buzz(6); phOpen(ph); return; }
   const pn = pinNear3D(cx, cy), man = !pn && manNear3D(cx, cy), near = pn || (man ? START : null), h = near ? null : hitTerrain({ clientX: cx, clientY: cy }); if (!near && !h) return;
-  const la = near ? near.lat : h.ll.lat, lo = near ? near.lon : h.ll.lng, m = $('tapMenu'), box = $('p3d').getBoundingClientRect(); m.textContent = '';
+  const la = near ? near.lat : h.ll.lat, lo = near ? near.lon : h.ll.lng, m = $('tapMenu'), box = $('p3d').getBoundingClientRect(); m.textContent = ''; $('cutHint').hidden = true; // 出ている案内は、標高の欄に重なるので引っ込める
   const t = document.createElement('b'), pm = pinInModel(la, lo); const at = document.createElement('span'); at.textContent = man ? '立っている所で' : pn ? 'ピンの場所で' : 'この場所で'; // 下の短い言葉(立つ・見る…)の全部につながる言葉
   t.append(at, near ? `標高 ${pm ? fmt(pm.h, 1) : '—'} m` : $('readout').dataset.h); m.appendChild(t);
   if (pn) for (const [k, c] of [['name', 'pn'], ['memo', 'pm']]) if (pn[k]) { const d = document.createElement('div'); d.className = c; d.textContent = pn[k]; m.appendChild(d); }
@@ -1869,7 +1886,7 @@ function tapOpen(cx, cy) {
     if (CUT) it('i-cut', '断面をやめる', removeCut, true); else it('i-cut', '断面', () => { setCutMode(true); cut3A = h; ripple(h.p); cut3Draw(null); $('cutHint').textContent = '断面のもう一方の端を押してください（回してからでも押せます）'; });
   } else if (man) it('i-x', '立つのをやめる', () => { $('cutHint').hidden = true; setStart(null); }, true);
   else it('i-x', 'ピンを消す', () => removePin(near), true);
-  if (!store.get('tapTip', false)) { store.set('tapTip', true); $('cutHint').hidden = true; }
+  if (!store.get('tapTip', false)) store.set('tapTip', true);
   m.hidden = false; const x = cx - box.left, y = cy - box.top, w = m.offsetWidth, hh = m.offsetHeight, gap = 24;
   m.style.left = Math.max(6, x + gap + w <= box.width - 6 ? x + gap : x - gap - w) + 'px'; m.style.top = Math.max(6, Math.min(y - 40, box.height - hh - 6)) + 'px';
   const d = $('tapDot'); d.style.left = x + 'px'; d.style.top = y + 'px'; d.hidden = !!near; buzz(6);
@@ -3608,17 +3625,19 @@ function legFit() {
   if ($('cutHint').offsetHeight > room - base) set(false, true); // 長い案内が上の欄に届く間は、見本を隠して案内を広く取る
 }
 { const o = new ResizeObserver(() => { ctlFit(); toolFit(); legFit(); basinFit(); }); for (const id of ['p3d', 'ctl', 'routeBox', 'basinBox', 'sect', 'prof', 'compass', 'hypLeg', 'cutHint']) o.observe($(id)); }
+let basinOpen = matchMedia('(min-width:900px) and (min-height:481px)').matches; // 2つ以上の時は「流域 3つ」とまとめ、押すと中身を出す(スマホで地形が隠れないように)
 function basinList() {
   const box = $('basinBox'), y = box.scrollTop, n0 = box.querySelectorAll('.brow').length; box.textContent = '';
-  box.hidden = !BASINS.length;
-  for (const b of BASINS) {
+  box.hidden = !BASINS.length; const many = BASINS.length > 1;
+  if (many) { const h = document.createElement('button'); h.type = 'button'; h.className = 'sumb'; h.setAttribute('aria-expanded', basinOpen); h.innerHTML = `流域 ${BASINS.length}つ<svg class="ic" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`; h.onclick = () => { buzz(6); basinOpen = !basinOpen; basinList(); box.scrollTop = 0; }; box.appendChild(h); }
+  if (!many || basinOpen) for (const b of BASINS) {
     const r = document.createElement('div'); r.className = 'brow';
     r.innerHTML = `<span class="bdot" style="background:${b.color}"></span><span>流域${b.no}　<b>${basinArea(b)}</b>${b.out ? `<small class="warn">${BASIN_OUT}</small>` : ''}</span>`;
     const x = document.createElement('button'); x.type = 'button'; x.className = 'bx'; x.title = 'この流域を消す'; x.setAttribute('aria-label', `流域${b.no}を消す`); x.innerHTML = '<svg class="ic"><use href="#i-x"/></svg>';
     x.onclick = () => { BASINS = BASINS.filter(o => o !== b); drawBasins(); basinList(); };
     r.appendChild(x); box.appendChild(r);
   }
-  if (BASINS.length > 1) { // まとめて消す(本人「一個一個消すんじゃなくて」)
+  if (many && basinOpen) { // まとめて消す(本人「一個一個消すんじゃなくて」)
     const a = document.createElement('button'); a.type = 'button'; a.className = 'all'; a.textContent = '流域を全部消す'; a.onclick = () => { buzz(8); BASINS = []; drawBasins(); basinList(); }; box.appendChild(a);
   }
   basinFit(); box.scrollTop = BASINS.length > n0 ? box.scrollHeight : y; // 足した時は、足した流域が見えるように
@@ -5206,13 +5225,19 @@ async function restoreLast() {
 /* ---------- 保存した地形: 「保存」を押したものを名前を付けて残し、一覧から開く ---------- */
 let CUR_SAVED = null, SAVED = [];
 async function savedLoad() { try { SAVED = (await IDB.get('savedList')) || []; } catch (e) { SAVED = []; } return SAVED; }
-let MUNI = null;
+let MUNI = null, MUNI_P = null;
+/** 市町村の番号 → 名前(MUNI)と、県の付いた名前(MUNI_P) */
+async function muniLoad() {
+  if (MUNI) return; const s = await (await fetch('https://maps.gsi.go.jp/js/muni.js')).text(), a = {}, b = {};
+  for (const m of s.matchAll(/MUNI_ARRAY\["(\d+)"\]\s*=\s*'([^']*)'/g)) { const p = m[2].split(','); a[+m[1]] = p[3] || ''; b[+m[1]] = ((p[1] || '') + (p[3] || '')).replace(/\s/g, ''); }
+  MUNI = a; MUNI_P = b;
+}
 /** 場所の名前(地理院の住所検索)。取れなければ null */
 async function placeName(lat, lon) {
   try {
     const r = await (await fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lon}`)).json(), c = r && r.results;
     if (!c) return null;
-    if (!MUNI) { MUNI = {}; const s = await (await fetch('https://maps.gsi.go.jp/js/muni.js')).text(); for (const m of s.matchAll(/MUNI_ARRAY\["(\d+)"\]\s*=\s*'([^']*)'/g)) { const p = m[2].split(','); MUNI[+m[1]] = p[3] || ''; } }
+    await muniLoad();
     return ((MUNI[+c.muniCd] || '') + (c.lv01Nm && c.lv01Nm !== '－' ? c.lv01Nm : '')).replace(/\s/g, '') || null;
   } catch (e) { return null; }
 }
