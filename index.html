@@ -1495,6 +1495,7 @@ function makeMesh() {
   DRAW.slow = false; RB = null; // 重さは地形ごとに測り直す
   makeSkirt(pos, nx, ny);
   const bb = geo.boundingBox; spanM = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z);
+  routeTok++; routeWant = false; ROUTE = null; // 前の地形の道筋は、計算中のものも捨てる
   applyEx(); fit();
   $('empty').style.display = 'none'; $('ctl').hidden = false; $('compass').hidden = false; $('bAR').hidden = !AR_OK;
   if (SKINS[$('skin').value]) loadSkin($('skin').value); else if ($('skin').value === 'geo') geoSkin(); dwShow();
@@ -1504,7 +1505,7 @@ function makeMesh() {
   drawBasins(); basinList();
   // 前に別の範囲で立てたピン・出発は、新しい範囲の外なら外す(3D に出ないまま道筋の邪魔をしていた)
   PINS = PINS.filter(p => pinInModel(p.lat, p.lon)); if (START && !pinInModel(START.lat, START.lon)) START = null;
-  updatePin(); drawPins(); routeWant = false; ROUTE = null; drawRoute(); drawStart();
+  updatePin(); drawPins(); drawRoute(); drawStart();
   if (CUT && CUT.forG === G) updateCut(); else removeCut();
   if (MEAS && MEAS.G !== G) measClear(); else if (MEAS) measDraw();
   if (!store.get('tapTip', false)) pinHint('地形を押すと、できることが出ます', 12000);
@@ -1777,7 +1778,7 @@ const pctOf = deg => Math.tan(deg * Math.PI / 180) * 100, slopeCol = deg => SLOP
    斜面そのものが SIDE 以上の所は、進む向きが緩くても(横切りでも)歩きにくいので、長さ × S を足す */
 const ROUTE_STEEP = 0.2, ROUTE_OPT = { K: 3, E: 2, S: 6, SIDE: 35 }, ROUTE_CLIFF = 1.0; // 崖 = 100%(45°)以上
 let routeWant = false; // 道筋を出しているか(計算中も含む。元に戻す時の記録用)
-let ROUTE = null, routeObj = null, routeMap = [], routeMats = [], RG = null, routeTok = 0;
+let ROUTE = null, routeObj = null, routeMap = [], routeMats = [], RG = null, routeTok = 0, routeDrw = 0;
 function routeGrid() {
   const okey = JSON.stringify(ROUTE_OPT); if (RG && RG.G === G && RG.okey === okey) return RG;
   const mx = LITE ? 320 : 520, st = Math.max(1, Math.ceil(Math.max(G.GW, G.GH) / mx)), GW = G.GW, GH = G.GH, HH = G.H, mpp = G.mpp;
@@ -1969,6 +1970,7 @@ function profMark(k) {
   $('bProfOff').onclick = () => { buzz(6); profOpen(false); routeUI(); }; }
 /** 道筋の線: 3D(太線)・地図。勾配で色分け */
 async function drawRoute() {
+  const tok = ++routeDrw; // 描くのが重なったら、最後の1回だけを出す(前の線が消えずに残っていた)
   if (routeObj) { scene.remove(routeObj); routeObj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); routeObj = null; routeMats = []; }
   routeMap.forEach(l => l.remove()); routeMap = [];
   profSync(); routeUI(); saveState(); if (AR.on) arBuildPins(); if (!ROUTE || !ROUTE.P || !mesh) return;
@@ -1977,7 +1979,7 @@ async function drawRoute() {
   if (map) { routeMap.push(L.polyline(P.map(p => [p.lat, p.lon]), { color: '#fff', weight: 8, opacity: 0.9, interactive: false }).addTo(map));
     for (const r of runs) routeMap.push(L.polyline(r.pts.map(p => [p.lat, p.lon]), { color: r.c, weight: 5, opacity: 1, interactive: false }).addTo(map)); }
   try { await arLineLib(); } catch (e) { return; }
-  if (!ROUTE || ROUTE.P !== P || !scene) return;
+  if (tok !== routeDrw || !ROUTE || ROUTE.P !== P || !scene) return;
   const e = +$('ex').value, lift = spanM * 0.002, g = new THREE.Group(), v = $('view');
   const seg = (pos, color, w, opt = {}, order = 4) => { const gg = new THREE.LineSegmentsGeometry(); gg.setPositions(pos); const m = new THREE.LineMaterial(Object.assign({ color: new THREE.Color(color).convertSRGBToLinear(), linewidth: w, transparent: true }, opt));
     m.resolution.set(v.clientWidth, v.clientHeight); routeMats.push(m); const o = new THREE.LineSegments2(gg, m); o.frustumCulled = false; o.renderOrder = order; g.add(o); };
