@@ -88,7 +88,14 @@ input[type=search],.ctl select,.row select,.opt select{border:1px solid var(--bt
 #routeBox:has(> button.go){padding:0;border:0;background:none}
 #routeBox button.go{min-height:38px;padding:0 14px;font-size:14px;box-shadow:0 2px 6px #0000001f}
 #routeBox .rh{display:flex;align-items:center;gap:8px}
-.ctl:not(.fold) #bCtl{display:none}.ctl.fold:not(.open)>:not(#bCtl){display:none!important}.ctl.fold:not(.open){padding:4px}
+.ctl:not(.open)>:not(#bCtl,#bUndo,.on,#bRain[aria-pressed=true],#bDry){display:none!important}.ctl:not(.open){padding:4px}.ctl:not(.open) button{min-height:34px;padding:0 12px}
+#tapMenu{position:absolute;z-index:5;width:172px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px #0000002e;padding:4px;animation:tapIn .12s ease-out}
+#tapMenu[hidden],#tapDot[hidden]{display:none}
+#tapMenu b{display:block;padding:5px 10px 4px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--sub)}
+#tapMenu button{display:flex;justify-content:flex-start;gap:10px;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:6px;background:none;box-shadow:none;font-size:14px}
+#tapMenu button:hover{background:var(--accSoft)}#tapMenu button.del{color:#c62828}
+#tapDot{position:absolute;z-index:4;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#ff8000;border:3px solid #fff;box-sizing:border-box;box-shadow:0 0 0 1px #0004;pointer-events:none}
+@keyframes tapIn{from{opacity:0;transform:scale(.96)}}
 #bCtl{min-height:34px;padding:0 8px 0 12px;gap:2px}#bCtl .chev{transition:transform .2s}.ctl.open #bCtl .chev{transform:rotate(180deg)}
 #routeBox .rh button.sm{min-height:28px;padding:0 8px;font-size:12px}#routeBox .nums{display:flex;flex-wrap:wrap;column-gap:1em}#routeBox .nums span{white-space:nowrap}#routeBox .nums .st{color:#dc2626;font-weight:600}
 #routeBox div.lg{font-size:11px;gap:2px 8px;flex-wrap:nowrap;white-space:nowrap}#routeBox div.lg i{width:10px}#routeBox div.lg i.mx{width:8px;height:8px}
@@ -284,6 +291,7 @@ td{font-variant-numeric:tabular-nums}
   body[data-tab=view] #p3d{display:block}
   body[data-tab=out] #pOut{display:block}
   .ctl input[type=range]{width:64px}
+  #hypLeg{bottom:78px}
   .ctl{gap:6px 8px}
   .seg button{padding:0 6px}
   h1 .mk{width:22px;height:22px}
@@ -294,6 +302,10 @@ td{font-variant-numeric:tabular-nums}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-sel" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="3 2.5"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 5h12l-3 3.7 3 3.8H6"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="5.5" r="2"/><path d="M7.5 18.5H15a3.2 3.2 0 0 0 0-6.5H9a3.2 3.2 0 0 1 0-6.5h7.5"/></symbol>
   <symbol id="i-mtn" viewBox="0 0 24 24"><path d="M3 19l6.5-10 4 6 2.5-3.5L21 19z"/></symbol>
   <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.5"/></symbol>
   <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
@@ -337,6 +349,7 @@ td{font-variant-numeric:tabular-nums}
     </div>
     <div class="ctl" id="ctl" hidden>
       <button id="bCtl" type="button" aria-expanded="false" title="表示の操作を開く・閉じる">表示<svg class="ic chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="bUndo" hidden title="ピン・流域・断面・道筋の、直前の1つを取り消す"><svg class="ic"><use href="#i-undo"/></svg>元に戻す</button>
       <label>高さ <input type="range" id="ex" min="1" max="5" step="0.5" value="1"> <span id="exv">1倍</span></label>
       <span class="seg" id="skinSeg" role="group" aria-label="色"></span>
       <label hidden>色 <select id="skin"><option value="hyp">標高の段彩</option><option value="slope">傾斜（赤）</option><option value="photo">航空写真</option><option value="ovl">地図で重ねた図（主題図・災害の区域）</option><option value="geo">地質図（産総研）</option><option value="cont">等高線だけ</option><option value="water">水の集まり</option></select></label>
@@ -367,6 +380,8 @@ td{font-variant-numeric:tabular-nums}
     <div id="readout"></div>
     <div id="geoCredit" class="geoCr" hidden>地質図: 産総研地質調査総合センター「20万分の1日本シームレス地質図V2」</div>
     <div id="cutHint" hidden></div>
+    <div id="tapDot" hidden></div>
+    <div id="tapMenu" role="menu" hidden></div>
     <div id="basinBox" hidden></div>
     <div id="routeBox" hidden></div>
     <div id="ar" hidden>
@@ -459,7 +474,7 @@ td{font-variant-numeric:tabular-nums}
         <li><b>3Dを作る</b>　選んだ範囲の地形を立体にします。
           <div class="sub">狭い範囲（パソコン 5km、スマホ 3km 四方まで）は 1m ごとの標高で作ります。広いほど粗くなります。</div></li>
         <li><b>3D を見る</b>　ドラッグで回転、右ドラッグ（2本指）で移動、ホイール（指でつまむ）で拡大・縮小。
-          <div class="sub">地表を押すと、その点の標高と座標が出ます。右下の方位の印を押すと北が上になります。「高さ」で起伏を強調できます。</div></li>
+          <div class="sub">地表を押すと、その点の標高と、そこでできること（ピンを立てる・ここから見る・ここの流域・ここから断面）が出ます。よそを押すか回すと消えます。色・高さ・等高線は、左上の「表示」を押すと出ます。間違えたら「元に戻す」（パソコンは Ctrl+Z でも）で、直前の1つから順に取り消せます。右下の方位の印を押すと北が上になります。</div></li>
         <li><b>主題図・災害の区域を重ねる</b>　地図の右上の切り替えで、治水地形分類図・土地条件図・明治期の低湿地・活断層図・洪水浸水想定・土砂災害警戒区域を重ねます（いくつでも）。3D は色の「重ね図」で、同じ図を地形に貼ります。
           <div class="sub">凡例: <a href="https://www.gsi.go.jp/bousaichiri/fc_index.html" target="_blank" rel="noopener">治水地形分類図</a>・<a href="https://maps.gsi.go.jp/legend/lcm25k_2012/lc_legend.pdf" target="_blank" rel="noopener">土地条件図</a>・<a href="https://maps.gsi.go.jp/legend/lw_legend.pdf" target="_blank" rel="noopener">明治期の低湿地</a>・<a href="https://www.gsi.go.jp/bousaichiri/afm.html" target="_blank" rel="noopener">活断層図</a>・<a href="https://disaportal.gsi.go.jp/hazardmapportal/hazardmap/copyright/img/shinsui_legend3.png" target="_blank" rel="noopener">洪水浸水想定</a>・<a href="https://disaportal.gsi.go.jp/hazardmapportal/hazardmap/copyright/img/dosha_keikai.png" target="_blank" rel="noopener">土砂災害警戒区域</a>。図が作られていない地域では何も出ません。</div></li>
         <li><b>断面を見る</b>　「断面」を押して、3D の地表を2か所押すか、地図に線を引きます。
@@ -468,7 +483,7 @@ td{font-variant-numeric:tabular-nums}
           <div class="sub">色の「水」では、雨水が集まる谷筋を青い筋で、たまるくぼ地を水色で表示します。地表を押すと、水深や、そこへ集まる面積が出ます。地面の形だけで流れを決めた目安で、側溝・水路・管渠や、しみ込む量は入っていません。</div></li>
         <li><b>流域を出す</b>　「流域」を押して、横断管の位置などを 3D の地表か地図で押すと、そこより上流で水が集まる範囲と面積が出ます。何か所でも出せます。出口の印の近く（15m 以内）をもう一度押すとその流域だけ、「流域」をもう一度押すと全部消えます。
           <div class="sub">押した所は、近く（15m 以内）で一番水が集まる所に合わせます。法面や崖の途中など近くに谷が無いときは、そこから水が流れていく先の谷（100m 以内）に合わせます。地面の形だけで決めるので、側溝・管渠・盛土の下の横断管や、選んだ範囲の外の上流は入りません。書き出しの DXF に入れられます。</div></li>
-        <li><b>ピンを立てる</b>　3D の地表か地図を2回続けて押すと、色付きのピンが立ちます（作った範囲の中だけ）。同じピンを2回押すと消えます。AR では光の柱で出て、山の陰の所も薄く見えます。AR の画面で景色を1回押すと、押した先の地面にピンが立ちます（何 m 先か出ます）。柱の足元を押すと消えます。ピンの横には、まっすぐ測った距離が出ます（3D は選んだ出発から、なければ今いる所から。AR は立っている所から）。
+        <li><b>ピンを立てる</b>　3D の地表か地図を2回続けて押すと、色付きのピンが立ちます（作った範囲の中だけ）。3D では1回押して出るメニューからも立てられます。ピンを押すと「ピンを消す」が出ます（2回押しても消えます）。AR では光の柱で出て、山の陰の所も薄く見えます。AR の画面で景色を1回押すと、押した先の地面にピンが立ちます（何 m 先か出ます）。柱の足元を押すと消えます。ピンの横には、まっすぐ測った距離が出ます（3D は選んだ出発から、なければ今いる所から。AR は立っている所から）。
           <div class="sub">「ピンへの道筋」を押すと、今いる所（作った範囲の外なら最初のピン）からピンを全部回る道筋を、3D・地図・AR に出します。「出発を選ぶ」を押して 3D か地図を押すと、そこから出発にできます（電波のあるうちに道筋を作っておけます）。勾配20%以上の所はなるべく避けて、一番短い道にします。避けると大きく遠回りになる所だけは20%以上を通り、その区間を赤で示します。斜面そのものが35°以上の所も、横切りを含めてなるべく避け、通るときは「急斜面」に長さを出します。歩く時間は、水平 4km/時に、登り 300m につき1時間を足した目安です（休みは入れていません）。「縦断図」を押すと、道筋に沿った標高と勾配のグラフが出ます。グラフをなぞると、3D と地図の同じ所に印が出ます。崖（45°以上の所）は通りません。崖を通らないと行けないピンや出発があるときは、道筋を出さずにそれを示します。色は勾配（緑 10%未満・黄 〜15%・橙 〜20%・赤 20%以上）です。地面の形だけで決めるので、藪・川・崖の小さな段差・道や柵は入っていません。</div></li>
         <li><b>AR で景色に重ねる</b>（スマホ）　「AR」を押すと、カメラの景色に等高線（計曲線は黄色と標高の数字）・流域・谷筋・断面（地面の下は半透明の壁）を重ねます。中央の十字の先の標高と水平距離が下に出ます。
           <div class="sub">ずれていたら画面をなぞって、水色の線（いる所から見た稜線）を実際の稜線に重ねます。2本指で大きさを合わせます。立っている所はふだん GPS で決まります。近くを合わせたいときは「位置補正」で、立っている所（GPS のままでも可）と、見えている目印1つを地図で押します。押した所に印が出るので、よければ「決定」を押します。作った範囲の外の地形は入りません。上の「等高線」「道筋」で線を出す・消すを切り替えられます（両方消すとピンだけ）。合わせたあとは「画面ロック」を押しておくと、うっかり画面に触っても線が動きません。</div></li>
@@ -770,7 +785,7 @@ function setCutMode(on) {
   if (on && basinMode) setBasinMode(false);
   cutMode = on; mc.classList.toggle('selecting', on);
   for (const h of ['dragging', 'touchZoom', 'boxZoom']) on ? map[h].disable() : map[h].enable(); // 2回押しは地図の dblclick で扱う(ピン)
-  $('bCut').setAttribute('aria-pressed', on || !!CUT);
+  $('bCut').setAttribute('aria-pressed', on || !!CUT); $('bCut').classList.toggle('on', on); if (on) ctlShut();
   $('p3d').classList.toggle('picking', on); cut3A = null; cut3Draw(null);
   $('cutHint').hidden = !on; if (on) $('cutHint').textContent = '切る線の1点目を、3D の地表で押してください（地図に線を引いても切れます）';
   if (on) $('mSel').textContent = '3D の地表を2か所押すか、地図の上でなぞって線を引いてください。線は両側へ延ばして、範囲の端から端まで切ります。';
@@ -1238,7 +1253,7 @@ function makeMesh() {
   drawBasins(); basinList();
   // 前に別の範囲で立てたピン・出発は、新しい範囲の外なら外す(3D に出ないまま道筋の邪魔をしていた)
   PINS = PINS.filter(p => pinInModel(p.lat, p.lon)); if (START && !pinInModel(START.lat, START.lon)) START = null;
-  updatePin(); drawPins(); ROUTE = null; drawRoute(); drawStart();
+  updatePin(); drawPins(); routeWant = false; ROUTE = null; drawRoute(); drawStart();
   if (CUT && CUT.forG === G) updateCut(); else removeCut();
 }
 /** 光の強さ。航空写真は影が写り込んでいるので、空からの光を強めて暗くなりすぎないようにする */
@@ -1377,7 +1392,7 @@ const pinIcon = c => (c = PIN_COLS.includes(c) ? c : PIN_COLS[0], L.divIcon({ cl
 function addPin(lat, lon) {
   const used = PINS.map(p => p.color), color = PIN_COLS.find(c => !used.includes(c)) || PIN_COLS[PINS.length % PIN_COLS.length];
   PINS.push({ lat, lon, color }); buzz(10); drawPins(); if (ROUTE) routeRun();
-  if (PINS.length === 1) pinHint('ピンを立てました。同じピンを2回押すと消えます');
+  if (PINS.length === 1) pinHint('ピンを立てました。ピンを押すと消せます');
 }
 function removePin(p) { PINS = PINS.filter(o => o !== p); buzz(8); drawPins(); if (ROUTE) routeRun(); }
 function pinHint(t, ms = 3500) { const h = $('cutHint'); h.textContent = t; h.hidden = false; clearTimeout(pinHint.t); pinHint.t = setTimeout(() => { if (h.textContent === t) h.hidden = true; }, ms); }
@@ -1436,12 +1451,37 @@ function pinClick(e) {
   if (startPick) { lastTap = null; if (downXY && Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) return; const h = hitTerrain(e); if (h) { buzz(10); ripple(h.p, 0x222222); setStart(h.ll); } return; }
   if (downXY && Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) { lastTap = null; return; }
   const now = performance.now();
-  if (!(lastTap && now - lastTap[2] < 420 && Math.hypot(e.clientX - lastTap[0], e.clientY - lastTap[1]) < 26)) { lastTap = [e.clientX, e.clientY, now]; return; }
-  lastTap = null;
+  if (!(lastTap && now - lastTap[2] < 420 && Math.hypot(e.clientX - lastTap[0], e.clientY - lastTap[1]) < 26)) { lastTap = [e.clientX, e.clientY, now]; if (!tapWas) { const x = e.clientX, y = e.clientY; tapT = setTimeout(() => tapOpen(x, y), 260); } else if (LITE) $('readout').style.display = 'none'; return; }
+  lastTap = null; tapClose();
   const near = pinNear3D(e.clientX, e.clientY); if (near) { removePin(near); return; }
   const h = hitTerrain(e); if (!h) return;
   addPin(h.ll.lat, h.ll.lng); ripple(h.p, new THREE.Color(PINS[PINS.length - 1].color).getHex());
 }
+/* ---------- 3D の地面を1回押すと、その場でできることを出す(2回続けて押した時は今までどおりピン) ----------
+   場所を先に押してから、することを選ぶ。どれも操作欄のボタンと同じ処理を呼ぶ。よそを押す・回す・寄ると消える */
+let tapT = 0, tapWas = false; // tapWas = 出ている時に押した(その時は閉じるだけ)
+function tapClose() { clearTimeout(tapT); $('tapMenu').hidden = $('tapDot').hidden = true; if (LITE) $('readout').style.display = 'none'; } // スマホは座標の欄も残さない
+function tapOpen(cx, cy) {
+  if (!mesh || AR.on || cutMode || basinMode || startPick) return;
+  const at = { clientX: cx, clientY: cy }, near = pinNear3D(cx, cy), h = near ? null : hitTerrain(at); if (!near && !h) return;
+  const la = near ? near.lat : h.ll.lat, lo = near ? near.lon : h.ll.lng, m = $('tapMenu'), box = $('p3d').getBoundingClientRect(); m.textContent = '';
+  const t = document.createElement('b'), pm = pinInModel(la, lo); t.textContent = near ? `ピン　標高 ${pm ? fmt(pm.h, 1) : '—'} m` : $('readout').textContent.split('　')[0]; m.appendChild(t);
+  const it = (ic, s, f, del) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); if (del) b.className = 'del'; b.innerHTML = `<svg class="ic"><use href="#${ic}"/></svg>`; b.append(s); b.onclick = () => { tapClose(); buzz(8); f(); }; m.appendChild(b); };
+  if (near) { if (!ROUTE) it('i-route', 'ピンへの道筋', () => routeRun()); }
+  else it('i-pin', 'ピンを立てる', () => { addPin(la, lo); ripple(h.p, new THREE.Color(PINS[PINS.length - 1].color).getHex()); });
+  it('i-eye', 'ここから見る', () => arStart(false, true, L.latLng(la, lo)));
+  if (!near) {
+    const ob = basinNear(la, lo); it('i-basin', ob ? `流域${ob.no}を消す` : 'ここの流域', () => { addBasin(la, lo); pinHint($('cutHint').textContent); }, !!ob);
+    if (CUT) it('i-cut', '断面をやめる', removeCut, true); else it('i-cut', 'ここから断面', () => { setCutMode(true); cut3A = h; ripple(h.p); cut3Draw(null); $('cutHint').textContent = '断面のもう一方の端を押してください（回したり寄ったりしてからでも押せます）'; });
+    if (PINS.length) it('i-flag', 'ここから出発', () => { ripple(h.p, 0x222222); setStart({ lat: la, lon: lo }); });
+  } else it('i-x', 'ピンを消す', () => removePin(near), true);
+  m.hidden = false; const x = cx - box.left, y = cy - box.top, w = m.offsetWidth, hh = m.offsetHeight, gap = 24;
+  m.style.left = Math.max(6, x + gap + w <= box.width - 6 ? x + gap : x - gap - w) + 'px'; m.style.top = Math.max(6, Math.min(y - 40, box.height - hh - 6)) + 'px';
+  const d = $('tapDot'); d.style.left = x + 'px'; d.style.top = y + 'px'; d.hidden = !!near; buzz(6);
+}
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#tapMenu')) return; tapWas = !$('tapMenu').hidden; tapClose(); }, true);
+document.addEventListener('wheel', e => { if (!(e.target.closest && e.target.closest('#tapMenu'))) tapClose(); }, { capture: true, passive: true });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') tapClose(); });
 if (map) { // 地図: 2回続けて押すと、作った地形の中ならピン、外なら今までどおり拡大
   map.doubleClickZoom.disable();
   map.on('dblclick', e => {
@@ -1463,6 +1503,7 @@ const pctOf = deg => Math.tan(deg * Math.PI / 180) * 100, slopeCol = deg => SLOP
 /* 勾配 s(≧20%)の所は 長さ × K × (s/20%)^E に数える。遠回りがそれより長くなる時だけ、きつい所を通る(本人「めちゃくちゃ距離がのびるなら妥協」)。
    斜面そのものが SIDE 以上の所は、進む向きが緩くても(横切りでも)歩きにくいので、長さ × S を足す */
 const ROUTE_STEEP = 0.2, ROUTE_OPT = { K: 3, E: 2, S: 6, SIDE: 35 }, ROUTE_CLIFF = 1.0; // 崖 = 100%(45°)以上
+let routeWant = false; // 道筋を出しているか(計算中も含む。元に戻す時の記録用)
 let ROUTE = null, routeObj = null, routeMap = [], routeMats = [], RG = null, routeTok = 0;
 function routeGrid() {
   const okey = JSON.stringify(ROUTE_OPT); if (RG && RG.G === G && RG.okey === okey) return RG;
@@ -1542,7 +1583,8 @@ function rgCell(R, lat, lon) {
 /** 道筋を求める。ピンが無ければ消す */
 async function routeRun() {
   const tok = ++routeTok;
-  if (!mesh || !PINS.length) { ROUTE = null; drawRoute(); return; }
+  if (!mesh || !PINS.length) { routeWant = false; ROUTE = null; drawRoute(); return; }
+  routeWant = true; histNote();
   routeUI('busy'); await new Promise(r => setTimeout(r, 30)); if (tok !== routeTok) return;
   const R = routeGrid(), here = START && pinInModel(START.lat, START.lon) ? START : hereLL && pinInModel(hereLL.lat, hereLL.lon) ? hereLL : null;
   const pts = (here ? [{ lat: here.lat, lon: here.lon, here: true }] : []).concat(PINS.map(p => ({ lat: p.lat, lon: p.lon, color: p.color })));
@@ -1688,7 +1730,7 @@ async function drawRoute() {
 /** 3D の左上の道筋の欄 */
 function routeUI(state) {
   const box = $('routeBox'); box.textContent = ''; box.hidden = !PINS.length || !mesh;
-  ctlFold(!box.hidden && !!ROUTE && !ROUTE.err); if (box.hidden) return;
+  if (box.hidden) return;
   const btn = (t, f, cls) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; if (cls) b.className = cls; return b; };
   if (state === 'busy') { box.append('道筋を計算中…'); return; }
   if (startPick) { const r = document.createElement('div'); r.className = 'rh'; const s = document.createElement('span'); s.className = 'sub'; s.textContent = '出発にする所を 3D か地図で押してください'; r.appendChild(s);
@@ -1704,7 +1746,7 @@ function routeUI(state) {
   const sp = document.createElement('span'); sp.className = 'sub'; sp.textContent = ROUTE.err ? '' : ROUTE.from; hd.appendChild(sp);
   if (ROUTE.P) { const b = btn('縦断図', () => { buzz(6); profOpen(!PROF); routeUI(); }, 'sm'); b.setAttribute('aria-pressed', String(!!PROF)); b.title = '道筋に沿った標高と勾配のグラフを出す／閉じる'; hd.appendChild(b); }
   hd.appendChild(btn('出発を変える', () => { buzz(8); setStartPick(true); }, 'sm'));
-  const x = btn('', () => { routeTok++; ROUTE = null; drawRoute(); }, 'bx'); x.innerHTML = '<svg class="ic"><use href="#i-x"/></svg>'; x.title = '道筋を消す'; hd.appendChild(x); box.appendChild(hd);
+  const x = btn('', () => { routeTok++; routeWant = false; ROUTE = null; drawRoute(); }, 'bx'); x.innerHTML = '<svg class="ic"><use href="#i-x"/></svg>'; x.title = '道筋を消す'; hd.appendChild(x); box.appendChild(hd);
   if (ROUTE.err) { const d = document.createElement('div'); d.className = 'warn'; d.textContent = ROUTE.err; box.appendChild(d); return; }
   const nr = document.createElement('div'); nr.className = 'nums';
   const it = (t, c) => { const s = document.createElement('span'); s.textContent = t; if (c) s.className = c; nr.appendChild(s); };
@@ -1718,9 +1760,9 @@ function routeUI(state) {
   const mkL = document.createElement('span'), mkI = document.createElement('i'); mkI.className = 'mx'; mkL.append(mkI, '一番きつい所'); lg.appendChild(mkL);
   box.appendChild(lg);
 }
-/* 道筋を出している間は、表示の操作欄を「表示」ボタン1つに畳む(押すと開く) */
-let ctlFolded = false;
-function ctlFold(on) { const c = $('ctl'); if (on === ctlFolded) return; ctlFolded = on; c.classList.toggle('fold', on); c.classList.remove('open'); $('bCtl').setAttribute('aria-expanded', 'false'); }
+/* 表示の操作欄は、ふだん「表示」ボタン1つに畳んでおく(本人「3D作った後ごちゃつく」)。使っている最中のもの(断面・流域を選んでいる間、雨)だけは畳んでも残す */
+function ctlShut() { $('ctl').classList.remove('open'); $('bCtl').setAttribute('aria-expanded', 'false'); }
+if (LITE) $('view').addEventListener('pointerdown', ctlShut); // 画面が狭いので、地形を触ったら畳む
 $('bCtl').onclick = () => { buzz(6); const o = $('ctl').classList.toggle('open'); $('bCtl').setAttribute('aria-expanded', o); };
 /* 道筋の出発: ふだんは今いる所(GPS)。電波のあるうちに作っておけるよう、3D か地図で押して決められる */
 let START = null, startPick = false, startMk = null, startObj = null;
@@ -2179,7 +2221,8 @@ function arViewScene() {
   arScene.add(new THREE.HemisphereLight(0xdfe9ff, 0x5c5246, hemi.intensity), dl);
 }
 /** AR を始める。test=true はカメラ・センサーなしで(確かめ用)。view=true は「ここから見る」(カメラ・GPS を使わない) */
-async function arStart(test, view) {
+/** at = 立つ所(3D で押した所)。渡されたら、地図で選ぶ手順を飛ばす */
+async function arStart(test, view, at) {
   if (AR.on || !mesh) return;
   let stream = null;
   if (!test && view) { // 向きのセンサーだけ頼む(断られても指で見回せる)
@@ -2210,6 +2253,9 @@ async function arStart(test, view) {
   const v = $('arVid'); v.srcObject = stream; if (stream) { v.onloadedmetadata = arResize; v.play().catch(() => {}); }
   arResize();
   window.addEventListener('deviceorientationabsolute', arAbs); window.addEventListener('deviceorientation', arRel); window.addEventListener('resize', arResize);
+  if (view && at) { // 向きのセンサーが来てから立つ(来る前に決めると、向きがずれたままになる)
+    $('arPos').textContent = ''; if (LITE && arSensOn()) for (let t = 0; t < 12 && !AR.sens && AR.on; t++) await new Promise(r => setTimeout(r, 50));
+    if (AR.on) { AR.two = 'self'; AR.pick = at; arOk(); } return; }
   if (view) { $('arPos').textContent = ''; arTwo('self'); return; }
   if (!test && navigator.geolocation) AR.watch = navigator.geolocation.watchPosition(p => { AR.gps = p.coords; if (!AR.manual) arSetPos(p.coords.latitude, p.coords.longitude, p.coords.accuracy, false, true); },
     () => arMsg('現在地を取れませんでした。「位置補正」で立っている所を地図で押せます', 0), { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
@@ -2308,7 +2354,7 @@ function setCut(a, b) {
   }
   if (PROF) { profOpen(false); routeUI(); } // 同じ場所に出すので、縦断図は閉じる
   slopeSel = null; $('slopeInfo').hidden = true; // 切り直したら、勾配の区間も選び直し
-  CUT = { a, b, ax, ay, dx, dy, t0, t1, flip: false, forG: G, sweep: 0 };
+  CUT = { a, b, ax, ay, dx, dy, t0, t1, flip: false, forG: G, sweep: 0 }; histNote();
   updateCut();
   // 地図: 引いた線(実線)と、延ばした線(破線)
   cutMap.forEach(o => o.remove());
@@ -2392,7 +2438,7 @@ function removeCut() {
   sectMark(-1); slopeSel = null; drawSlope3D(); $('slopeInfo').hidden = true; CUT = null;
   if (cutObj && scene) { scene.remove(cutObj); cutObj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
   cutObj = null; cutMap.forEach(o => o.remove()); cutMap = [];
-  $('sect').hidden = true; $('p3d').classList.remove('cut'); $('bCut').setAttribute('aria-pressed', 'false');
+  $('sect').hidden = true; $('p3d').classList.remove('cut'); $('bCut').setAttribute('aria-pressed', 'false'); histNote();
 }
 /** きりのよい目盛りの間隔 */
 function niceStep(r, n) { const s = r / n, p = 10 ** Math.floor(Math.log10(s)), m = s / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
@@ -2872,12 +2918,17 @@ function basinPt(F, fx, fy) {
   const gx = fx * F.st + (F.st - 1) / 2, gy = fy * F.st + (F.st - 1) / 2;
   return { lat: py2lat(G.py0 + gy + 0.5, G.z), lon: px2lon(G.px0 + gx + 0.5, G.z), h: hBil(gx, gy) };
 }
+/** 出ている流域のうち、出口がその点に近い(吸い付ける距離 15m 以内)もの。一番近い出口のもの */
+function basinNear(lat, lon) {
+  if (!BASINS.length) return null;
+  const F = waterFlow(), tx = (lon2px(lon, G.z) - G.px0) / F.st - 0.5, ty = (lat2py(lat, G.z) - G.py0) / F.st - 0.5, rC = Math.max(2, Math.ceil(15 / F.d));
+  let old = null, bd = rC * rC;
+  for (const o of BASINS) { const d = (o.cx - tx) ** 2 + (o.cy - ty) ** 2; if (d <= bd) { bd = d; old = o; } }
+  return old;
+}
 function addBasin(lat, lon) {
-  // 出ている流域の出口の近く(吸い付ける距離 15m 以内)を押したら、その流域を消す。一番近い出口のもの
-  if (BASINS.length) {
-    const F = waterFlow(), tx = (lon2px(lon, G.z) - G.px0) / F.st - 0.5, ty = (lat2py(lat, G.z) - G.py0) / F.st - 0.5, rC = Math.max(2, Math.ceil(15 / F.d));
-    let old = null, bd = rC * rC;
-    for (const o of BASINS) { const d = (o.cx - tx) ** 2 + (o.cy - ty) ** 2; if (d <= bd) { bd = d; old = o; } }
+  if (BASINS.length) { // 出ている流域の出口の近くを押したら、その流域を消す
+    const old = basinNear(lat, lon);
     if (old) { BASINS = BASINS.filter(o => o !== old); buzz(8); drawBasins(); basinList(); $('cutHint').textContent = `流域${old.no}を消しました`; return; }
   }
   const b = basinFor(lat, lon); if (!b) { $('cutHint').textContent = '地形の範囲の中を押してください'; return; }
@@ -2925,12 +2976,12 @@ function basinList() {
     x.onclick = () => { BASINS = BASINS.filter(o => o !== b); drawBasins(); basinList(); };
     r.appendChild(x); box.appendChild(r);
   }
-  $('cBasin').disabled = !BASINS.length;
+  $('cBasin').disabled = !BASINS.length; $('bBasin').setAttribute('aria-pressed', basinMode || BASINS.length > 0);
   $('basinNote').textContent = BASINS.length ? `${BASINS.length} か所（${BASINS.map(b => `No.${b.no} ${fmtArea(b.area)}`).join('、')}）` : '（まだ出していません）';
 }
 function setBasinMode(on) {
   if (on && cutMode) setCutMode(false);
-  basinMode = on; $('bBasin').setAttribute('aria-pressed', on || BASINS.length > 0);
+  basinMode = on; $('bBasin').setAttribute('aria-pressed', on || BASINS.length > 0); $('bBasin').classList.toggle('on', on); if (on) ctlShut();
   $('p3d').classList.toggle('picking', on);
   $('cutHint').hidden = !on; if (on) $('cutHint').textContent = '流域を出す地点（横断管の位置など）を、3D の地表か地図で押してください';
 }
@@ -3427,8 +3478,33 @@ function stateNow() {
     cam: cam && ctl ? { p: cam.position.toArray(), t: ctl.target.toArray() } : null };
 }
 /** 変わるたびに少し待ってまとめて残す(次に開いたとき用) */
-function saveState() { if (restoring || !G) return; clearTimeout(stateT); stateT = setTimeout(saveStateNow, 400); }
+function saveState() { if (restoring || !G) return; histNote(); clearTimeout(stateT); stateT = setTimeout(saveStateNow, 400); }
 function saveStateNow() { if (restoring || !G) return; clearTimeout(stateT); IDB.put('state', stateNow()).catch(() => {}); }
+/* ---------- 元に戻す: ピン・出発・道筋・流域・断面が変わるたびに、変わる前の状態を積んでおく(同じ操作の中の変化は1つにまとめる) ---------- */
+const HIST = { G: null, cur: null, key: '', stack: [], t: 0 };
+const histSnap = () => ({ pins: PINS.slice(), start: START, route: routeWant, basins: BASINS.slice(), cut: CUT ? { a: CUT.a, b: CUT.b, flip: CUT.flip } : null });
+const histParts = s => ({ ピン: s.pins.map(p => [p.lat, p.lon, p.color]).join(), 流域: s.basins.map(b => b.no + ':' + b.c).join(), 断面: s.cut ? [s.cut.a.lat, s.cut.a.lng, s.cut.b.lat, s.cut.b.lng].join() : '', 出発: s.start ? s.start.lat + ',' + s.start.lon : '', 道筋: String(s.route) });
+const histKey = s => JSON.stringify(histParts(s));
+function histNote() {
+  if (restoring || !G) return; clearTimeout(HIST.t);
+  HIST.t = setTimeout(() => { if (restoring || !G) return; const s = histSnap(), k = histKey(s);
+    if (HIST.G !== G) { HIST.G = G; HIST.stack = []; } // 別の地形になったら、前の分は捨てる
+    else if (k === HIST.key) return; else { HIST.stack.push(HIST.cur); if (HIST.stack.length > 50) HIST.stack.shift(); }
+    HIST.cur = s; HIST.key = k; $('bUndo').hidden = !HIST.stack.length; }, 0);
+}
+function histUndo() {
+  if (!mesh || HIST.G !== G || !HIST.stack.length) return; buzz(8); tapClose();
+  if (cutMode) setCutMode(false); if (basinMode) setBasinMode(false); if (startPick) setStartPick(false);
+  const s = HIST.stack.pop(), a = histParts(HIST.cur), b = histParts(s), dif = Object.keys(a).filter(k => a[k] !== b[k]);
+  HIST.cur = s; HIST.key = histKey(s); $('bUndo').hidden = !HIST.stack.length;
+  PINS = s.pins.slice(); START = s.start; drawPins(); drawStart();
+  if (dif.includes('流域')) { BASINS = s.basins.slice(); drawBasins(); basinList(); }
+  if (dif.includes('断面')) { if (s.cut) { setCut(s.cut.a, s.cut.b); if (s.cut.flip && CUT) { CUT.flip = true; updateCut(); } } else removeCut(); }
+  if (s.route) { if (dif.some(k => k === 'ピン' || k === '出発' || k === '道筋')) routeRun(); } else { routeTok++; routeWant = false; ROUTE = null; drawRoute(); }
+  pinHint(`${dif[0] || '操作'}を元に戻しました`, 1800);
+}
+$('bUndo').onclick = histUndo;
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !AR.on && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && HIST.stack.length) { e.preventDefault(); histUndo(); } });
 /** 外から来た状態(リンク・ファイル・保存)を確かめる: 色は決まった色だけ、位置は数字だけ通す */
 const isNum = v => typeof v === 'number' && isFinite(v);
 const okLL = p => p && isNum(p.lat) && isNum(p.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180;
@@ -3454,7 +3530,7 @@ async function openTerrain(D, st, msg) {
     await finishBuild(D, true);
     if (st) await applyState(st);
   } catch (e) { $('prog').style.display = 'none'; }
-  finally { restoring = false; savedUI(); }
+  finally { restoring = false; savedUI(); histNote(); }
 }
 /** 地形ができたあとに、表示の設定・流域・視点・出発・道筋を戻す */
 async function applyState(st) {
@@ -3569,7 +3645,7 @@ async function openShared() {
   try { PINS = st.pins || []; START = st.start || null; BASINS = []; ROUTE = null; CUR_SAVED = null;
     const g0 = G; await build(); if (G === g0) throw new Error('build'); await applyState(st); }
   catch (x) { [PINS, START, BASINS, ROUTE, CUR_SAVED] = old; restoring = false; pinHint('地形を作れませんでした。電波のある所でリンクを開き直してください', 10000); return true; }
-  restoring = false; await saveCurrent(d.n || null, true);
+  restoring = false; histNote(); await saveCurrent(d.n || null, true);
   pinHint(`「${d.n || '送られてきた地形'}」を開いて、このスマホに保存しました`); return true;
 }
 /* ファイル: 先頭 'CK3D' + 見出しの長さ(4バイト) + 見出し(JSON) + 標高などの中身 */
