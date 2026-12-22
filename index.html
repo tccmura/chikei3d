@@ -221,7 +221,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gr
 .ctl label[hidden]{display:none}
 /* 色の切り替え: 業務ボードと同じ一続きのボタン */
 .seg{position:relative;display:inline-flex;border-radius:var(--rb);overflow:hidden;background:var(--fill)}
-.seg button{position:relative;z-index:1;border-radius:0;min-height:var(--h2);padding:0 12px;font-size:14px;color:var(--sub);background:transparent!important;transition:color .15s,transform .12s ease-out}
+.seg button{position:relative;z-index:1;border-radius:0;min-height:var(--h2);min-width:42px;padding:0 12px;font-size:14px;color:var(--sub);background:transparent!important;transition:color .15s,transform .12s ease-out}
 .seg button:active:not(:disabled){transform:scale(.93)}
 .seg button[aria-pressed=true]{color:#fff;font-weight:600}
 /* 選んでいる印: 次のボタンへ滑って移る(少し行き過ぎてから止まる) */
@@ -427,7 +427,7 @@ td{font-variant-numeric:tabular-nums}
   /* グラフを出したまま「表示」を開いている間は、道筋の欄をしまう */
   #p3d:is(.cut,.prof):has(.ctl.open) #routeBox{display:none}
   .ctl{gap:8px}
-  .seg button{padding:0 2px;font-size:13px}
+  .seg button{padding:0 2px;font-size:13px;min-width:min(42px,10.5vw)}
   h1 .mk{width:26px;height:26px}
   #routeBox .rs button{font-size:13px;padding:0 11px}
 }
@@ -877,15 +877,17 @@ function parseLL(q) {
 }
 let llMark = null;
 /* 地名検索 */
+let SEARCH_N = 0; // 続けて探した時は、最後の結果だけを出す
 $('fSearch').addEventListener('submit', async e => {
   e.preventDefault();
-  const q = $('q').value.trim(), box = $('hits');
+  const q = $('q').value.trim(), box = $('hits'), tok = ++SEARCH_N, late = () => tok !== SEARCH_N;
   box.textContent = ''; box.style.display = 'none';
   if (!q || !map) return; if (llMark) { llMark.remove(); llMark = null; }
   const ll = parseLL(q); if (ll) { $('q').blur(); showTab('map'); map.setView(ll, 16); llMark = L.circleMarker(ll, { radius: 7, color: '#fff', weight: 3, fillColor: '#2b2b2b', fillOpacity: 1, interactive: false }).addTo(map); return; }
+  const slow = setTimeout(() => { if (!late()) { box.textContent = '探しています…'; box.style.display = 'block'; } }, 500);
   try {
     const r = await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(q));
-    const key = s => String(s).normalize('NFKC').replace(/\s/g, ''), K = key(q), T = f => key(f.properties.title), hit = f => T(f) === K, all = await r.json();
+    const key = s => String(s).normalize('NFKC').replace(/\s/g, ''), K = key(q), T = f => key(f.properties.title), hit = f => T(f) === K, all = await r.json(); if (late()) return; clearTimeout(slow); box.textContent = '';
     const near = (a, b) => Math.hypot(a.geometry.coordinates[0] - b.geometry.coordinates[0], a.geometry.coordinates[1] - b.geometry.coordinates[1]) < 0.05, uniq = a => a.filter((f, i) => !a.slice(0, i).some(o => near(o, f)));
     // 先に出す順: 1) その名前の市町村(「石川県金沢市」。「金沢」と入れた時も) 2) ぴったり同じ名前の所。県や市の名前が付いた方を出す。同じ名前が3か所以上ある時は、地理院の順のまま
     const PREF = /^(?:北海道|東京都|京都府|大阪府|.{2,3}県)(.+)$/, isMuni = f => { const m = T(f).match(PREF); return !!m && [m[1], m[1].replace(/^.{1,6}?郡/, '')].some(t => t.startsWith(K) && (t === K ? /[市区町村]$/ : /^[市区町村]$/).test(t.slice(t === K ? 0 : K.length))); };
@@ -900,7 +902,7 @@ $('fSearch').addEventListener('submit', async e => {
       box.appendChild(b);
     });
     box.style.display = 'block';
-  } catch (err) { box.textContent = '検索できませんでした。'; box.style.display = 'block'; }
+  } catch (err) { if (!late()) { clearTimeout(slow); box.textContent = '検索できませんでした。'; box.style.display = 'block'; } }
 });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('form.search')) $('hits').style.display = 'none'; });
 
@@ -2219,7 +2221,9 @@ const AR_EYE = 1.5, AR_FOV_LONG = 67, AR_R = LITE ? 2500 : 3000, RAD = Math.PI /
 let arScene = null, arCam = null, arMap = null;
 const loadJs = u => new Promise((ok, ng) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => ng(new Error(u)); document.head.appendChild(s); });
 /** 太い線の部品(AR のときだけ読む) */
-async function arLineLib() {
+let arLibP = null; // 取っている途中。続けて押しても、二重に取りに行かない
+function arLineLib() { return arLibP = arLibP || arLineGet().catch(e => { arLibP = null; throw e; }); }
+async function arLineGet() {
   if (THREE.LineSegments2) return;
   const b = 'https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/lines/';
   for (const n of ['LineSegmentsGeometry', 'LineMaterial', 'LineSegments2']) await loadJs(b + n + '.js');
@@ -2859,7 +2863,10 @@ async function arStart(test, view, at) {
       if (!stream) return;
     } finally { AR.starting = false; }
   }
+  const wait = THREE.LineSegments2 ? 0 : setTimeout(() => progress('準備中', 0.3), 250); // 初めての時だけ部品を取りに行く
   try { await arLineLib(); } catch (e) { if (stream) stream.getTracks().forEach(t => t.stop()); arFail('AR の部品を読み込めませんでした。ネットにつながっているか確かめてください。'); return; }
+  finally { if (wait) { clearTimeout(wait); $('prog').style.display = 'none'; } }
+  if (AR.on || !mesh) { if (stream) stream.getTracks().forEach(t => t.stop()); return; } // 待っている間に、もう一度押されて先に開いていた
   const box = $('ar'); if (box.parentNode !== document.body) document.body.appendChild(box);
   Object.assign(AR, { on: true, test: !!test, stream, sens: null, qOk: false, absSeen: false, offC: null, x: null, z: null, eye: null, skyAt: null, builtAt: null, manual: false, two: null, yaw: 0, pitch: 0,
     view: !!view, stand: !view && !!START && !!pinInModel(START.lat, START.lon), glass: null, eyeH: 1.5, gh: null, lat: null, lon: null, gps: view ? null : AR.gps, geoMesh: null, geoSym: null, geoOn: false, ground: null,
@@ -4180,12 +4187,14 @@ function shotCanvas() {
     g.fillStyle = '#1f1f1f'; g.textBaseline = 'middle'; for (const s of sp) g.fillText(s.textContent, 23, 10 + bh * parseFloat(s.style.top) / 100); g.restore(); }
   return c;
 }
-$('bShot').onclick = async () => {
+let shotBusy = false; // 続けて押しても、同じ画像を何枚も出さない
+$('bShot').onclick = async () => { if (shotBusy) return; shotBusy = true; try { await shotMake(); } finally { setTimeout(() => { shotBusy = false; }, 600); } };
+async function shotMake() {
   if (!mesh || AR.on) return; buzz(8); ctlShut(); let b = null; try { b = await new Promise(r => shotCanvas().toBlob(r, 'image/jpeg', 0.92)); } catch (e) {} if (!b) { pinHint('画像を作れませんでした'); return; }
   const n = `地形3D_${stamp()}.jpg`, file = new File([b], n, { type: 'image/jpeg' });
   if (LITE && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (x) { if (x.name === 'AbortError') return; } }
   save(n, [b], 'image/jpeg'); pinHint('画像を保存しました');
-};
+}
 function stamp() { const d = new Date(), p = v => String(v).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; }
 function save(name, parts, type) {
   const b = new Blob(parts, { type }), a = document.createElement('a');
@@ -4476,6 +4485,12 @@ async function phOpen(p, fromCam) {
 async function phMemoKeep() { const p = PH.view, v = $('phMemo').value.trim(); if (p && v !== (p.memo || '')) await phChange(p, { memo: v }); }
 function phShut() { phMemoKeep(); const im = $('phVi'); if (im.src.startsWith('blob:')) URL.revokeObjectURL(im.src); im.removeAttribute('src'); $('phV').hidden = true; PH.view = null; }
 $('phMemo').onchange = phMemoKeep; $('phVx').onclick = $('phVo').onclick = phShut;
+// パソコンの Esc: 一番手前の物を1つ閉じる(写真 →「見る」→「表示」の欄)。ピン・測る・断面の Esc はそれぞれの所
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.isComposing) return; $('hits').style.display = 'none';
+  if (!$('phV').hidden) phShut(); else if (!$('ar').hidden && AR.view) { if (!$('arPickX').hidden) arTwo(null); else arStop(); } else if ($('tapMenu').hidden && $('pinEd').hidden && !measMode && !cutMode) ctlShut();
+}, true);
+document.addEventListener('touchstart', () => {}, { passive: true }); // iPhone は、これがないとボタンを押した時の動き(:active)が出ない
 for (const [id, d] of [['phPrev', -1], ['phNext', 1]]) $(id).onclick = async () => { await phMemoKeep(); const a = phCur(), q = a[a.indexOf(PH.view) + d]; if (q) phOpen(q); };
 $('phVl').onclick = () => { const p = PH.view, c = !!PH.cam, tab = document.body.dataset.tab; phShut(); if (c) $('cam').hidden = true; phPlace(p, () => { if (PH.cam) $('cam').hidden = false; else { showTab(tab); if (tab === 'photo') phOpen(p); } }); };
 $('phVs').onclick = async () => { const p = PH.view; await phMemoKeep(); try { await phOut(`${phFile(phName())}_${p.no}.jpg`, [jpegExif(await IDB.get('ph:' + p.id), p)], 'image/jpeg'); } catch (e) { phMsg('送れませんでした'); } };
