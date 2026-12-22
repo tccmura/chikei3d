@@ -127,8 +127,8 @@ nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;
 #p3d:is(.cut,.prof) #bCam3{bottom:calc(var(--sectH,194px) + 124px)}
 #cutHint{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);background:#1f1f1fe6;color:#fff;border-radius:var(--r2);padding:9px 14px;font-size:14px;line-height:1.45;text-align:center;z-index:2;pointer-events:none}
 #cutHint[hidden]{display:none}
-#basinBox{position:absolute;right:12px;bottom:204px;background:var(--panel);box-shadow:var(--sh);border-radius:var(--r2);padding:3px 3px 3px 12px;font-size:14px;font-variant-numeric:tabular-nums;z-index:2}
-#basinBox[hidden]{display:none}
+#basinBox{position:absolute;right:12px;bottom:204px;background:var(--panel);box-shadow:var(--sh);border-radius:var(--r2);padding:3px 3px 3px 12px;font-size:14px;font-variant-numeric:tabular-nums;z-index:2;overflow:auto;overscroll-behavior:contain}
+#basinBox[hidden]{display:none}#p3d.legOff #hypLeg{display:none}#p3d:has(#basinBox.side) #cutHint{z-index:3}
 #routeBox{position:absolute;left:10px;top:calc(var(--ctlB,60px) + 8px);max-width:calc(100% - 20px);background:var(--panel);box-shadow:var(--sh);border-radius:var(--r3);padding:10px 10px 10px 14px;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;z-index:2}
 #routeBox[hidden]{display:none}
 #routeBox:has(> .rs){padding:0;background:none;box-shadow:none}
@@ -170,7 +170,7 @@ nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;
 #routeBox .lg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
 #p3d:is(.cut,.prof) #basinBox{bottom:calc(var(--sectH,194px) + 192px)}
 #basinBox .brow{display:flex;align-items:center;gap:7px}#basinBox .brow .bx{margin-left:auto}
-#basinBox .all{display:block;width:calc(100% + 6px);margin:3px 0 3px -6px;min-height:var(--h1);font-size:13px}
+#basinBox .all{position:sticky;bottom:0;box-shadow:0 0 0 4px var(--panel);display:block;width:calc(100% + 6px);margin:3px 0 3px -6px;min-height:var(--h1);font-size:13px}
 #basinBox .bdot{width:10px;height:10px;border-radius:50%;flex:none}#basinBox small{display:block;font-size:12px}
 
 #p3d.picking canvas{cursor:crosshair}
@@ -432,7 +432,7 @@ td{font-variant-numeric:tabular-nums}
   /* グラフを出している間は、左にグラフ、右に地形 */
   #p3d:is(.cut,.prof) #view{left:50%}:is(#sect,#prof){right:50%;padding:8px 10px 4px 12px}:is(#sect,#prof) .hd{gap:4px 6px;font-size:12px}#sect .hd .sp{flex:0 0 100%;margin-top:-4px}:is(#sect,#prof) .hd button{padding:0 9px;gap:4px;font-size:12px}:is(#sect,#prof) .gw{height:92px}
   #p3d:is(.cut,.prof) :is(#cutHint,#readout){left:calc(50% + 4px);bottom:12px;max-width:calc(50% - 168px)}#p3d:is(.cut,.prof) #measBox{z-index:3;right:auto;width:calc(50% - 10px)}#p3d:is(.cut,.prof) #geoCredit{max-width:calc(50% - 10px)}
-  #routeBox{max-width:min(383px,calc(100% - 174px))}#p3d:is(.cut,.prof,:has(.ctl.open)) #routeBox:has(.sum){width:calc(50% - 10px)}
+  #routeBox{max-width:min(383px,calc(100% - 174px))}#p3d:has(#basinBox:not([hidden])) #routeBox{max-width:min(383px,calc(100% - 315px))}#p3d:is(.cut,.prof,:has(.ctl.open)) #routeBox:has(.sum){width:calc(50% - 10px)}
   #p3d:is(.cut,.prof):has(.ctl.open) #routeBox{display:none}
   #tapMenu{display:grid;grid-template-columns:auto auto;max-width:400px}#tapMenu>:not(button){grid-column:1/-1}
   body[data-tab=view] #phMsg{top:calc(62px + env(safe-area-inset-top))}
@@ -3464,8 +3464,20 @@ function drawBasins() {
   g.traverse(o => { o.userData.noClip = false; }); basinObj = g; scene.add(g);
 }
 /** 3D の右上に、出した流域の一覧(番号・面積・消すボタン) */
+/** 流域の一覧の場所: ふつうは右のボタンの上。上の欄との間に入りきらない時は、ボタンの左へ移して長く取り、それでも足りない分は一覧の中で動かす(スマホの横向きは CSS で決める) */
+function basinFit() {
+  const box = $('basinBox'), p = $('p3d'), st = box.style, off = o => { p.classList.toggle('legOff', !!o); };
+  if (box.hidden || !p.clientHeight || matchMedia('(min-width:560px) and (max-width:999px) and (max-height:480px)').matches) { st.right = st.bottom = st.maxHeight = st.visibility = ''; box.classList.remove('side'); off(); return; }
+  const H = p.clientHeight, W = p.clientWidth, need = box.scrollHeight, left = r => W - r - box.offsetWidth;
+  // 上の欄(「表示」と道筋)のうち、一覧の真上に来る物の下の端
+  const topAt = x => Math.max(2, ...[$('ctl'), $('routeBox')].map(e => e.hidden || !e.offsetHeight || e.offsetLeft + e.offsetWidth < x ? 0 : e.offsetTop + e.offsetHeight)) + 8;
+  const g = p.classList.contains('prof') ? $('prof') : p.classList.contains('cut') ? $('sect') : null, base = g ? g.offsetHeight + 22 : 12, low = !g && innerWidth >= 900 ? 112 : 70; // low = 下に出る案内と標高の欄の分
+  let b = base + 192, top = topAt(left(12)), side = H - top - b < need; if (side) { top = topAt(left(78)); b = base + (H - top - base - low >= Math.min(need, 110) ? low : 0); }
+  const h = H - top - b; st.right = side ? '78px' : ''; st.bottom = b + 'px'; st.maxHeight = Math.max(0, h) + 'px'; st.visibility = h < 40 ? 'hidden' : ''; box.classList.toggle('side', side); off(side && left(78) < 77);
+}
+{ const o = new ResizeObserver(basinFit); for (const id of ['p3d', 'ctl', 'routeBox', 'basinBox', 'sect', 'prof']) o.observe($(id)); }
 function basinList() {
-  const box = $('basinBox'); box.textContent = '';
+  const box = $('basinBox'), y = box.scrollTop, n0 = box.querySelectorAll('.brow').length; box.textContent = '';
   box.hidden = !BASINS.length;
   for (const b of BASINS) {
     const r = document.createElement('div'); r.className = 'brow';
@@ -3477,6 +3489,7 @@ function basinList() {
   if (BASINS.length > 1) { // まとめて消す(本人「一個一個消すんじゃなくて」)
     const a = document.createElement('button'); a.type = 'button'; a.className = 'all'; a.textContent = '流域を全部消す'; a.onclick = () => { buzz(8); BASINS = []; drawBasins(); basinList(); }; box.appendChild(a);
   }
+  basinFit(); box.scrollTop = BASINS.length > n0 ? box.scrollHeight : y; // 足した時は、足した流域が見えるように
   $('cBasin').disabled = !BASINS.length;
   $('basinNote').textContent = BASINS.length ? `${BASINS.length} か所（${BASINS.map(b => `No.${b.no} ${basinArea(b)}`).join('、')}）` : '（まだ出していません）';
 }
