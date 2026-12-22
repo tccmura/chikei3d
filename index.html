@@ -61,24 +61,24 @@ input[type=search],.ctl select,.row select,.opt select{border:1px solid var(--bt
 /* 方位の印と断面のグラフ */
 .compass{position:absolute;right:12px;bottom:12px;width:52px;height:52px;min-height:0;padding:0;border-radius:50%;z-index:2}
 .compass svg{width:42px;height:42px}
-#sect{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:2px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:10px;padding:6px 10px 4px;font-size:13px;z-index:2}
-#sect[hidden],.ctl[hidden],.compass[hidden],button[hidden]{display:none}
-#sect .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#sect .hd .sp{flex:1}
-#sect .hd button{min-height:30px;padding:0 10px;font-size:13px}
-#sect .hd #sectInfo{color:var(--sub);font-variant-numeric:tabular-nums}
-#sect .gw{position:relative;flex:none;height:122px}
+:is(#sect,#prof){position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:2px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:10px;padding:6px 10px 4px;font-size:13px;z-index:2}
+#prof[hidden],#sect[hidden],.ctl[hidden],.compass[hidden],button[hidden]{display:none}
+:is(#sect,#prof) .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+:is(#sect,#prof) .hd .sp{flex:1}
+:is(#sect,#prof) .hd button{min-height:30px;padding:0 10px;font-size:13px}
+:is(#sect,#prof) .hd :is(#sectInfo,#profInfo){color:var(--sub);font-variant-numeric:tabular-nums}
+:is(#sect,#prof) .gw{position:relative;flex:none;height:122px}
 #slopeInfo{font-size:13px;font-variant-numeric:tabular-nums;line-height:1.35}
 #slopeInfo[hidden]{display:none}
 #slopeInfo .tag{font-size:13px}
-#sectSvg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;color:var(--ink)}
-#sectHover{position:absolute;right:10px;top:2px;pointer-events:none;color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--panel) 85%,transparent);border-radius:4px;padding:0 4px}
-#sectHover:empty{display:none}
-#sectSvg .ax{fill:var(--sub);font-size:11px}
-#sectSvg .gl{stroke:var(--line)}
-#p3d.cut .compass,#p3d.cut #readout{bottom:var(--sectH,194px)}
+:is(#sectSvg,#profSvg){position:absolute;inset:0;width:100%;height:100%;touch-action:none;color:var(--ink)}
+:is(#sectHover,#profHover){position:absolute;right:10px;top:2px;pointer-events:none;color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--panel) 85%,transparent);border-radius:4px;padding:0 4px}
+:is(#sectHover,#profHover):empty{display:none}
+:is(#sectSvg,#profSvg) .ax{fill:var(--sub);font-size:11px}
+:is(#sectSvg,#profSvg) .gl{stroke:var(--line)}
+#p3d:is(.cut,.prof) .compass,#p3d:is(.cut,.prof) #readout{bottom:var(--sectH,194px)}
 .compass.arBtn{bottom:74px;font-size:16px;font-weight:700;letter-spacing:.02em}
-#p3d.cut .compass.arBtn{bottom:calc(var(--sectH,194px) + 62px)}
+#p3d:is(.cut,.prof) .compass.arBtn{bottom:calc(var(--sectH,194px) + 62px)}
 #cutHint{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);max-width:calc(100% - 20px);background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid #d0331a;border-radius:8px;padding:6px 12px;font-size:14px;text-align:center;z-index:2;pointer-events:none}
 #cutHint[hidden]{display:none}
 #basinBox{position:absolute;right:12px;bottom:128px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:8px;padding:2px 2px 2px 10px;font-size:14px;font-variant-numeric:tabular-nums;z-index:2}
@@ -99,11 +99,19 @@ input[type=search],.ctl select,.row select,.opt select{border:1px solid var(--bt
 #routeBox .lg{display:flex;flex-wrap:wrap;gap:2px 10px;color:var(--sub);font-size:12px}
 #routeBox .lg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
 #routeBox .lg i.mx{width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px #fff,0 0 0 3px #0003}
-#p3d.cut #basinBox{bottom:calc(var(--sectH,194px) + 116px)}
+#p3d:is(.cut,.prof) #basinBox{bottom:calc(var(--sectH,194px) + 116px)}
 #basinBox .brow{display:flex;align-items:center;gap:6px}
 #basinBox .bdot{width:10px;height:10px;border-radius:50%;flex:none}
 #basinBox .bx{min-height:0;height:30px;width:30px;padding:0;border:0;background:none;box-shadow:none}
 #p3d.picking canvas{cursor:crosshair}
+#p3d.prof #sect{display:none}
+#prof .gw{height:136px}#profHover{top:0;right:4px}
+#hypLeg{position:absolute;left:10px;bottom:58px;display:flex;gap:5px;padding:9px 8px 9px 7px;height:118px;box-sizing:border-box;background:color-mix(in srgb,var(--panel) 85%,transparent);border:1px solid var(--line);border-radius:8px;font-size:11px;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink);pointer-events:none;z-index:1}
+#hypLeg[hidden]{display:none}
+#hypLeg i{width:10px;border-radius:2px}
+#hypLeg div{position:relative;width:var(--w,3em)}
+#hypLeg span{position:absolute;left:0;transform:translateY(-50%);white-space:nowrap}
+#p3d:is(.cut,.prof) #hypLeg{bottom:calc(var(--sectH,194px) + 48px)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #hits{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:1200;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 20px #0003;display:none}
 #hits button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;white-space:normal;box-shadow:none;background:var(--panel)}
@@ -350,6 +358,12 @@ td{font-variant-numeric:tabular-nums}
       <div id="slopeInfo" hidden></div>
       <div class="gw"><svg id="sectSvg" aria-label="断面のグラフ（横は距離、縦は標高）"></svg><span id="sectHover"></span></div>
     </div>
+    <div id="prof" hidden>
+      <div class="hd"><b>縦断図</b><span id="profInfo"></span><span class="sp"></span>
+        <button id="bProfOff" title="縦断図を閉じる"><svg class="ic"><use href="#i-x"/></svg>閉じる</button></div>
+      <div class="gw"><svg id="profSvg" aria-label="道筋の縦断図（横は道のり、縦は標高）"></svg><span id="profHover"></span></div>
+    </div>
+    <div id="hypLeg" hidden aria-label="標高の色の凡例"></div>
     <div id="readout"></div>
     <div id="geoCredit" class="geoCr" hidden>地質図: 産総研地質調査総合センター「20万分の1日本シームレス地質図V2」</div>
     <div id="cutHint" hidden></div>
@@ -455,7 +469,7 @@ td{font-variant-numeric:tabular-nums}
         <li><b>流域を出す</b>　「流域」を押して、横断管の位置などを 3D の地表か地図で押すと、そこより上流で水が集まる範囲と面積が出ます。何か所でも出せます。出口の印の近く（15m 以内）をもう一度押すとその流域だけ、「流域」をもう一度押すと全部消えます。
           <div class="sub">押した所は、近く（15m 以内）で一番水が集まる所に合わせます。法面や崖の途中など近くに谷が無いときは、そこから水が流れていく先の谷（100m 以内）に合わせます。地面の形だけで決めるので、側溝・管渠・盛土の下の横断管や、選んだ範囲の外の上流は入りません。書き出しの DXF に入れられます。</div></li>
         <li><b>ピンを立てる</b>　3D の地表か地図を2回続けて押すと、色付きのピンが立ちます（作った範囲の中だけ）。同じピンを2回押すと消えます。AR では光の柱で出て、山の陰の所も薄く見えます。AR の画面で景色を1回押すと、押した先の地面にピンが立ちます（何 m 先か出ます）。柱の足元を押すと消えます。ピンの横には、まっすぐ測った距離が出ます（3D は選んだ出発から、なければ今いる所から。AR は立っている所から）。
-          <div class="sub">「ピンへの道筋」を押すと、今いる所（作った範囲の外なら最初のピン）からピンを全部回る道筋を、3D・地図・AR に出します。「出発を選ぶ」を押して 3D か地図を押すと、そこから出発にできます（電波のあるうちに道筋を作っておけます）。勾配20%以上の所はなるべく避けて、一番短い道にします。避けると大きく遠回りになる所だけは20%以上を通り、その区間を赤で示します。崖（細かい標高で隣との勾配が45°以上の所）は通りません。崖を通らないと行けないピンがあるときは、道筋を出さずにそのピンを示します。色は勾配（緑 10%未満・黄 〜15%・橙 〜20%・赤 20%以上）です。地面の形だけで決めるので、藪・川・崖の小さな段差・道や柵は入っていません。</div></li>
+          <div class="sub">「ピンへの道筋」を押すと、今いる所（作った範囲の外なら最初のピン）からピンを全部回る道筋を、3D・地図・AR に出します。「出発を選ぶ」を押して 3D か地図を押すと、そこから出発にできます（電波のあるうちに道筋を作っておけます）。勾配20%以上の所はなるべく避けて、一番短い道にします。避けると大きく遠回りになる所だけは20%以上を通り、その区間を赤で示します。斜面そのものが35°以上の所も、横切りを含めてなるべく避け、通るときは「急斜面」に長さを出します。歩く時間は、水平 4km/時に、登り 300m につき1時間を足した目安です（休みは入れていません）。「縦断図」を押すと、道筋に沿った標高と勾配のグラフが出ます。グラフをなぞると、3D と地図の同じ所に印が出ます。崖（45°以上の所）は通りません。崖を通らないと行けないピンや出発があるときは、道筋を出さずにそれを示します。色は勾配（緑 10%未満・黄 〜15%・橙 〜20%・赤 20%以上）です。地面の形だけで決めるので、藪・川・崖の小さな段差・道や柵は入っていません。</div></li>
         <li><b>AR で景色に重ねる</b>（スマホ）　「AR」を押すと、カメラの景色に等高線（計曲線は黄色と標高の数字）・流域・谷筋・断面（地面の下は半透明の壁）を重ねます。中央の十字の先の標高と水平距離が下に出ます。
           <div class="sub">ずれていたら画面をなぞって、水色の線（いる所から見た稜線）を実際の稜線に重ねます。2本指で大きさを合わせます。立っている所はふだん GPS で決まります。近くを合わせたいときは「位置補正」で、立っている所（GPS のままでも可）と、見えている目印1つを地図で押します。押した所に印が出るので、よければ「決定」を押します。作った範囲の外の地形は入りません。上の「等高線」「道筋」で線を出す・消すを切り替えられます（両方消すとピンだけ）。合わせたあとは「画面ロック」を押しておくと、うっかり画面に触っても線が動きません。</div></li>
         <li><b>ここから見る</b>　現場にいなくても、立つ所を地図で押すと、そこに立ったときの見え方を出します。地面は 3D と同じ色（航空写真など）で描き、等高線・ピンの光の柱・道筋を重ねます。スマホを向けて見回すほか、画面をなぞっても見回せます（「スマホの向き」を消すと指だけ）。「高さ」で目の高さを 1.5m・10m・30m・100m に変えられます。「地面」を消すと、等高線などの線だけになります（山の陰の線は隠れたまま）。「立つ所」で別の所へ移れます。
@@ -806,9 +820,15 @@ async function fetchBitmap(url) {
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 }
+/** 通信の失敗は、少し待って2回まで取り直す(404 = データなし は取り直さない。電波なしと分かっている時もすぐやめる) */
+async function fetchTile(url) {
+  for (let n = 0; ; n++) {
+    try { return await fetchBitmap(url); } catch (e) { if (n >= 2 || navigator.onLine === false) throw e; await new Promise(r => setTimeout(r, n ? 1200 : 400)); }
+  }
+}
 async function fetchDem(url) {
   try {
-    const bm = await fetchBitmap(url); if (!bm) return null;
+    const bm = await fetchTile(url); if (!bm) return null;
     cx.clearRect(0, 0, TS, TS); cx.drawImage(bm, 0, 0); bm.close && bm.close();
     const d = cx.getImageData(0, 0, TS, TS).data, h = new Float32Array(TS * TS);
     for (let i = 0; i < TS * TS; i++) {
@@ -826,9 +846,13 @@ function progress(t, f) { $('prog').style.display = 'block'; $('progT').textCont
 
 const SRCN = ['データなし', 'DEM5A', 'DEM5B', 'DEM5C', 'DEM10B', 'DEM10B（粗）', 'DEM1A'];
 let G = null; // 作った格子
+/** 標高を取ってきて 3D を作る。作れなかった時は、今の地形と残してある地形をそのままにして、理由を投げる */
 async function build() {
-  if (!P) return;
-  $('bBuild').disabled = true; fails = 0; showTab('view');
+  if (!P) return; const f0 = fails;
+  try { await buildRun(); } catch (e) { fails = f0; $('prog').style.display = 'none'; $('bBuild').disabled = false; throw e; }
+}
+async function buildRun() {
+  $('bBuild').disabled = true; fails = 0; showTab('view'); $('cutHint').hidden = true; /* 前の失敗の知らせを消す */
   const z = P.z;
   const px0 = Math.floor(lon2px(P.W, z)), px1 = Math.ceil(lon2px(P.E, z)), py0 = Math.floor(lat2py(P.N, z)), py1 = Math.ceil(lat2py(P.S, z));
   const GW = px1 - px0, GH = py1 - py0, H = new Float32Array(GW * GH).fill(NaN), SRC = new Uint8Array(GW * GH);
@@ -879,15 +903,21 @@ async function build() {
   let done = 0;
   progress('標高を取得中 0/' + tasks.length, 0);
   const f1 = z === 17 ? 0.7 : z === 15 ? 0.8 : 1;
+  // 標高が1点も無ければ、空の地形で前の地形を上書きしないよう、ここでやめる
+  const some = () => { for (let k = 0; k < H.length; k++) if (H[k] === H[k] && inM(k)) return true; return false; }, keep = G ? '。前の地形はそのまま残っています' : '';
+  const noNet = () => new Error('標高を取れませんでした。電波のある所で、もう一度「3Dを作る」を押してください' + keep);
   await pool(tasks, 6, () => { done++; progress(`標高を取得中 ${done}/${tasks.length}`, done / tasks.length * f1); });
+  if (fails >= tasks.length && !some()) throw noNet();
   if (z === 17) { // 1m の無い所を 5m(5A→5B→5C) で埋める
     await fill('dem5a_png', 15, 1, '5m', 0.7, 0.8);
     await fill('dem5b_png', 15, 2, '5m', 0.8, 0.85);
     await fill('dem5c_png', 15, 3, '5m', 0.85, 0.9);
   }
   if (z >= 15) await fill('dem_png', 14, 4, '10m', 0.9, 1); // 5m の無い所を DEM10B(z14) で埋める
+  if (!some()) throw fails ? noNet() : new Error('この範囲には標高のデータがありません（海など）' + keep);
   const D = { z, px0, py0, GW, GH, H, SRC, M, poly: P.poly, bb: { N: P.N, S: P.S, W: P.W, E: P.E }, fails };
   CUR_SAVED = null; await finishBuild(D); savedUI();
+  if (fails) pinHint(`標高のタイルを ${fails} 枚取れませんでした。その所は粗い標高か空白です。電波のよい所で作り直してください`, 10000);
   saveTerrain(D); // 次に開いたときに戻せるよう、端末に残す
 }
 /** 標高の格子から 3D を組み立てる(作ったときと、保存から戻すとき) */
@@ -919,7 +949,7 @@ async function finishBuild(D, restored) {
   $('bCsvAll').disabled = GW * GH > CSV_MAX;
   $('bCsvAll').title = GW * GH > CSV_MAX ? '点が多すぎるため、範囲を狭めてください' : '';
 }
-$('bBuild').onclick = () => build().catch(err => { $('prog').style.display = 'none'; $('bBuild').disabled = false; $('mSel').innerHTML = '<span class="warn">作れませんでした: ' + String(err.message || err).replace(/[&<>"']/g, '') + '</span>'; });
+$('bBuild').onclick = () => build().catch(err => { const t = '作れませんでした: ' + String(err.message || err).replace(/[&<>"']/g, ''); $('mSel').innerHTML = '<span class="warn">' + t + '</span>'; pinHint(t, 10000); }); // スマホは 3D のタブに移っているので、そちらにも出す
 
 /** 元の格子で (i,j) の標高。データなしは NaN */
 const hAt = (i, j) => G.H[j * G.GW + i];
@@ -953,7 +983,7 @@ let photoZ = null, R = null, scene, cam, ctl, sun, hemi, mesh = null, skirt = nu
 function init3d() {
   if (R) return;
   R = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  R.setPixelRatio(DRAW.full = Math.min(2, window.devicePixelRatio || 1));
   R.outputEncoding = THREE.sRGBEncoding;
   R.toneMapping = THREE.NoToneMapping; // ACES は明るい斜面の色を抜いて白っぽくするので使わない
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -969,7 +999,10 @@ function init3d() {
   new ResizeObserver(resize3d).observe($('view'));
   resize3d();
   R.localClippingEnabled = true;
-  R.setAnimationLoop(() => { if (AR.on) { arFrame(); return; } ctl.update();facePin(); if (SIM) simStep(); syncClip(); updateCompass(); R.render(scene, cam); });
+  R.shadowMap.autoUpdate = false; // 影は、影を落とす物か光が変わった時だけ作り直す(drawLoop)
+  R.setAnimationLoop(drawLoop);
+  R.domElement.addEventListener('webglcontextrestored', () => { DRAW.force = true; });
+  document.addEventListener('visibilitychange', () => { DRAW.force = true; });
   $('compass').onclick = northUp;
   R.domElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pick(e); });
   R.domElement.addEventListener('click', pick);
@@ -979,8 +1012,53 @@ function init3d() {
   R.domElement.addEventListener('click', pinClick);
   R.domElement.addEventListener('pointermove', e => { if (cutMode && cut3A && !cut3Busy && e.pointerType === 'mouse') { const h = hitTerrain(e, 30); cut3Draw(h && h.p); } });
 }
+/* ---------- 描くのは、見え方が変わった時だけ(電池の節約) ----------
+   毎コマ、視点と、3D に置いてある物の状態(位置・大きさ・出す消す・色や絵の版)を前に描いた時と比べ、同じなら描かない。
+   物を足したり変えたりする側では、何もしなくてよい。3D が見えていない間(スマホの地図・情報のタブ)は、雨の計算も休む */
+const DRAW = { full: 1, low: false, slow: false, n: 0, avg: 0, calm: 0, t: 0, force: true, sig: 0, shadow: 0, late: false, pos: new THREE.Vector3(), quat: new THREE.Quaternion(), proj: new THREE.Matrix4() };
+const dF = new Float64Array(1), dU = new Uint32Array(dF.buffer);
+const dMix = (h, v) => { dF[0] = v; return Math.imul(Math.imul(h ^ dU[0], 16777619) ^ dU[1], 16777619); };
+/** 3D に置いてある物の状態を数にする(DRAW.nowSig = 全部、DRAW.nowSh = 影に関わる物だけ) */
+function sceneSig() {
+  let a = 0x811c9dc5 | 0, s = a;
+  scene.traverse(o => {
+    let h = 0x811c9dc5 | 0; const p = o.position, c = o.scale, r = o.rotation, g = o.geometry;
+    for (const v of [o.id, o.visible ? 1 : 0, p.x, p.y, p.z, c.x, c.y, c.z]) h = dMix(h, v);
+    if (o !== pin) { h = dMix(h, r.x); h = dMix(h, r.y); h = dMix(h, r.z); } // 人のピンはいつもカメラを向く。視点が動いた時に描くので、ここでは見ない
+    if (o.isLight) h = dMix(h, o.intensity);
+    if (g) { h = dMix(h, g.id); const q = g.attributes.position; if (q && q.version != null) h = dMix(h, q.version); }
+    if (o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      h = dMix(h, m.id); h = dMix(h, m.version); h = dMix(h, m.opacity); if (m.color) h = dMix(h, m.color.getHex()); if (m.map) { h = dMix(h, m.map.id); h = dMix(h, m.map.version); }
+      if (m.clippingPlanes) for (const w of m.clippingPlanes) { h = dMix(h, w.normal.x); h = dMix(h, w.normal.z); h = dMix(h, w.constant); } }
+    a = dMix(a, h); if (o.castShadow || o === pin) s = dMix(s, h);
+  });
+  DRAW.nowSig = a; DRAW.nowSh = s;
+}
+/** 重い端末では、回している間だけ画素を減らし、止まったら元の細かさに戻す(1コマが 24ms より長い時だけ。軽い端末ではいつも細かいまま) */
+function setLow(on) { if (DRAW.low === on) return; DRAW.low = on; R.setPixelRatio(on ? Math.max(1, DRAW.full / 2) : DRAW.full); DRAW.force = true; }
+function lowTick(dt) {
+  if (DRAW.full <= 1) return;
+  const fast = cam.position.distanceTo(DRAW.pos) > 5e-4 * cam.position.distanceTo(ctl.target); // 画面で 1px ほどより大きく動いた
+  if (!fast) { DRAW.n = 0; if (DRAW.low && ++DRAW.calm >= 8) setLow(false); return; }
+  DRAW.calm = 0; if (DRAW.slow) { setLow(true); return; }
+  if (dt < 200) { DRAW.avg = DRAW.n++ ? DRAW.avg * 0.8 + dt * 0.2 : dt; if (DRAW.n >= 8 && DRAW.avg > 24) DRAW.slow = true; }
+}
+function drawLoop() {
+  if (AR.on) { setLow(false); arFrame(); DRAW.force = true; return; }
+  if (!R.domElement.clientWidth) { DRAW.force = true; return; } // 見えていない
+  const now = performance.now(), dt = now - DRAW.t; DRAW.t = now;
+  ctl.update(); facePin(); lowTick(dt); if (SIM) simStep(); contLabTick(); syncClip(); sceneSig();
+  // 視点: 指を離した後のなめらかな止まり方が、目に見えない大きさになるまで
+  const moved = cam.position.distanceTo(DRAW.pos) > 1e-5 * cam.position.distanceTo(ctl.target) || 1 - Math.abs(cam.quaternion.dot(DRAW.quat)) > 1e-10 || !cam.projectionMatrix.equals(DRAW.proj);
+  const settle = !moved && DRAW.late; // 人のピンは視点に合わせて向きが変わるので、止まった時に影を合わせる
+  if (!moved && !settle && !DRAW.force && DRAW.nowSig === DRAW.sig) return;
+  if (DRAW.force || settle || DRAW.nowSh !== DRAW.shadow) R.shadowMap.needsUpdate = true;
+  DRAW.late = moved && !!pin; DRAW.force = false; DRAW.sig = DRAW.nowSig; DRAW.shadow = DRAW.nowSh;
+  DRAW.pos.copy(cam.position); DRAW.quat.copy(cam.quaternion); DRAW.proj.copy(cam.projectionMatrix);
+  updateCompass(); R.render(scene, cam);
+}
 function resize3d() {
-  if (!R || AR.on) return; const v = $('view'), w = v.clientWidth, h = v.clientHeight; if (!w || !h) return;
+  if (!R || AR.on) return; DRAW.force = true; const v = $('view'), w = v.clientWidth, h = v.clientHeight; if (!w || !h) return;
   R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); routeMats.forEach(m => m.resolution.set(w, h));
 }
 const RAMP = [[0, [56, 110, 72]], [0.16, [98, 146, 82]], [0.33, [160, 176, 98]], [0.5, [206, 186, 112]], [0.67, [184, 138, 86]], [0.84, [150, 118, 96]], [1, [196, 190, 184]]];
@@ -1082,6 +1160,38 @@ function setupSun() {
   const sc = sun.shadow.camera; sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = spanM * 0.1; sc.far = spanM * 4 + (G.mx - G.mn) * e * 3; sc.updateProjectionMatrix();
   sun.shadow.bias = -0.0003; sun.shadow.normalBias = 2 * r / sun.shadow.mapSize.x * 1.5;
 }
+/* 地表を指す点を速く探す: 面を 32×32 升ごとの箱に分けておき、線が通る箱を手前から順に、その中の面だけを調べる。
+   three の探し方(面を全部調べる)と同じ点・同じ面を返す。パソコンでマウスを動かすたびに呼ばれる */
+let RB = null;
+function rayBlocks() {
+  if (RB && RB.geo === geo) return RB;
+  const B = 32, p = geo.attributes.position.array, { nx, ny } = G, bw = Math.ceil((nx - 1) / B), bh = Math.ceil((ny - 1) / B), bx = new Float32Array(bw * bh * 6);
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const m = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+    for (let j = y * B; j <= Math.min(ny - 1, y * B + B); j++) for (let i = x * B; i <= Math.min(nx - 1, x * B + B); i++) { const k = (j * nx + i) * 3; for (let c = 0; c < 3; c++) { const v = p[k + c]; if (v < m[c]) m[c] = v; if (v > m[c + 3]) m[c + 3] = v; } }
+    bx.set(m, (y * bw + x) * 6); }
+  return RB = { geo, B, bw, bh, bx };
+}
+function meshRay(rc, out) {
+  const { B, bw, bh, bx } = rayBlocks(), p = geo.attributes.position.array, { nx, ny, cellIn } = G, inv = this.matrixWorld.clone().invert();
+  const o = rc.ray.origin.clone().applyMatrix4(inv), d = rc.ray.origin.clone().add(rc.ray.direction).applyMatrix4(inv).sub(o); // 長さはそのまま: t は 3D の中の距離になる
+  const O = [o.x, o.y, o.z], D = [d.x, d.y, d.z].map(v => Math.abs(v) < 1e-12 ? 1e-12 : v), hit = [];
+  for (let b = 0; b < bw * bh; b++) { let t0 = rc.near, t1 = rc.far;
+    for (let c = 0; c < 3 && t0 <= t1; c++) { let u = (bx[b * 6 + c] - 1e-3 - O[c]) / D[c], w = (bx[b * 6 + c + 3] + 1e-3 - O[c]) / D[c]; if (u > w) { const q = u; u = w; w = q; } if (u > t0) t0 = u; if (w < t1) t1 = w; }
+    if (t0 <= t1) hit.push([t0, b]); }
+  hit.sort((a, b) => a[0] - b[0]);
+  let bt = Infinity, F = null;
+  const tri = (a, b, c) => { // 線と三角形(a,b,c)。両面
+    const ax = p[a * 3], ay = p[a * 3 + 1], az = p[a * 3 + 2], ex = p[b * 3] - ax, ey = p[b * 3 + 1] - ay, ez = p[b * 3 + 2] - az, fx = p[c * 3] - ax, fy = p[c * 3 + 1] - ay, fz = p[c * 3 + 2] - az;
+    const hx = d.y * fz - d.z * fy, hy = d.z * fx - d.x * fz, hz = d.x * fy - d.y * fx, det = ex * hx + ey * hy + ez * hz; if (det === 0) return;
+    const sx = o.x - ax, sy = o.y - ay, sz = o.z - az, u = (sx * hx + sy * hy + sz * hz) / det; if (u < 0 || u > 1) return;
+    const qx = sy * ez - sz * ey, qy = sz * ex - sx * ez, qz = sx * ey - sy * ex, v = (d.x * qx + d.y * qy + d.z * qz) / det; if (v < 0 || u + v > 1) return;
+    const t = (fx * qx + fy * qy + fz * qz) / det; if (t >= rc.near && t <= rc.far && t < bt) { bt = t; F = [a, b, c, u, v]; } };
+  for (const [t0, b] of hit) { if (t0 > bt) break; const x = b % bw, y = (b - x) / bw;
+    for (let j = y * B; j < Math.min(ny - 1, y * B + B); j++) for (let i = x * B; i < Math.min(nx - 1, x * B + B); i++) { if (!cellIn[j * (nx - 1) + i]) continue; const a = j * nx + i, c = a + nx; tri(a, c, a + 1); tri(a + 1, c, c + 1); } }
+  if (!F) return;
+  const [a, b, c, u, v] = F, uv = geo.attributes.uv.array, w = 1 - u - v;
+  out.push({ distance: bt, point: rc.ray.at(bt, new THREE.Vector3()), object: this, uv: new THREE.Vector2(uv[a * 2] * w + uv[b * 2] * u + uv[c * 2] * v, uv[a * 2 + 1] * w + uv[b * 2 + 1] * u + uv[c * 2 + 1] * v), face: { a, b, c } });
+}
 function makeMesh() {
   init3d(); surfaceTex();
   const { nx, ny, ci, cj, lonCol, latRow } = G, zone = +$('zone').value;
@@ -1115,7 +1225,8 @@ function makeMesh() {
   geo.computeVertexNormals(); geo.computeBoundingBox();
   simStop(true);
   mesh = new THREE.Mesh(geo, skinMats[$('skin').value] || baseMat($('skin').value));
-  mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh);
+  mesh.castShadow = mesh.receiveShadow = true; mesh.raycast = meshRay; scene.add(mesh);
+  DRAW.slow = false; RB = null; // 重さは地形ごとに測り直す
   makeSkirt(pos, nx, ny);
   const bb = geo.boundingBox; spanM = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z);
   applyEx(); fit();
@@ -1132,7 +1243,7 @@ function makeMesh() {
 }
 /** 光の強さ。航空写真は影が写り込んでいるので、空からの光を強めて暗くなりすぎないようにする */
 function applyLight() {
-  if (!sun) return; const photo = $('skin').value === 'photo';
+  if (!sun) return; hypLegend(); const photo = $('skin').value === 'photo';
   sun.intensity = photo ? 1.4 : 1.6; hemi.intensity = photo ? 1.1 : 0.35;
 }
 function applyEx() {
@@ -1269,7 +1380,7 @@ function addPin(lat, lon) {
   if (PINS.length === 1) pinHint('ピンを立てました。同じピンを2回押すと消えます');
 }
 function removePin(p) { PINS = PINS.filter(o => o !== p); buzz(8); drawPins(); if (ROUTE) routeRun(); }
-function pinHint(t) { const h = $('cutHint'); h.textContent = t; h.hidden = false; clearTimeout(pinHint.t); pinHint.t = setTimeout(() => { if (h.textContent === t) h.hidden = true; }, 3500); }
+function pinHint(t, ms = 3500) { const h = $('cutHint'); h.textContent = t; h.hidden = false; clearTimeout(pinHint.t); pinHint.t = setTimeout(() => { if (h.textContent === t) h.hidden = true; }, ms); }
 /** 距離の札(白い角丸に黒字)。札ごとに絵を持ち、文字が変わった時だけ描き直す */
 const fmtDist = d => d >= 1000 ? fmt(d / 1000, 2) + ' km' : Math.round(d) + ' m';
 function labSprite(depth) {
@@ -1342,41 +1453,59 @@ if (map) { // 地図: 2回続けて押すと、作った地形の中ならピン
   });
 }
 
-/* ---------- 道筋: 一番きつい所がなるべく緩い道で、ピンを全部回る ----------
-   格子(スマホ 320、パソコン 520 点以内)の8方向のつながりで、
-   1) 通る中で一番きつい勾配が最小になる値 θ を求め(最小最大の Dijkstra)、
-   2) 勾配 θ 以下の所だけ通って一番短い道を選ぶ(地面に沿った長さの Dijkstra)。
-   ピンが複数なら、各2点の間をこの道で結び、回る順番を「一番きつい所 → 道のり」の順で一番良いものにする。
-   出発は今いる所(作った範囲の中なら)、そうでなければ最初に立てたピン */
+/* ---------- 道筋: きつい所・急な斜面をなるべく避けて、ピンを全部回る ----------
+   地形を区画(スマホ 320、パソコン 520 以内)に分け、区画ごとに通れる点を1つ(中心に一番近い、崖でない点)決める。
+   隣の区画の点どうしを結ぶ線が、元の細かい格子で崖・標高なし・形の外にかかれば、そこは通れない。
+   道は「長さ」に、勾配20%以上と、斜面そのものが35°以上の所の重みを足した値が一番小さいもの(Dijkstra)。
+   ピンが複数なら、その値の合計が一番小さい順に回る。出発は選んだ所、なければ今いる所、範囲の外なら最初のピン */
 const SLOPE_CLS = [[10, '#22c55e'], [15, '#eab308'], [20, '#f97316'], [Infinity, '#ef4444']]; // %(本人「20%以上は避ける」に合わせ、赤 = 20%以上)
 const pctOf = deg => Math.tan(deg * Math.PI / 180) * 100, slopeCol = deg => SLOPE_CLS.find(c => pctOf(deg) < c[0])[1];
-/* 20%以上は極力避ける: 20%以上の所を通る長さを、きついほど重く数えた一番短い道。
-   勾配 s(≧20%)の所は 長さ × K × (s/20%)^E に数える。遠回りがそれより長くなる時だけ、きつい所を通る(本人「めちゃくちゃ距離がのびるなら妥協」)。
-   通るときも、きつい所ほど重いので、なるべく緩い所を選ぶ */
-const ROUTE_STEEP = 0.2, ROUTE_OPT = { K: 3, E: 2 }, ROUTE_CLIFF = 1.0; // 崖 = 元の格子で隣との勾配 100%(45°)以上
+/* 勾配 s(≧20%)の所は 長さ × K × (s/20%)^E に数える。遠回りがそれより長くなる時だけ、きつい所を通る(本人「めちゃくちゃ距離がのびるなら妥協」)。
+   斜面そのものが SIDE 以上の所は、進む向きが緩くても(横切りでも)歩きにくいので、長さ × S を足す */
+const ROUTE_STEEP = 0.2, ROUTE_OPT = { K: 3, E: 2, S: 6, SIDE: 35 }, ROUTE_CLIFF = 1.0; // 崖 = 100%(45°)以上
 let ROUTE = null, routeObj = null, routeMap = [], routeMats = [], RG = null, routeTok = 0;
 function routeGrid() {
-  if (RG && RG.G === G) return RG;
-  const mx = LITE ? 320 : 520, st = Math.max(1, Math.ceil(Math.max(G.GW, G.GH) / mx));
-  const W = Math.ceil(G.GW / st), Hh = Math.ceil(G.GH / st), N = W * Hh, h = new Float32Array(N), ok = new Uint8Array(N);
-  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { // 区画の平均の標高(半分以上が形の中で標高のある区画だけ通れる)
-    let s = 0, n = 0; const j1 = Math.min(G.GH, (y + 1) * st), i1 = Math.min(G.GW, (x + 1) * st);
-    for (let j = y * st; j < j1; j++) for (let i = x * st; i < i1; i++) { if (!pIn(i, j)) continue; const v = G.H[j * G.GW + i]; if (v === v) { s += v; n++; } }
-    if (n && n * 2 >= (j1 - y * st) * (i1 - x * st)) { const k = y * W + x; ok[k] = 1; h[k] = s / n; }
+  const okey = JSON.stringify(ROUTE_OPT); if (RG && RG.G === G && RG.okey === okey) return RG;
+  const mx = LITE ? 320 : 520, st = Math.max(1, Math.ceil(Math.max(G.GW, G.GH) / mx)), GW = G.GW, GH = G.GH, HH = G.H, mpp = G.mpp;
+  const W = Math.ceil(GW / st), Hh = Math.ceil(GH / st), N = W * Hh;
+  // 1) 元の格子の点ごとの印: 1 = 崖、2 = 斜面が SIDE 以上、4 = 標高なし・形の外
+  //    崖は、約5m の間で45°以上(縦横斜め)。1m の標高がある所は、低い段差(約2m の間で45°以上)も見る
+  const F = new Uint8Array(GW * GH), sp = Math.max(1, Math.round(5 / mpp)), hs = sp >> 1, lim = ROUTE_CLIFF * sp * mpp;
+  const sd = Math.max(1, Math.round(sp / Math.SQRT2)), hd = sd >> 1, limD = ROUTE_CLIFF * sd * Math.SQRT2 * mpp, s2 = mpp <= 1.5 ? Math.round(2 / mpp) : 0, lim2 = ROUTE_CLIFF * s2 * mpp, h2 = s2 >> 1;
+  const gd = Math.max(1, hs), lim3 = (Math.tan(ROUTE_OPT.SIDE * Math.PI / 180) * 2 * gd * mpp) ** 2;
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+    const k = j * GW + i, a = HH[k]; if (a !== a) { F[k] |= 4; continue; } if (!pIn(i, j)) F[k] |= 4;
+    if (i + sp < GW && Math.abs(HH[k + sp] - a) >= lim) F[k + hs] |= 1; // 相手が標高なし(NaN)なら比べても false
+    if (j + sp < GH && Math.abs(HH[k + sp * GW] - a) >= lim) F[k + hs * GW] |= 1;
+    if (j + sd < GH) { if (i + sd < GW && Math.abs(HH[k + sd * GW + sd] - a) >= limD) F[k + hd * GW + hd] |= 1; if (i >= sd && Math.abs(HH[k + sd * GW - sd] - a) >= limD) F[k + hd * GW - hd] |= 1; }
+    if (s2) { if (i + s2 < GW && Math.abs(HH[k + s2] - a) >= lim2) F[k + h2] |= 1; if (j + s2 < GH && Math.abs(HH[k + s2 * GW] - a) >= lim2) F[k + h2 * GW] |= 1; }
+    if (i >= gd && j >= gd && i + gd < GW && j + gd < GH) { const gx = HH[k + gd] - HH[k - gd], gy = HH[k + gd * GW] - HH[k - gd * GW]; if (gx * gx + gy * gy >= lim3) F[k] |= 2; }
   }
-  // 崖: 元の細かい格子で、隣(右・下)との勾配が ROUTE_CLIFF 以上の所。区画の平均ではならされて緩く見えるので、元の格子で見る。
-  // 崖を含む区画は歩いて登れないので通さない(本人「急に角度ついたら崖判定で登れないでしょ」)
-  // 比べる間隔は約5m(元の標高は5m間隔。細かい格子で隣どうしを比べると、データの継ぎ目の段差を崖と取り違える)
-  const cliff = new Uint8Array(N), GW = G.GW, GH = G.GH, HH = G.H, sp = Math.max(1, Math.round(5 / G.mpp)), lim = ROUTE_CLIFF * sp * G.mpp, hs = sp >> 1;
-  const mark = (i, j) => { const k = Math.floor(j / st) * W + Math.floor(i / st); if (ok[k]) { ok[k] = 0; cliff[k] = 1; } };
-  const sd = Math.max(1, Math.round(sp / Math.SQRT2)), limD = ROUTE_CLIFF * sd * Math.SQRT2 * G.mpp, hd = sd >> 1; // 斜め(約5m)も見る
-  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const a = HH[j * GW + i]; if (a !== a) continue;
-    const r = i + sp < GW ? HH[j * GW + i + sp] : NaN, b = j + sp < GH ? HH[(j + sp) * GW + i] : NaN;
-    if (r === r && Math.abs(r - a) >= lim) mark(i + hs, j); if (b === b && Math.abs(b - a) >= lim) mark(i, j + hs);
-    if (j + sd < GH) { const d1 = i + sd < GW ? HH[(j + sd) * GW + i + sd] : NaN, d2 = i - sd >= 0 ? HH[(j + sd) * GW + i - sd] : NaN;
-      if (d1 === d1 && Math.abs(d1 - a) >= limD) mark(i + hd, j + hd); if (d2 === d2 && Math.abs(d2 - a) >= limD) mark(i - hd, j + hd); } }
-  const d = st * G.mpp, DX = [1, 1, 0, -1, -1, -1, 0, 1], DY = [0, 1, 1, 1, 0, -1, -1, -1], DL = DX.map((x, q) => Math.hypot(x, DY[q]) * d);
-  return RG = { G, st, W, Hh, N, h, ok, cliff, DX, DY, DL };
+  // 2) 区画ごとの通れる点(rp = 元の格子の番号、無ければ -1)
+  const rp = new Int32Array(N).fill(-1), h = new Float32Array(N), cliff = new Uint8Array(N), av = mpp < 2;
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+    const j0 = y * st, i0 = x * st, j1 = Math.min(GH, j0 + st), i1 = Math.min(GW, i0 + st), cj = (j0 + j1 - 1) / 2, ci = (i0 + i1 - 1) / 2; let b = -1, bd = Infinity, c = 0;
+    for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) { const f = F[j * GW + i]; if (f & 1) c = 1; if (f & 5) continue; const d = (i - ci) ** 2 + (j - cj) ** 2; if (d < bd) { bd = d; b = j * GW + i; } }
+    const k = y * W + x; cliff[k] = c; if (b < 0) continue; rp[k] = b;
+    if (!av) { h[k] = HH[b]; continue; }
+    const bi = b % GW, bj = (b - bi) / GW; let s = 0, n = 0; // 1m の標高は細かい凹凸を、まわり1点でならす
+    for (let j = Math.max(0, bj - 1); j <= Math.min(GH - 1, bj + 1); j++) for (let i = Math.max(0, bi - 1); i <= Math.min(GW - 1, bi + 1); i++) if (!(F[j * GW + i] & 5)) { s += HH[j * GW + i]; n++; }
+    h[k] = s / n;
+  }
+  // 3) 隣とのつながり: E = 通れる向きの印、LN = 水平の長さ、WT = 重みつきの長さ、SD = 急な斜面の割合(向き 0〜3。逆向きは相手側のを使う)
+  const DX = [1, 1, 0, -1, -1, -1, 0, 1], DY = [0, 1, 1, 1, 0, -1, -1, -1], E = new Uint8Array(N), LN = new Float32Array(N * 4), WT = new Float32Array(N * 4), SD = new Float32Array(N * 4), { K, E: EX, S } = ROUTE_OPT;
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const u = y * W + x; if (rp[u] < 0) continue; const ai = rp[u] % GW, aj = (rp[u] - ai) / GW;
+    for (let q = 0; q < 4; q++) { const xx = x + DX[q], yy = y + DY[q]; if (xx < 0 || xx >= W || yy >= Hh) continue; const v = yy * W + xx; if (rp[v] < 0) continue;
+      const bi = rp[v] % GW, bj = (rp[v] - bi) / GW, di = bi - ai, dj = bj - aj, n = Math.max(Math.abs(di), Math.abs(dj)); let hit = false, sn = 0;
+      for (let t = 0; t <= n; t++) { const f = F[Math.round(aj + dj * t / n) * GW + Math.round(ai + di * t / n)]; if (f & 5) { hit = true; break; } if (f & 2) sn++; }
+      if (hit) continue; const l = Math.hypot(di, dj) * mpp, dh = Math.abs(h[v] - h[u]), sl = dh / l; if (sl >= ROUTE_CLIFF) continue;
+      const e = u * 4 + q, g = Math.hypot(l, dh); E[u] |= 1 << q; E[v] |= 1 << (q + 4); LN[e] = l; SD[e] = sn / (n + 1); WT[e] = g * ((sl >= ROUTE_STEEP ? K * (sl / ROUTE_STEEP) ** EX : 1) + S * SD[e]); } }
+  // 4) 行き来できるひと続きの番号(cp)と、その広さ(cs)
+  const cp = new Int32Array(N).fill(-1), cs = [], stk = [];
+  for (let s = 0; s < N; s++) { if (rp[s] < 0 || cp[s] >= 0) continue; let n = 0; cp[s] = cs.length; stk.push(s);
+    while (stk.length) { const u = stk.pop(); n++; for (let q = 0; q < 8; q++) if (E[u] >> q & 1) { const v = u + DY[q] * W + DX[q]; if (cp[v] < 0) { cp[v] = cp[s]; stk.push(v); } } }
+    cs.push(n); }
+  return RG = { G, okey, st, W, Hh, N, h, rp, F, cliff, DX, DY, E, LN, WT, SD, cp, cs };
 }
 /** 番号つきの最小ヒープ(値を下げられる) */
 function makeHeap(N) {
@@ -1388,45 +1517,27 @@ function makeHeap(N) {
     pop() { const v = hp[0]; pos[v] = -2; n--; if (n) { hp[0] = hp[n]; pos[hp[0]] = 0; down(0); } return v; },
     done: v => pos[v] === -2 };
 }
-/** s から各区画への「通る中で一番きつい勾配(tan)」の最小値 */
-function rgBottle(R, s) {
-  const { W, Hh, N, h, ok, DX, DY, DL } = R, best = new Float64Array(N).fill(Infinity), H = makeHeap(N); best[s] = 0; H.set(s, 0);
-  while (H.size) { const u = H.pop(), x = u % W, y = (u - x) / W;
-    for (let q = 0; q < 8; q++) { const xx = x + DX[q], yy = y + DY[q]; if (xx < 0 || yy < 0 || xx >= W || yy >= Hh) continue; const v = yy * W + xx; if (!ok[v] || H.done(v)) continue;
-      const k = Math.max(best[u], Math.abs(h[v] - h[u]) / DL[q]); if (k < best[v]) { best[v] = k; H.set(v, k); } } }
-  return best;
-}
-/** s から、勾配 tan≦lim の所だけ通る一番短い道(地面に沿った長さ)。prev で道をたどれる */
-function rgShort(R, s, lim) {
-  const { W, Hh, N, h, ok, DX, DY, DL } = R, dist = new Float64Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), H = makeHeap(N), L = lim * (1 + 1e-9) + 1e-12; dist[s] = 0; H.set(s, 0);
-  while (H.size) { const u = H.pop(), x = u % W, y = (u - x) / W;
-    for (let q = 0; q < 8; q++) { const xx = x + DX[q], yy = y + DY[q]; if (xx < 0 || yy < 0 || xx >= W || yy >= Hh) continue; const v = yy * W + xx; if (!ok[v] || H.done(v)) continue;
-      const dh = h[v] - h[u]; if (Math.abs(dh) / DL[q] > L) continue; const k = dist[u] + Math.hypot(DL[q], dh); if (k < dist[v]) { dist[v] = k; prev[v] = u; H.set(v, k); } } }
-  return { dist, prev };
-}
-/** s から、20%以上の所を ROUTE_K 倍に数えた長さで一番短い道。prev で道をたどれる */
+/** s から、重みつきの長さが一番短い道。prev で道をたどれる */
 function rgCost(R, s) {
-  const { W, Hh, N, h, ok, DX, DY, DL } = R, dist = new Float64Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), H = makeHeap(N), { K, E } = ROUTE_OPT; dist[s] = 0; H.set(s, 0);
-  while (H.size) { const u = H.pop(), x = u % W, y = (u - x) / W;
-    for (let q = 0; q < 8; q++) { const xx = x + DX[q], yy = y + DY[q]; if (xx < 0 || yy < 0 || xx >= W || yy >= Hh) continue; const v = yy * W + xx; if (!ok[v] || H.done(v)) continue;
-      if ((q & 1) && (!ok[y * W + xx] || !ok[yy * W + x])) continue; // 斜めに進むとき、崖などの区画の角をかすめない
-      const dh = h[v] - h[u], l = Math.hypot(DL[q], dh), sl = Math.abs(dh) / DL[q]; if (sl >= ROUTE_CLIFF) continue; // 区画どうしの間が崖
-      const k = dist[u] + (sl >= ROUTE_STEEP ? l * K * (sl / ROUTE_STEEP) ** E : l); if (k < dist[v]) { dist[v] = k; prev[v] = u; H.set(v, k); } } }
+  const { W, N, DX, DY, E, WT } = R, dist = new Float64Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), H = makeHeap(N); dist[s] = 0; H.set(s, 0);
+  while (H.size) { const u = H.pop(), eu = E[u];
+    for (let q = 0; q < 8; q++) { if (!(eu >> q & 1)) continue; const v = u + DY[q] * W + DX[q]; if (H.done(v)) continue;
+      const k = dist[u] + (q < 4 ? WT[u * 4 + q] : WT[v * 4 + q - 4]); if (k < dist[v]) { dist[v] = k; prev[v] = u; H.set(v, k); } } }
   return { dist, prev };
 }
-/** 緯度経度の区画、またはそのまわり 6 区画に崖があるか(通れない理由の名指し用) */
-function rgCliffAt(R, lat, lon) {
-  const cx = Math.floor((lon2px(lon, G.z) - G.px0) / R.st), cy = Math.floor((lat2py(lat, G.z) - G.py0) / R.st);
-  for (let y = cy - 6; y <= cy + 6; y++) for (let x = cx - 6; x <= cx + 6; x++) if (x >= 0 && y >= 0 && x < R.W && y < R.Hh && R.cliff[y * R.W + x]) return true;
-  return false;
-}
-/** 緯度経度 → 通れる一番近い区画(なければ -1) */
+/** 緯度経度 → 元の格子の位置(画素の中心を整数とする) */
+const rgXY = (lat, lon) => [lon2px(lon, G.z) - G.px0 - 0.5, lat2py(lat, G.z) - G.py0 - 0.5];
+/** 緯度経度から、区画 c の通れる点までの水平距離(m) */
+function rgOff(R, c, lat, lon) { const [fx, fy] = rgXY(lat, lon), i = R.rp[c] % G.GW, j = (R.rp[c] - i) / G.GW; return Math.hypot(i - fx, j - fy) * G.mpp; }
+/** その点に標高があるか(無ければ海など。あるのに通れないのは崖) */
+function rgHasH(lat, lon) { const [fx, fy] = rgXY(lat, lon), v = hAt(Math.min(G.GW - 1, Math.max(0, Math.round(fx))), Math.min(G.GH - 1, Math.max(0, Math.round(fy)))); return v === v; }
+/** 緯度経度 → 通れる一番近い区画(なければ -1)。25m(粗い区画では2区画)まで探し、崖に囲まれた小さなすき間より、広く歩ける所を先に選ぶ */
 function rgCell(R, lat, lon) {
-  const fx = lon2px(lon, G.z) - G.px0, fy = lat2py(lat, G.z) - G.py0, cx = Math.floor(fx / R.st), cy = Math.floor(fy / R.st);
-  for (let r = 0; r <= 6; r++) { let b = -1, bd = Infinity;
-    for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) { if (x < 0 || y < 0 || x >= R.W || y >= R.Hh || !R.ok[y * R.W + x]) continue; const d = (x - cx) ** 2 + (y - cy) ** 2; if (d < bd) { bd = d; b = y * R.W + x; } }
-    if (b >= 0) return b; }
-  return -1;
+  const [fx, fy] = rgXY(lat, lon), cx = Math.floor((fx + 0.5) / R.st), cy = Math.floor((fy + 0.5) / R.st), r = Math.max(2, Math.min(6, Math.ceil(25 / (R.st * G.mpp)))), big = Math.max(30, R.N * 0.005);
+  let b = -1, bd = Infinity, a = -1, ad = Infinity;
+  for (let y = Math.max(0, cy - r); y <= Math.min(R.Hh - 1, cy + r); y++) for (let x = Math.max(0, cx - r); x <= Math.min(R.W - 1, cx + r); x++) { const k = y * R.W + x; if (R.rp[k] < 0) continue; const d = rgOff(R, k, lat, lon);
+    if (d < ad) { ad = d; a = k; } if (d < bd && R.cs[R.cp[k]] >= big) { bd = d; b = k; } }
+  return b >= 0 ? b : a;
 }
 /** 道筋を求める。ピンが無ければ消す */
 async function routeRun() {
@@ -1437,54 +1548,115 @@ async function routeRun() {
   const pts = (here ? [{ lat: here.lat, lon: here.lon, here: true }] : []).concat(PINS.map(p => ({ lat: p.lat, lon: p.lon, color: p.color })));
   if (pts.length < 2) { ROUTE = { err: START || hereLL ? '今いる所が作った範囲の外です。ピンを2本以上立てるか、「出発を変える」で出発を決めてください' : '今いる所を調べています（GPS がつかめたら道筋を出します）', waitHere: !START && !hereLL }; drawRoute(); if (ROUTE.waitHere) askHere(); return; }
   const cells = pts.map(p => rgCell(R, p.lat, p.lon));
-  const CN = ['赤', '青', '緑', '紫', '青緑', '桃'], nm = p => p.here ? (START ? '出発' : '今いる所') : `${CN[PIN_COLS.indexOf(p.color)] || ''}のピン`;
+  const CN = ['赤', '青', '緑', '紫', '青緑', '桃'], nm = p => p.here ? (START ? '出発' : '今いる所') : `${CN[PIN_COLS.indexOf(p.color)] || ''}のピン`, nms = a => a.map(nm).join('・');
   if (cells.some(c => c < 0)) { // どれが通れない所にあるかを名指しする(出発なのにピンと言わない)
-    const bad = pts.filter((p, i) => cells[i] < 0), out = bad.filter(p => !pinInModel(p.lat, p.lon)), cl = bad.filter(p => !out.includes(p) && rgCliffAt(R, p.lat, p.lon)), sea = bad.filter(p => !out.includes(p) && !cl.includes(p));
-    ROUTE = { err: [out.length ? `${out.map(nm).join('・')}が、作った範囲の外にあります` : '', cl.length ? `${cl.map(nm).join('・')}が、崖（歩いて登れない所）の中にあります` : '', sea.length ? `${sea.map(nm).join('・')}が、道筋を出せない所（海など標高のデータがない所）にあります` : ''].filter(Boolean).join('。') }; drawRoute(); return; }
-  // 各2点の間: 20%以上を ROUTE_K 倍に数えた一番短い道(len はその数え方の長さ)
+    const bad = pts.filter((p, i) => cells[i] < 0), out = bad.filter(p => !pinInModel(p.lat, p.lon)), sea = bad.filter(p => !out.includes(p) && !rgHasH(p.lat, p.lon)), cl = bad.filter(p => !out.includes(p) && !sea.includes(p));
+    ROUTE = { err: [out.length ? `${nms(out)}が、作った範囲の外にあります` : '', cl.length ? `${nms(cl)}が、崖（歩いて登れない所）の中にあります` : '', sea.length ? `${nms(sea)}が、道筋を出せない所（海など標高のデータがない所）にあります` : ''].filter(Boolean).join('。') }; drawRoute(); return; }
+  // 行き来できない所に分かれているとき: 点が一番多い(同じなら広い)ひと続きを元に、そこから外れている点を名指しする
+  const cnt = new Map(); cells.forEach(c => cnt.set(R.cp[c], (cnt.get(R.cp[c]) || 0) + 1));
+  if (cnt.size > 1) { const main = [...cnt.keys()].sort((a, b) => cnt.get(b) - cnt.get(a) || R.cs[b] - R.cs[a])[0], bad = pts.filter((p, i) => R.cp[cells[i]] !== main);
+    ROUTE = { err: `${nms(bad)}とほかの所の間は、崖（歩いて登れない所）や標高のない所でさえぎられています` }; drawRoute(); return; }
+  // 各2点の間の道(len は重みつきの長さ)
   const n = pts.length, len = [...Array(n)].map(() => new Float64Array(n)), path = [...Array(n)].map(() => Array(n));
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < n - 1; i++) {
     const sp = rgCost(R, cells[i]);
-    for (let j = i + 1; j < n; j++) { len[i][j] = len[j][i] = sp.dist[cells[j]]; if (sp.dist[cells[j]] === Infinity) continue; const pa = []; for (let c = cells[j]; c >= 0; c = sp.prev[c]) pa.push(c); path[j][i] = pa; path[i][j] = pa.slice().reverse(); }
-    if (tok !== routeTok) return;
+    for (let j = i + 1; j < n; j++) { len[i][j] = len[j][i] = sp.dist[cells[j]]; const pa = []; for (let c = cells[j]; c >= 0; c = sp.prev[c]) pa.push(c); path[j][i] = pa; path[i][j] = pa.slice().reverse(); }
   }
   // 回る順番: 出発(0)は決まり。残りを、上の数え方の長さの合計が一番短い並びに(8か所までは全部調べる)
-  let best = null; const rest = [...Array(n - 1)].map((_, k) => k + 1);
+  let best = null; const rest = [...Array(n - 1)].map((_, k) => k + 1), seq = [0], used = new Uint8Array(n);
   if (rest.length <= 8) {
-    const seq = [0], used = new Uint8Array(n);
     const dfs = l => { if (best && l >= best.l) return;
       if (seq.length === n) { best = { l, seq: seq.slice() }; return; }
-      const cur = seq[seq.length - 1]; for (const j of rest) if (!used[j] && len[cur][j] < Infinity) { used[j] = 1; seq.push(j); dfs(l + len[cur][j]); seq.pop(); used[j] = 0; } };
+      const cur = seq[seq.length - 1]; for (const j of rest) if (!used[j]) { used[j] = 1; seq.push(j); dfs(l + len[cur][j]); seq.pop(); used[j] = 0; } };
     dfs(0);
   } else { // 多いときは、近い順に
-    const seq = [0], used = new Uint8Array(n); used[0] = 1; let l = 0;
-    while (seq.length < n) { const cur = seq[seq.length - 1]; let bj = -1; for (const j of rest) if (!used[j] && len[cur][j] < Infinity && (bj < 0 || len[cur][j] < len[cur][bj])) bj = j;
-      if (bj < 0) break; used[bj] = 1; seq.push(bj); l += len[cur][bj]; }
-    if (seq.length === n) best = { l, seq };
+    while (seq.length < n) { const cur = seq[seq.length - 1]; let bj = -1; for (const j of rest) if (!used[j] && (bj < 0 || len[cur][j] < len[cur][bj])) bj = j; used[bj] = 1; seq.push(bj); }
+    best = { seq };
   }
-  if (!best) { // 出発から行けないピンを名指しする(崖を通らないと行けない、など)
-    const no = pts.filter((p, j) => j > 0 && len[0][j] === Infinity);
-    ROUTE = { err: no.length ? `${no.map(nm).join('・')}へは、崖（歩いて登れない所）や標高のない所を通らないと行けません` : '回れないピンがあります（崖や標高のない所でさえぎられています）' }; drawRoute(); return; }
-  // 道をつなぎ、区画の中心の点(緯度経度・標高)にする
-  const cs = []; for (let k = 0; k + 1 < n; k++) { const pa = path[best.seq[k]][best.seq[k + 1]]; for (let q = k ? 1 : 0; q < pa.length; q++) cs.push(pa[q]); }
-  const P = cs.map(c => { const x = c % R.W, y = (c - x) / R.W, fx = Math.min(G.GW, x * R.st + R.st / 2), fy = Math.min(G.GH, y * R.st + R.st / 2);
-    return { lat: py2lat(G.py0 + fy, G.z), lon: px2lon(G.px0 + fx, G.z), fx: fx - 0.5, fy: fy - 0.5, h: R.h[c] }; });
-  let up = 0, dn = 0, mx = 0, ROUTE_MAXK = 1; P[0].d = 0;
-  for (let k = 1; k < P.length; k++) { const a = cs[k - 1], b = cs[k], ax = a % R.W, bx = b % R.W, dl = Math.hypot(ax - bx, (a - ax) / R.W - (b - bx) / R.W) * R.st * G.mpp, dh = R.h[b] - R.h[a];
-    P[k].deg = Math.atan(Math.abs(dh) / dl) / RAD; P[k].d = P[k - 1].d + dl; if (P[k].deg > mx) { mx = P[k].deg; ROUTE_MAXK = k; } if (dh > 0) up += dh; else dn -= dh; }
-  // 色分け用の勾配: 前後 8m ほどの区間でならす(格子の段々で色がちらつかないように)
+  // 道をつなぎ、区画の通れる点(緯度経度・標高)にする
+  const cs = [], at = [0]; for (let k = 0; k + 1 < n; k++) { const pa = path[best.seq[k]][best.seq[k + 1]]; for (let q = k ? 1 : 0; q < pa.length; q++) cs.push(pa[q]); at.push(cs.length - 1); } // at = 寄る所が何番目の点か
+  const P = cs.map(c => { const fx = R.rp[c] % G.GW, fy = (R.rp[c] - fx) / G.GW; return { lat: latOfJ(fy), lon: lonOfI(fx), fx, fy, h: R.h[c] }; });
+  let up = 0, dn = 0, side = 0; P[0].d = 0;
+  for (let k = 1; k < P.length; k++) { const a = cs[k - 1], b = cs[k], dl = Math.hypot(P[k].fx - P[k - 1].fx, P[k].fy - P[k - 1].fy) * G.mpp, dh = P[k].h - P[k - 1].h; P[k].d = P[k - 1].d + dl; if (dh > 0) up += dh; else dn -= dh;
+    const q = R.DX.findIndex((x, i) => a + R.DY[i] * R.W + x === b); side += dl * (q < 4 ? R.SD[a * 4 + q] : R.SD[b * 4 + q - 4]); }
+  // 勾配: 前後 8m ほどの区間でならす(格子の段々で色がちらつかないように)。色分け・一番きつい所・20%以上の長さは、どれもこの値
+  let steep = 0, mx = 0, maxK = 0;
   for (let k = 1, a = 0, b = 0; k < P.length; k++) {
     const mid = (P[k - 1].d + P[k].d) / 2; while (a < k - 1 && P[a + 1].d <= mid - 8) a++; b = Math.max(b, k); while (b < P.length - 1 && P[b].d < mid + 8) b++;
-    P[k].cd = Math.atan(Math.abs(P[b].h - P[a].h) / Math.max(1e-6, P[b].d - P[a].d)) / RAD; }
-  let steep = 0; for (let k = 1; k < P.length; k++) if (pctOf(P[k].cd) >= ROUTE_STEEP * 100) steep += P[k].d - P[k - 1].d; // 赤(20%以上)で描く長さ
-  ROUTE = { P, len: P[P.length - 1].d, deg: mx, steep, up, dn, fromHere: !!here, from: here ? (here === START ? '選んだ所から' : '今いる所から') : '最初のピンから', order: best.seq.map(k => pts[k]), maxK: ROUTE_MAXK };
-  drawRoute();
+    P[k].cd = Math.atan(Math.abs(P[b].h - P[a].h) / Math.max(1e-6, P[b].d - P[a].d)) / RAD;
+    P[k].sg = Math.sign(P[b].h - P[a].h); if (P[k].cd > mx) { mx = P[k].cd; maxK = k; } if (pctOf(P[k].cd) >= ROUTE_STEEP * 100) steep += P[k].d - P[k - 1].d; }
+  // ピンや出発が崖の中などにあって、道筋がそこまで届かないとき
+  const off = pts.map((p, i) => [p, rgOff(R, cells[i], p.lat, p.lon)]).filter(([, d]) => d > Math.max(6, R.st * G.mpp * 1.2));
+  ROUTE = { P, len: P[P.length - 1].d, deg: mx, steep, side, up, dn, fromHere: !!here, from: here ? (here === START ? '選んだ所から' : '今いる所から') : '最初のピンから', order: best.seq.map(k => pts[k]), maxK,
+    note: off.length ? off.map(([p, d]) => `${nm(p)}は約${Math.round(d)}m`).join('・') + '離れた所まで（崖などで、すぐそばは通れません）' : '' };
+  ROUTE.stops = at.map((k, i) => ({ d: P[k].d, color: pts[best.seq[i]].color || '#222' })); ROUTE.min = ROUTE.len / WALK_V + up / WALK_UP;
+  routeSmooth(R, P, new Set(at)); drawRoute();
 }
+const WALK_V = 4000 / 60, WALK_UP = 300 / 60; // 歩く時間の目安: 水平 4km/時 に、登り 300m につき1時間を足す(分あたり)
+/** 歩く時間の文字。20分までは1分、それより長ければ5分きざみ */
+function fmtWalk(m) { m = m < 20 ? Math.max(1, Math.round(m)) : Math.round(m / 5) * 5; const h = Math.floor(m / 60); return '歩き約' + (h ? h + '時間' : '') + (m % 60 || !h ? m % 60 + '分' : ''); }
+/** 線の折れ目をならす(見た目だけ。長さ・標高・勾配は元の点のまま)。ならした線が崖などにかかる所は、元の点に戻す */
+function routeSmooth(R, P, fix) {
+  const n = P.length; let X = P.map(p => p.fx), Y = P.map(p => p.fy);
+  for (let t = 0; t < 3; t++) { const x = X.slice(), y = Y.slice(); for (let k = 1; k < n - 1; k++) if (!fix.has(k)) { x[k] = (X[k - 1] + 2 * X[k] + X[k + 1]) / 4; y[k] = (Y[k - 1] + 2 * Y[k] + Y[k + 1]) / 4; } X = x; Y = y; }
+  const hit = (a, b) => { const m = Math.max(1, Math.ceil(Math.hypot(X[b] - X[a], Y[b] - Y[a]) * 2)); for (let t = 0; t <= m; t++) if (R.F[Math.round(Y[a] + (Y[b] - Y[a]) * t / m) * G.GW + Math.round(X[a] + (X[b] - X[a]) * t / m)] & 5) return true; return false; };
+  for (let again = true, t = 0; again && t < 50; t++) { again = false; for (let k = 1; k < n; k++) { if (X[k] === P[k].fx && Y[k] === P[k].fy && X[k - 1] === P[k - 1].fx && Y[k - 1] === P[k - 1].fy) continue; if (hit(k - 1, k)) { for (const q of [k - 1, k]) { X[q] = P[q].fx; Y[q] = P[q].fy; } again = true; } } }
+  for (let k = 0; k < n; k++) { P[k].fx = X[k]; P[k].fy = Y[k]; P[k].lat = latOfJ(Y[k]); P[k].lon = lonOfI(X[k]); }
+}
+/** 半透明の太い線で、つなぎ目の重なりが濃く(数珠のように)ならないよう、1つの画素には1回だけ塗る。n は線の種類ごとの番号 */
+const lineOnce = n => ({ depthWrite: false, stencilWrite: true, stencilRef: n, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
+/* ---------- 道筋の縦断図 ---------- */
+let PROF = null, profObj = null, profMap = null; // PROF = { P: 描いている道筋, k: 合わせた点 }
+function profOpen(on) {
+  if (on && !(ROUTE && ROUTE.P)) on = false;
+  PROF = on ? { P: ROUTE.P, k: -1 } : null; $('prof').hidden = !on; $('p3d').classList.toggle('prof', on); profMark(-1);
+  if (on) drawProf(); else if (CUT) requestAnimationFrame(drawSect);
+}
+/** 道筋が変わったら描き直す。消えたら閉じる */
+function profSync() {
+  if (!PROF) return; if (!ROUTE || !ROUTE.P) { if (!ROUTE || ROUTE.err) profOpen(false); return; }
+  if (PROF.P !== ROUTE.P) { PROF.P = ROUTE.P; PROF.k = -1; } drawProf(); profMark(PROF.k);
+}
+function drawProf() {
+  const sv = $('profSvg'), W = sv.clientWidth, H = sv.clientHeight; if (!PROF || !W || !H) return;
+  const P = PROF.P, d1 = P[P.length - 1].d || 1; let lo = Infinity, hi = -Infinity; for (const p of P) { if (p.h < lo) lo = p.h; if (p.h > hi) hi = p.h; }
+  const loR = lo, hiR = hi, pad = Math.max(1, (hi - lo) * 0.1); lo -= pad; hi += pad;
+  const ml = 46, mr = 12, mt = 30, mb = 16, X = d => ml + d / d1 * (W - ml - mr), Y = h => mt + (hi - h) / (hi - lo) * (H - mt - mb), f1 = v => v.toFixed(1); let s = '';
+  const sy = niceStep(hi - lo, 3); for (let v = Math.ceil(lo / sy) * sy; v <= hi; v += sy) s += `<line class="gl" x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${ml - 4}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  const sx = niceStep(d1, Math.max(2, Math.floor(W / 110))); for (let v = 0; v <= d1 + 1e-6; v += sx) s += `<line class="gl" x1="${X(v)}" x2="${X(v)}" y1="${mt}" y2="${H - mb}"/><text class="ax" x="${X(v)}" y="${H - 3}" text-anchor="middle">${d1 >= 2000 ? fmt(v / 1000, sx < 1000 ? 1 : 0) + 'km' : fmt(v) + 'm'}</text>`;
+  const runs = []; for (let k = 1; k < P.length; k++) { const c = slopeCol(P[k].cd); if (!runs.length || runs[runs.length - 1].c !== c) runs.push({ c, a: k - 1 }); runs[runs.length - 1].b = k; } // 3D の線と同じ色分け
+  s += `<path d="M${f1(X(0))} ${H - mb}${P.map(p => 'L' + f1(X(p.d)) + ' ' + f1(Y(p.h))).join('')}L${f1(X(d1))} ${H - mb}Z" fill="#b08a68" fill-opacity=".3"/>`;
+  for (const r of runs) s += `<path d="${P.slice(r.a, r.b + 1).map((p, q) => (q ? 'L' : 'M') + f1(X(p.d)) + ' ' + f1(Y(p.h))).join('')}" fill="none" stroke="${r.c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  for (const q of ROUTE.stops) s += `<line x1="${f1(X(q.d))}" x2="${f1(X(q.d))}" y1="${mt - 3}" y2="${H - mb}" stroke="${q.color}" stroke-dasharray="3 3"/><circle cx="${f1(X(q.d))}" cy="${mt - 5}" r="4.5" fill="${q.color}" stroke="#fff" stroke-width="1.5"/>`;
+  s += `<line id="profCur" x1="0" x2="0" y1="${mt}" y2="${H - mb}" stroke="#ff8000" stroke-width="2" visibility="hidden"/>`;
+  sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.innerHTML = s; PROF.X = X; PROF.inv = x => (x - ml) / (W - ml - mr) * d1;
+  $('profInfo').textContent = `最高 ${fmt(hiR, 0)} m　最低 ${fmt(loR, 0)} m`;
+}
+/** グラフで合わせた点を、グラフの縦線・3D・地図に出す。k<0 で消す */
+function profMark(k) {
+  if (profObj) { scene.remove(profObj); profObj.material.map.dispose(); profObj.material.dispose(); profObj = null; } if (profMap) { profMap.remove(); profMap = null; }
+  const c = $('profCur'); if (PROF) PROF.k = k;
+  if (!PROF || k < 0 || !mesh) { if (c) c.setAttribute('visibility', 'hidden'); $('profHover').textContent = ''; return; }
+  const p = PROF.P[k], x = PROF.X ? PROF.X(p.d) : 0, s = k ? p : PROF.P[1] || { cd: 0, sg: 0 };
+  if (c) { c.setAttribute('x1', x); c.setAttribute('x2', x); c.setAttribute('visibility', 'visible'); }
+  $('profHover').textContent = `道のり ${p.d >= 1000 ? fmt(p.d / 1000, 2) + ' km' : fmt(p.d, 0) + ' m'}　標高 ${fmt(p.h, 1)} m　${pctOf(s.cd) < 0.5 ? '平ら' : (s.sg < 0 ? '下り ' : '登り ') + fmt(pctOf(s.cd), 0) + '%'}`;
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = cv.height = 64; g.fillStyle = '#ff8000'; g.strokeStyle = '#fff'; g.lineWidth = 9; g.beginPath(); g.arc(32, 32, 24, 0, 7); g.fill(); g.stroke();
+  const tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding; const [sx, sz] = toScene(p.lat, p.lon);
+  profObj = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, sizeAttenuation: false, depthTest: false, transparent: true, toneMapped: false })); profObj.scale.set(0.03, 0.03, 1); profObj.renderOrder = 8; profObj.userData.noClip = true;
+  profObj.position.set(sx, hBil(p.fx, p.fy) * +$('ex').value + spanM * 0.002, sz); scene.add(profObj);
+  if (map) profMap = L.circleMarker([p.lat, p.lon], { radius: 7, color: '#fff', weight: 3, fillColor: '#ff8000', fillOpacity: 1, interactive: false }).addTo(map);
+}
+{ const pt = e => { if (!PROF || !PROF.inv) return; const d = PROF.inv(e.clientX - $('profSvg').getBoundingClientRect().left), P = PROF.P; let lo = 0, hi = P.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m].d <= d) lo = m; else hi = m; } const k = d - P[lo].d < P[hi].d - d ? lo : hi; if (k !== PROF.k) profMark(k); };
+  $('profSvg').addEventListener('pointerdown', pt); $('profSvg').addEventListener('pointermove', pt);
+  $('profSvg').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') profMark(-1); }); // 指で触ったときは、離しても残す
+  new ResizeObserver(() => { if (PROF) { const k = PROF.k; drawProf(); if (k >= 0) profMark(k); } }).observe($('profSvg'));
+  new ResizeObserver(() => { const h = $('prof').offsetHeight; if (h) $('p3d').style.setProperty('--sectH', (h + 22) + 'px'); }).observe($('prof'));
+  $('bProfOff').onclick = () => { buzz(6); profOpen(false); routeUI(); }; }
 /** 道筋の線: 3D(太線)・地図。勾配で色分け */
 async function drawRoute() {
   if (routeObj) { scene.remove(routeObj); routeObj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); routeObj = null; routeMats = []; }
   routeMap.forEach(l => l.remove()); routeMap = [];
-  routeUI(); saveState(); if (AR.on) arBuildPins(); if (!ROUTE || !ROUTE.P || !mesh) return;
+  profSync(); routeUI(); saveState(); if (AR.on) arBuildPins(); if (!ROUTE || !ROUTE.P || !mesh) return;
   const P = ROUTE.P, runs = []; // 同じ色が続く所をまとめる
   for (let k = 1; k < P.length; k++) { const c = slopeCol(P[k].cd); if (!runs.length || runs[runs.length - 1].c !== c) runs.push({ c, pts: [P[k - 1]] }); runs[runs.length - 1].pts.push(P[k]); }
   if (map) { routeMap.push(L.polyline(P.map(p => [p.lat, p.lon]), { color: '#fff', weight: 8, opacity: 0.9, interactive: false }).addTo(map));
@@ -1500,9 +1672,9 @@ async function drawRoute() {
     const x0 = G.ci(gi), x1 = G.ci(gi + 1), y0 = G.cj(gj), y1 = G.cj(gj + 1), u = x1 > x0 ? Math.min(1, Math.max(0, (fx - x0) / (x1 - x0))) : 0, w = y1 > y0 ? Math.min(1, Math.max(0, (fy - y0) / (y1 - y0))) : 0;
     const H = (i, j) => pa[(j * nx + i) * 3 + 1]; return (H(gi, gj) * (1 - u) + H(gi + 1, gj) * u) * (1 - w) + (H(gi, gj + 1) * (1 - u) + H(gi + 1, gj + 1) * u) * w; };
   const xyz = p => { const [x, z] = toScene(p.lat, p.lon); return [x, Math.max(hBil(p.fx, p.fy), meshH(p.fx, p.fy)) * e + lift, z]; };
-  const all = []; for (let k = 1; k < P.length; k++) all.push(...xyz(P[k - 1]), ...xyz(P[k])); seg(all, 0x1a1a1a, 7, { opacity: 0.45 }, 4); // 薄い暗い縁(白は強すぎた。色の線が地形から浮く程度に)
+  const all = []; for (let k = 1; k < P.length; k++) all.push(...xyz(P[k - 1]), ...xyz(P[k])); seg(all, 0x1a1a1a, 7, Object.assign({ opacity: 0.45 }, lineOnce(1)), 4); // 薄い暗い縁(白は強すぎた。色の線が地形から浮く程度に)
   const byC = {}; for (let k = 1; k < P.length; k++) (byC[slopeCol(P[k].cd)] = byC[slopeCol(P[k].cd)] || []).push(...xyz(P[k - 1]), ...xyz(P[k])); // 色ごとに1本
-  for (const [c, pos] of Object.entries(byC)) { seg(pos, c, 4.5, {}, 5); seg(pos, c, 4, { depthTest: false, opacity: 0.3 }, 3); } // 山の陰の所は薄く透かす
+  for (const [c, pos] of Object.entries(byC)) { seg(pos, c, 4.5, { depthWrite: false }, 5); seg(pos, c, 4, Object.assign({ depthTest: false, opacity: 0.3 }, lineOnce(2)), 3); } // 山の陰の所は薄く透かす
   // 一番きつい所の印(画面の上でいつも同じ大きさ)
   const mk = P[ROUTE.maxK] || P[0], cv = document.createElement('canvas'), g2 = cv.getContext('2d'); cv.width = cv.height = 64;
   g2.fillStyle = '#ef4444'; g2.strokeStyle = '#fff'; g2.lineWidth = 8; g2.beginPath(); g2.arc(32, 32, 24, 0, 7); g2.fill(); g2.stroke();
@@ -1530,14 +1702,17 @@ function routeUI(state) {
   const hd = document.createElement('div'); hd.className = 'rh';
   const t = document.createElement('b'); t.textContent = '道筋'; hd.appendChild(t);
   const sp = document.createElement('span'); sp.className = 'sub'; sp.textContent = ROUTE.err ? '' : ROUTE.from; hd.appendChild(sp);
+  if (ROUTE.P) { const b = btn('縦断図', () => { buzz(6); profOpen(!PROF); routeUI(); }, 'sm'); b.setAttribute('aria-pressed', String(!!PROF)); b.title = '道筋に沿った標高と勾配のグラフを出す／閉じる'; hd.appendChild(b); }
   hd.appendChild(btn('出発を変える', () => { buzz(8); setStartPick(true); }, 'sm'));
   const x = btn('', () => { routeTok++; ROUTE = null; drawRoute(); }, 'bx'); x.innerHTML = '<svg class="ic"><use href="#i-x"/></svg>'; x.title = '道筋を消す'; hd.appendChild(x); box.appendChild(hd);
   if (ROUTE.err) { const d = document.createElement('div'); d.className = 'warn'; d.textContent = ROUTE.err; box.appendChild(d); return; }
   const nr = document.createElement('div'); nr.className = 'nums';
   const it = (t, c) => { const s = document.createElement('span'); s.textContent = t; if (c) s.className = c; nr.appendChild(s); };
-  it(ROUTE.len >= 1000 ? fmt(ROUTE.len / 1000, 2) + ' km' : fmt(ROUTE.len, 0) + ' m'); it(`最大 ${fmt(pctOf(ROUTE.deg), 0)}%`); it(`登り ${fmt(ROUTE.up, 0)} m・下り ${fmt(ROUTE.dn, 0)} m`);
+  it(ROUTE.len >= 1000 ? fmt(ROUTE.len / 1000, 2) + ' km' : fmt(ROUTE.len, 0) + ' m'); it(fmtWalk(ROUTE.min)); it(`最大 ${fmt(pctOf(ROUTE.deg), 0)}%`); it(`登り ${fmt(ROUTE.up, 0)} m・下り ${fmt(ROUTE.dn, 0)} m`);
   if (ROUTE.steep >= 1) it(`20%以上 ${fmt(ROUTE.steep, 0)} m`, 'st');
-  nr.title = `道のり・一番きつい所の勾配（${fmt(ROUTE.deg, 1)}°）・登りと下りの合計・20%以上を通る長さ（赤）`; box.appendChild(nr);
+  if (ROUTE.side >= 1) it(`急斜面 ${fmt(ROUTE.side, 0)} m`, 'st');
+  nr.title = `道のり・歩く時間の目安（水平 4km/時、登り 300m につき1時間。休みは入れていません）・一番きつい所の勾配（${fmt(ROUTE.deg, 1)}°）・登りと下りの合計・20%以上を通る長さ（赤）・${ROUTE_OPT.SIDE}°以上の斜面を通る長さ`; box.appendChild(nr);
+  if (ROUTE.note) { const d = document.createElement('div'); d.className = 'warn'; d.textContent = ROUTE.note; box.appendChild(d); }
   const lg = document.createElement('div'); lg.className = 'lg';
   [['〜10%', 0], ['〜15%', 1], ['〜20%', 2], ['20%〜', 3]].forEach(([s, i]) => { const c = document.createElement('span'); const dot = document.createElement('i'); dot.style.background = SLOPE_CLS[i][1]; c.append(dot, s); lg.appendChild(c); });
   const mkL = document.createElement('span'), mkI = document.createElement('i'); mkI.className = 'mx'; mkL.append(mkI, '一番きつい所'); lg.appendChild(mkL);
@@ -1553,7 +1728,7 @@ const startSvg = '<svg viewBox="0 0 30 30" width="30" height="30"><circle cx="15
 function setStartPick(on) { startPick = on; routeUI(); if (on) pinHint('出発にする所を、3D の地表か地図で押してください'); }
 function setStart(ll) {
   // 標高のデータがない所(海など)は道筋が通れないので、出発にしない
-  if (ll) { const la = ll.lat, lo = ll.lon ?? ll.lng, RG0 = mesh && routeGrid(); if (mesh && pinInModel(la, lo) && rgCell(RG0, la, lo) < 0) { pinHint(rgCliffAt(RG0, la, lo) ? 'そこは崖（歩いて登れない所）の中なので、出発にできません。ほかの所を押してください' : 'そこは標高のデータがない所（海など）なので、出発にできません。陸を押してください'); return; } }
+  if (ll) { const la = ll.lat, lo = ll.lon ?? ll.lng, RG0 = mesh && routeGrid(); if (mesh && pinInModel(la, lo) && rgCell(RG0, la, lo) < 0) { pinHint(rgHasH(la, lo) ? 'そこは崖（歩いて登れない所）の中なので、出発にできません。ほかの所を押してください' : 'そこは標高のデータがない所（海など）なので、出発にできません。陸を押してください'); return; } }
   START = ll ? { lat: ll.lat, lon: ll.lon ?? ll.lng } : null; startPick = false; drawStart(); saveState(); if (PINS.length && (ROUTE || START)) routeRun(); else routeUI(); }
 function drawStart() {
   pinLabels3D(); // 出発が変わったら、ピンの横の距離も
@@ -1802,7 +1977,7 @@ function arBuildPins() {
   if (ROUTE && ROUTE.P) { const P = ROUTE.P;
     for (let k = 1; k < P.length; k++) { const c = slopeCol(P[k].cd), a = P[k - 1], b = P[k], [ax, az] = toScene(a.lat, a.lon), [bx, bz] = toScene(b.lat, b.lon); AR.rt = AR.rt || {}; (AR.rt[c] = AR.rt[c] || []).push(ax, hBil(a.fx, a.fy) + 0.5, az, bx, hBil(b.fx, b.fy) + 0.5, bz); }
     const rt = new THREE.Group(); rt.userData.route = true; AR.pins.add(rt);
-    for (const [c, pos] of Object.entries(AR.rt || {})) { arSeg(pos, c, 6, {}, rt); const o = arSeg(pos, c, 4, { depthTest: false, opacity: 0.35 }, rt); if (o) o.renderOrder = 5; }
+    for (const [c, pos] of Object.entries(AR.rt || {})) { arSeg(pos, c, 6, { depthWrite: false }, rt); const o = arSeg(pos, c, 4, Object.assign({ depthTest: false, opacity: 0.35 }, lineOnce(2)), rt); if (o) o.renderOrder = 5; }
     AR.rt = null; }
 }
 /** 柱をいつもこちらへ向け、遠くても細くなりすぎないようにする */
@@ -2131,6 +2306,7 @@ function setCut(a, b) {
     if (f === null || !(l > f)) return cutMiss();
     t0 = f; t1 = l;
   }
+  if (PROF) { profOpen(false); routeUI(); } // 同じ場所に出すので、縦断図は閉じる
   slopeSel = null; $('slopeInfo').hidden = true; // 切り直したら、勾配の区間も選び直し
   CUT = { a, b, ax, ay, dx, dy, t0, t1, flip: false, forG: G, sweep: 0 };
   updateCut();
@@ -2957,12 +3133,51 @@ function lineColors() {
   if (m === 'slope') return [0x5a3a30, 0x2a120c];
   return [0x9a6332, 0x4e2608]; // いつも明るい表示なので、等高線だけの時は茶色
 }
+/* 計曲線の標高の数字(3D): 画面でいつも同じ大きさ。引いた時は少なく、寄るほど細かく出す。文字の縁を太く抜いて線を切る(—125—) */
+let cLab = null;
+const CL_PX = 17; // 数字の絵の高さ(画面の px)
+function contLab3D() {
+  if (cLab) { scene.remove(cLab); const s = new Set(); cLab.traverse(o => { if (o.material) s.add(o.material); }); s.forEach(m => { m.map.dispose(); m.dispose(); }); cLab = null; }
+  if (!mesh || !CN || !($('skin').value === 'cont' || $('cOn').checked)) return;
+  const pa = geo.attributes.position.array, nx = G.nx, hg = CN.hg, cand = [];
+  CN.lv.forEach((L, n) => { if (!isIndex(L, CN.iv) || !CN.segs[n].length) return;
+    for (const { line } of chain(CN.segs[n])) { let px = 0, pz = 0, acc = 0, len = 0; const own = [];
+      line.forEach((e, q) => { const k = e >> 1, k2 = (e & 1) ? k + nx : k + 1, t = (L - hg[k]) / (hg[k2] - hg[k]), x = pa[k * 3] + t * (pa[k2 * 3] - pa[k * 3]), z = pa[k * 3 + 2] + t * (pa[k2 * 3 + 2] - pa[k * 3 + 2]);
+        if (q) { const d = Math.hypot(x - px, z - pz); len += d; acc += d; if (acc >= spanM / 50) { acc = 0; own.push([x, z, L]); } } px = x; pz = z; });
+      if (len >= spanM / 20) for (const c of own) cand.push(c); } }); // 短い輪には付けない
+  const mats = new Map(), col = '#' + new THREE.Color(lineColors()[1]).getHexString(), dark = $('skin').value === 'photo', halo = dark ? 'rgba(20,20,20,.8)' : 'rgba(255,255,255,.88)';
+  const mat = t => { let m = mats.get(t); if (m) return m; const c = document.createElement('canvas'), g = c.getContext('2d'), f = '700 40px system-ui,sans-serif'; g.font = f; c.width = Math.ceil(g.measureText(t).width) + 24; c.height = 60;
+    g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = halo; g.strokeText(t, c.width / 2, 32); g.fillStyle = col; g.fillText(t, c.width / 2, 32);
+    const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; m = new THREE.SpriteMaterial({ map: tx, sizeAttenuation: false, transparent: true, depthWrite: false, toneMapped: false }); m.userData.r = c.width / c.height; mats.set(t, m); return m; };
+  // 間隔の広い組から順に置き、細かい組はその間に入れる(どの数字も、その組の間隔より近くには置かない)
+  cLab = new THREE.Group(); const put = [], left = new Set(cand);
+  for (const cs of [spanM / 2.5, spanM / 5, spanM / 10, spanM / 20]) {
+    const H = new Map(), key = (x, z) => Math.floor(x / cs) + ',' + Math.floor(z / cs), add = p => { const k = key(p[0], p[1]); (H.get(k) || H.set(k, []).get(k)).push(p); }; put.forEach(add);
+    for (const p of left) { if (put.length >= 500) break; let ng = false; for (let a = -1; a <= 1 && !ng; a++) for (let b = -1; b <= 1 && !ng; b++) for (const q of H.get(key(p[0] + a * cs, p[1] + b * cs)) || []) if ((q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 < cs * cs) { ng = true; break; }
+      if (ng) continue; add(p); put.push(p); left.delete(p); const sp = new THREE.Sprite(mat(String(p[2]))); sp.userData = { base: new THREE.Vector3(p[0], p[2], p[1]), h: p[2], cs }; sp.position.copy(sp.userData.base); sp.renderOrder = 2; sp.onBeforeRender = arLabelNear; cLab.add(sp); } }
+  scene.add(cLab);
+}
+/** 数字の高さ(倍率)・大きさ・出す数を、今の視点に合わせる */
+function contLabTick() {
+  if (!cLab) return; const H = R.domElement.clientHeight, k = 2 * Math.tan(cam.fov * Math.PI / 360), s = CL_PX / H * k, e = mesh.scale.y;
+  for (const o of cLab.children) { const u = o.userData, y = u.h * e; if (u.base.y !== y) { u.base.y = y; o.position.y = y; } const w = s * o.material.userData.r; if (o.scale.y !== s || o.scale.x !== w) o.scale.set(w, s, 1);
+    o.visible = u.cs > spanM / 3 || u.cs / (u.base.distanceTo(cam.position) * k / H) > 110; } // 隣の数字と 110px 以上あく組だけ
+}
+/** 段彩の色の凡例: 帯と標高。段彩の時だけ出す */
+function hypLegend() {
+  const b = $('hypLeg'), on = !!G && !!mesh && $('skin').value === 'hyp' && G.mx > G.mn; b.hidden = !on; if (!on) return; const key = G.mn + '/' + G.mx; if (b.dataset.k === key) return; b.dataset.k = key;
+  const rg = G.mx - G.mn, st = niceStep(rg, 4), v = [G.mn, G.mx]; for (let x = Math.ceil(G.mn / st) * st; x < G.mx; x += st) if (x - G.mn > rg * 0.13 && G.mx - x > rg * 0.13) v.push(x);
+  const bar = document.createElement('i'), tx = document.createElement('div'); bar.style.background = `linear-gradient(to top,${RAMP.map(([t, c]) => `rgb(${c}) ${t * 100}%`).join(',')})`;
+  let w = 0; for (const x of v) { const s = document.createElement('span'); s.textContent = fmt(x) + ' m'; w = Math.max(w, s.textContent.length); s.style.top = (1 - (x - G.mn) / rg) * 100 + '%'; tx.appendChild(s); }
+  tx.style.setProperty('--w', w * 0.58 + 'em'); b.replaceChildren(bar, tx);
+}
 function drawContours() {
   if (cGroup) { scene.remove(cGroup); cGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); cGroup = null; }
   const only = $('skin').value === 'cont', on = only || $('cOn').checked;
   mesh.visible = !only; if (skirt) skirt.visible = !only;
-  if (!on) { $('contInfo').textContent = ''; return; }
+  if (!on) { $('contInfo').textContent = ''; contLab3D(); return; }
   if (!CN || CN.iv !== curInt()) computeContours();
+  contLab3D();
   const pa = geo.attributes.position.array, nx = G.nx, hg = CN.hg, lift = only ? 0 : Math.max(0.3, (G.mx - G.mn) * 0.003), bufs = [[], []];
   let nIdx = 0;
   CN.lv.forEach((L, n) => {
@@ -3344,9 +3559,10 @@ async function openShared() {
   const b = L.latLngBounds([d.bb.S, d.bb.W], [d.bb.N, d.bb.E]); if (rect) rect.remove();
   rect = d.poly ? L.polygon(d.poly, LASSOST).addTo(map) : L.rectangle(b, SELST).addTo(map); map.fitBounds(b); setBounds(b, d.poly);
   const st = cleanState(d.st) || cleanState({}); if (typeof d.n !== 'string') d.n = null; else d.n = d.n.slice(0, 60); restoring = true;
+  const old = [PINS, START, BASINS, ROUTE, CUR_SAVED]; // 作れなかった時に、今の地形のピンなどを戻す
   try { PINS = st.pins || []; START = st.start || null; BASINS = []; ROUTE = null; CUR_SAVED = null;
     const g0 = G; await build(); if (G === g0) throw new Error('build'); await applyState(st); }
-  catch (x) { restoring = false; pinHint('地形を作れませんでした。電波のある所でリンクを開き直してください'); return true; }
+  catch (x) { [PINS, START, BASINS, ROUTE, CUR_SAVED] = old; restoring = false; pinHint('地形を作れませんでした。電波のある所でリンクを開き直してください', 10000); return true; }
   restoring = false; await saveCurrent(d.n || null, true);
   pinHint(`「${d.n || '送られてきた地形'}」を開いて、このスマホに保存しました`); return true;
 }
@@ -3396,28 +3612,33 @@ async function geoLegend() {
 /** 今の地形の範囲の地質図を用意する(残してあればそれを、なければ取ってきて残す)。show=true は進み具合を出す */
 async function geoEnsure(show) {
   if (!G) return null; const G0 = G, key = geoKey();
-  if (GEO && GEO.forG === G) return GEO;
+  if (GEO && GEO.forG === G && !(GEO.bad && navigator.onLine && Date.now() - GEO.at > 20000)) return GEO; // 取り損ねがあれば、間をおいて取り直す
   if (geoEnsure.busy && geoEnsure.busy.G === G) return geoEnsure.busy.p;
   const p = (async () => {
     await geoLegend().catch(() => null);
     let rec = null; try { rec = await IDB.get(key); } catch (e) {}
-    let c;
-    if (rec) { const bm = await createImageBitmap(rec.png, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); c = document.createElement('canvas'); c.width = rec.W; c.height = rec.H; c.getContext('2d').drawImage(bm, 0, 0); bm.close && bm.close(); }
-    else {
+    let c, bad = 0, old = null;
+    if (rec) { const bm = await createImageBitmap(rec.png, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); c = document.createElement('canvas'); c.width = rec.W; c.height = rec.H; c.getContext('2d').drawImage(bm, 0, 0); bm.close && bm.close();
+      // 前の版は、取り損ねた空白のまま残すことがあった。確かめた印(ok)が無く、空白のある絵は取り直す
+      if (!rec.ok && navigator.onLine) { const a = c.getContext('2d').getImageData(0, 0, rec.W, rec.H).data; for (let k = 3; k < a.length; k += 4) if (a[k] < 200) { old = { rec, c }; rec = null; break; } } }
+    if (!rec) {
       if (!navigator.onLine) throw new Error('offline');
       let z = Math.min(13, G.z + 3), d, X0, Y0, W, H;
       for (;; z--) { d = 2 ** (z - G.z); X0 = Math.floor(G.px0 * d); Y0 = Math.floor(G.py0 * d); W = Math.ceil((G.px0 + G.GW) * d) - X0; H = Math.ceil((G.py0 + G.GH) * d) - Y0; if (W * H <= 4e6 || z <= 8) break; }
       c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), tiles = [];
       for (let ty = Math.floor(Y0 / TS); ty <= Math.floor((Y0 + H - 1) / TS); ty++) for (let tx = Math.floor(X0 / TS); tx <= Math.floor((X0 + W - 1) / TS); tx++) tiles.push([tx, ty]);
       let done = 0; if (show) progress('地質図を取得中', 0);
-      await pool(tiles.map(([tx, ty]) => async () => { try { const bm = await fetchBitmap(`${GSJ}tiles/${z}/${ty}/${tx}.png`); if (bm) { g.drawImage(bm, tx * TS - X0, ty * TS - Y0); bm.close && bm.close(); } } catch (e) {} }), 6,
+      await pool(tiles.map(([tx, ty]) => async () => { try { const bm = await fetchTile(`${GSJ}tiles/${z}/${ty}/${tx}.png`); if (bm) { g.drawImage(bm, tx * TS - X0, ty * TS - Y0); bm.close && bm.close(); } } catch (e) { bad++; } }), 6,
         () => { done++; if (show) progress(`地質図を取得中 ${done}/${tiles.length}`, done / tiles.length); });
       if (show) $('prog').style.display = 'none';
-      rec = { z, X0, Y0, W, H, png: await new Promise(r => c.toBlob(r, 'image/png')) };
-      try { await IDB.put(key, rec); let ks = (await IDB.get('geoKeys')) || []; ks = [key, ...ks.filter(k => k !== key)]; for (const k of ks.slice(40)) await IDB.del(k); await IDB.put('geoKeys', ks.slice(0, 40)); } catch (e) {}
+      if (bad && old) { rec = old.rec; c = old.c; } // 取り直せなければ、前の絵のまま
+      else if (bad === tiles.length) throw new Error('geo');
+      else rec = { z, X0, Y0, W, H, ok: 1, png: await new Promise(r => c.toBlob(r, 'image/png')) };
+      if (!bad) try { await IDB.put(key, rec); /* 全部取れた時だけ残す */ let ks = (await IDB.get('geoKeys')) || []; ks = [key, ...ks.filter(k => k !== key)]; for (const k of ks.slice(40)) await IDB.del(k); await IDB.put('geoKeys', ks.slice(0, 40)); } catch (e) {}
     }
     if (G !== G0) return null;
-    GEO = { forG: G0, z: rec.z, X0: rec.X0, Y0: rec.Y0, W: rec.W, H: rec.H, cv: c, px: c.getContext('2d').getImageData(0, 0, rec.W, rec.H).data }; return GEO;
+    if (skinMats.geo && GEO && GEO.forG === G0 && GEO.bad) { const m = skinMats.geo; delete skinMats.geo; if (!mesh || mesh.material !== m) { m.map.dispose(); m.dispose(); } } // 取り直した絵で作り直す
+    GEO = { forG: G0, bad, at: Date.now(), z: rec.z, X0: rec.X0, Y0: rec.Y0, W: rec.W, H: rec.H, cv: c, px: c.getContext('2d').getImageData(0, 0, rec.W, rec.H).data }; return GEO;
   })();
   geoEnsure.busy = { G, p }; try { return await p; } finally { if (geoEnsure.busy && geoEnsure.busy.p === p) geoEnsure.busy = null; }
 }
@@ -3442,8 +3663,9 @@ const geoShort = e => e ? `${e.lith}（${[e.grp, geoAge(e)].filter(Boolean).join
 const geoLong = e => e ? `${e.lith}（${e.grp}）　${e.age}` : '地質図の範囲外';
 /** 3D の色「地質」の絵(残した絵を範囲ぴったりに切り出す) */
 async function geoTex() {
-  if (skinMats.geo) return skinMats.geo.map;
+  if (skinMats.geo && !(GEO && GEO.bad)) return skinMats.geo.map;
   const g = await geoEnsure(true); if (!g) return null;
+  if (skinMats.geo) return skinMats.geo.map;
   const d = 2 ** (g.z - G.z), sx = G.px0 * d - g.X0, sy = G.py0 * d - g.Y0, sw = G.GW * d, sh = G.GH * d, k = Math.max(1, Math.min(4, Math.floor(4096 / Math.max(sw, sh))));
   const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k)); const cx2 = c.getContext('2d'); cx2.imageSmoothingEnabled = false;
   cx2.fillStyle = '#c9ccc4'; cx2.fillRect(0, 0, c.width, c.height); cx2.drawImage(g.cv, sx, sy, sw, sh, 0, 0, c.width, c.height);
@@ -3478,7 +3700,7 @@ window.T3 = {
   hitTerrain, get mesh() { return mesh; }, pIn, vIn, waterFlow, get SIM() { return SIM; }, simAdvance,
   selectPoly(lls) { if (rect) rect.remove(); rect = L.polygon(lls, LASSOST).addTo(map); const b = rect.getBounds(); map.invalidateSize(); map.fitBounds(b); setBounds(b, lls.map(p => [p[0], p[1]])); },
   get skirt() { return skirt; }, get slopeSel() { return slopeSel; }, slopeCalc,
-  route: { run: routeRun, opt: ROUTE_OPT, get R() { return ROUTE; }, grid: routeGrid, bottle: rgBottle, short: rgShort, cell: rgCell, get obj() { return routeObj; }, get map() { return routeMap; } },
+  route: { run: routeRun, opt: ROUTE_OPT, get R() { return ROUTE; }, grid: routeGrid, cell: rgCell, off: rgOff, get obj() { return routeObj; }, get map() { return routeMap; } },
   pins: { add: addPin, get list() { return PINS; }, clear() { PINS = []; drawPins(); }, near: pinNear3D, click: pinClick, get obj() { return pinObj; }, get mks() { return pinMks; }, get ar() { return AR.pins; } },
   setHere(lat, lon) { hereLL = { lat, lon, acc: 5 }; updatePin(); }, get pin() { return pin; }, toScene, hBil,
   cut(a, b) { return setCut(L.latLng(a), L.latLng(b)); }, get CUT() { return CUT; }, removeCut, northUp, get compAng() { updateCompass(); return compAng; },
