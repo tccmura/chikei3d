@@ -2463,7 +2463,7 @@ function arBuildPins() {
   AR.pins = new THREE.Group(); arScene.add(AR.pins);
   for (const p of PINS) {
     const m = pinInModel(p.lat, p.lon); if (!m) continue;
-    const [x, z] = toScene(p.lat, p.lon), one = new THREE.Group(); one.position.set(x, AR.view ? Math.max(m.h, arDrawnTop(x, z)) : m.h, z);
+    const [x, z] = toScene(p.lat, p.lon), one = new THREE.Group(); one.position.set(x, AR.view ? Math.max(m.h, arDrawnTop(x, z)) : m.h, z); one.userData.pin = p;
     for (const [dt, op] of [[true, 1], [false, 0.4]]) { // 見えている所は濃く、陰の所は薄く(光は山越しにも見せる)
       const pg = new THREE.PlaneGeometry(1, 1); pg.translate(0, 0.5, 0);
       const b = new THREE.Mesh(pg, arGlow(BEAM_FS, p.color, op, { depthTest: dt }));
@@ -2471,10 +2471,10 @@ function arBuildPins() {
     }
     const hq = (a, b) => hBil(Math.min(G.GW - 1, Math.max(0, m.fx + a)), Math.min(G.GH - 1, Math.max(0, m.fy + b))), st = Math.max(2, 4 / G.mpp), sx = (hq(st, 0) - hq(-st, 0)) / (2 * st * G.mpp) || 0, sz = (hq(0, st) - hq(0, -st)) / (2 * st * G.mpp) || 0;
     const rg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), arGlow(RING_FS, p.color, 1, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
-    rg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(-sx, 1, -sz).normalize()); rg.position.y = 0.4; rg.renderOrder = 5; rg.userData.ring = true; one.add(rg); // 足元の輪は地面の傾きに沿わせる
-    const dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: arPinTex(p.color, 'dot'), sizeAttenuation: false, transparent: true, depthTest: true, depthWrite: false, toneMapped: false, premultipliedAlpha: true }));
-    dot.scale.set(0.035, 0.035, 1); dot.position.y = 0.8; dot.renderOrder = 8; one.add(dot); // 足元の丸は山の陰なら隠す(光の柱だけ見える)
-    const lb = labSprite(false); lb.position.y = 0.8; lb.scale.set(0.036 * 4, 0.036, 1); lb.center.set(-0.1, 0.5); one.add(lb); AR.pins.add(one); // 距離の札は陰でも出す
+    rg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(-sx, 1, -sz).normalize()); rg.renderOrder = 5; rg.userData.ring = true; one.add(rg); // 足元の輪は地面の傾きに沿わせる
+    const dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: arPinTex(p.color, 'dot'), sizeAttenuation: false, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, premultipliedAlpha: true }));
+    dot.scale.set(0.035, 0.035, 1); dot.renderOrder = 8; one.add(dot); // 足元の丸は山の陰なら丸ごと隠す(光の柱だけ見える)。丘の縁で半分だけ欠けないよう、奥行きでは隠さず arPinSeen で決める
+    const lb = labSprite(false); lb.scale.set(0.036 * 4, 0.036, 1); lb.center.set(-0.1, 0.5); one.add(lb); AR.pins.add(one); // 距離の札は陰でも出す
   }
   // 道筋: 地面の上 0.5m、勾配の色。陰の所も薄く透かす
   if (ROUTE && ROUTE.P) { const P = ROUTE.P;
@@ -2483,6 +2483,13 @@ function arBuildPins() {
     for (const [c, pos] of Object.entries(AR.rt || {})) { arSeg(pos, c, 6, { depthWrite: false }, rt); const o = arSeg(pos, c, 4, Object.assign({ depthTest: false, opacity: 0.35 }, lineOnce(2)), rt); if (o) o.renderOrder = 5; }
     AR.rt = null; }
 }
+/** 根元の 1m 上が、今いる所から山の陰にならずに見えるか。動いた時だけ調べ直す */
+function arPinSeen(one, c) {
+  const u = one.userData, n = performance.now(); if (u.at && (u.at.distanceTo(c) < 0.2 || n - u.seenT < 250)) return u.seen;
+  const d = one.position.clone().sub(c); d.y += 1; const L = d.length(); d.divideScalar(L || 1); u.at = c.clone(); u.seenT = n; u.seen = true;
+  for (let t = 0.5; t < L - 1; t += Math.max(0.5, t * 0.005)) { const h = arDrawnH(c.x + d.x * t, c.z + d.z * t); if (c.y + d.y * t < h) { u.seen = false; break; } }
+  return u.seen;
+}
 /** 柱をいつもこちらへ向け、遠くても細くなりすぎないようにする */
 function arPinsFrame() {
   if (!AR.pins) return; const c = arCam.position, now = RM() ? 0 : performance.now() / 1000 % 3600;
@@ -2490,7 +2497,9 @@ function arPinsFrame() {
     // 遠いほど細く・小さく見せる(遠くても見失わない太さは残す)。幅 3m+距離の2.2%: 25m で約100px、150m で約30px、1km で約18px(本人「細すぎる」)
     const d = Math.hypot(one.position.x - c.x, one.position.z - c.z), w = 3 + d * 0.022, H = Math.max(300, d * 0.3), ry = Math.atan2(c.x - one.position.x, c.z - one.position.z);
     const ds = Math.min(0.045, Math.max(0.014, 0.035 * Math.sqrt(150 / Math.max(d, 1))));
-    for (const b of one.children) if (b.userData.beam) { b.scale.set(w, H, 1); b.rotation.y = ry; b.material.uniforms.t.value = now; b.material.uniforms.hh.value = H * 25 / (25 + d * 0.25); } else if (b.userData.ring) { b.scale.setScalar(2 + d * 0.022); b.material.uniforms.t.value = now; } else if (b.userData.lab) { b.visible = AR.eye != null; setLab(b, fmtDist(d)); } else if (b.isSprite) b.scale.set(ds, ds, 1);
+    // 輪・丸・札は、柱の根元と同じ点に見えるよう、根元からカメラへ向かう線の上で少し手前に置く(上へ浮かせると、近くでは根元からずれて見える。根元のままだと、地面に半分埋まる)
+    const k = Math.min(0.3, 1.5 / Math.max(one.position.distanceTo(c), 0.1) + 0.02), q = new THREE.Vector3().subVectors(c, one.position).multiplyScalar(k); for (const b of one.children) if (!b.userData.beam) b.position.copy(q);
+    for (const b of one.children) if (b.userData.beam) { b.scale.set(w, H, 1); b.rotation.y = ry; b.material.uniforms.t.value = now; b.material.uniforms.hh.value = H * 25 / (25 + d * 0.25); } else if (b.userData.ring) { b.scale.setScalar((2 + d * 0.022) * (1 - k)); b.material.uniforms.t.value = now; } else if (b.userData.lab) { b.visible = AR.eye != null; setLab(b, fmtDist(d)); } else if (b.isSprite) { b.scale.set(ds, ds, 1); b.visible = arPinSeen(one, c); }
   }
 }
 /** 等高線・道筋の出す／消す(ピンはいつも出す) */
@@ -2594,14 +2603,29 @@ function arTapMark(v) {
   }
   AR.tapMk.position.copy(arCam.position).addScaledVector(v.clone().normalize(), 200);
 }
-/** AR で画面を押す: ピンの足元の近くなら消す。ほかは押した先の地面にピンを立てる */
+/** 画面の点 (cx, cy) にある、ピンの光の柱か距離の札。無ければ null */
+function arPinBeam(cx, cy) {
+  const f = innerHeight / 2 / Math.tan(arCam.fov * RAD / 2), px = q => [innerWidth / 2 - q.x / q.z * f, innerHeight / 2 + q.y / q.z * f], NEAR = -0.3; let best = null, bd = 24;
+  for (const one of AR.pins ? AR.pins.children : []) {
+    const p = one.userData.pin; if (!p || !PINS.includes(p)) continue;
+    const o = one.position, d = Math.hypot(o.x - arCam.position.x, o.z - arCam.position.z), v = y => new THREE.Vector3(o.x, o.y + y, o.z).applyMatrix4(arCam.matrixWorldInverse), a = v(0), b = v(Math.max(300, d * 0.3) * 0.5);
+    if (a.z > NEAR && b.z > NEAR) continue; const cut = (q, w) => { if (q.z > NEAR) q.lerp(w, (q.z - NEAR) / (q.z - w.z)); }; cut(a, b); cut(b, a); // カメラの後ろへ回る分は切る
+    const [ax, ay] = px(a), [bx, by] = px(b), L2 = (bx - ax) ** 2 + (by - ay) ** 2, t = L2 ? Math.min(1, Math.max(0, ((cx - ax) * (bx - ax) + (cy - ay) * (by - ay)) / L2)) : 0;
+    let e = Math.hypot(ax + (bx - ax) * t - cx, ay + (by - ay) * t - cy); const lb = v(0); // 札は足元の右横
+    if (lb.z < NEAR) { const [lx, ly] = px(lb), h = 0.036 * f; if (cx > lx && cx < lx + h * 4.4 && Math.abs(cy - ly) < Math.max(h / 2, 16)) e = Math.min(e, 1); }
+    if (e < bd) { bd = e; best = p; }
+  }
+  return best;
+}
+/** AR で画面を押す: ピンの足元の近くなら消す。光の柱と札は、続けて2回で消す。ほかは押した先の地面にピンを立てる */
 function arPinTap(cx, cy, v) {
   if (AR.eye == null) { arMsg(AR.view ? '先に立つ所を地図で押してください' : '現在地を取得中です', 2500); return; }
   let near = null, bd = 34 * 34;
-  for (const p of PINS) { const m = pinInModel(p.lat, p.lon); if (!m) continue; const [x, z] = toScene(p.lat, p.lon), s = new THREE.Vector3(x, m.h, z).project(arCam);
+  for (const one of AR.pins ? AR.pins.children : []) { const p = one.userData.pin; if (!p || !PINS.includes(p)) continue; const s = one.position.clone().project(arCam); // 描いてある根元と同じ点で見る
     if (s.z > 1) continue; const dx = (s.x + 1) / 2 * innerWidth - cx, dy = (1 - s.y) / 2 * innerHeight - cy, d = dx * dx + dy * dy; if (d < bd) { bd = d; near = p; } }
-  if (near && (near.name || near.memo) && !(AR.tapPin === near && performance.now() - AR.tapPinT < 4000)) { // 名前のあるピンは、1回目で名前を出し、続けて押したら消す
-    AR.tapPin = near; AR.tapPinT = performance.now(); arMsg([near.name, near.memo, '（もう一度押すと消します）'].filter(Boolean).join('\n'), 4000); return; }
+  const foot = !!near; near = near || arPinBeam(cx, cy);
+  if (near && (!foot || near.name || near.memo) && !(AR.tapPin === near && performance.now() - AR.tapPinT < 4000)) { // 名前のあるピンと、柱や札を押した時は、1回目で知らせ、続けて押したら消す
+    AR.tapPin = near; AR.tapPinT = performance.now(); arMsg([near.name || (foot ? '' : 'ピン'), near.memo, '（もう一度押すと消します）'].filter(Boolean).join('\n'), 4000); buzz(8); return; }
   if (near) { removePin(near); arMsg('ピンを消しました', 2000); return; }
   const r = arHit(v); if (!r || !pinInModel(r.lat, r.lon)) { buzz(4); arMsg('押した先に、作った範囲の地面がありません', 2500); return; }
   addPin(r.lat, r.lon);
