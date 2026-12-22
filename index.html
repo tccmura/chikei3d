@@ -1815,6 +1815,19 @@ function arGround(x, z) {
   const [fx, fy] = AR.toF(x, z); if (!(fx >= 0 && fy >= 0 && fx <= G.GW - 1 && fy <= G.GH - 1)) return NaN;
   return pIn(Math.round(fx), Math.round(fy)) ? hBil(fx, fy) : NaN;
 }
+/** 描いている地面(間引いた三角の面)の高さ。(x, z) と、そのまわり 0.5m の一番高い所。
+    立つ高さを細かい標高だけで決めると、間引いた面の方が高い所で、地面の下から見上げてしまう */
+function arDrawnTop(x, z) {
+  const rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0), o = new THREE.Vector3(); let m = -Infinity; mesh.updateMatrixWorld();
+  for (const [a, b] of [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) { rc.set(o.set(x + a, G.mx * mesh.scale.y + 1000, z + b), dn); const h = []; mesh.raycast(rc, h); if (h.length) m = Math.max(m, h[0].point.y / mesh.scale.y); }
+  return m;
+}
+/** 描いている地面の高さ(表示用の格子の、三角の面の上)。稜線の線を、描いた地面のふちに合わせるのに使う */
+function arDrawnH(x, z) {
+  const h = arGround(x, z); if (h !== h) return h;
+  const [fx, fy] = AR.toF(x, z), u = Math.min(G.nx - 1.001, fx / G.s), v = Math.min(G.ny - 1.001, fy / G.s), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, p = geo.attributes.position.array, k = (j * G.nx + i) * 3 + 1, n = G.nx * 3;
+  const A = p[k], B = p[k + 3], C = p[k + n], D = p[k + n + 3]; return a + b <= 1 ? A + (B - A) * a + (C - A) * b : D + (C - D) * (1 - a) + (B - D) * (1 - b);
+}
 /** 立っている所の地面の高さ。範囲の外なら地理院の標高 API で */
 async function arGroundAt(lat, lon) {
   const [x, z] = toScene(lat, lon), h = arGround(x, z); if (h === h) return h;
@@ -1872,14 +1885,15 @@ function arSeg(pos, color, width, opt = {}, parent = AR.lines) {
 const arLV = new THREE.Vector3();
 function arLabelNear(r, s, cam) { const b = this.userData.base; arLV.copy(cam.position).sub(b).multiplyScalar(0.06).add(b); this.matrixWorld.setPosition(arLV); }
 function arLabel(t) {
-  if (!AR.tex[t]) {
+  const dark = arDark(), key = dark ? t + 'd' : t;
+  if (!AR.tex[key]) {
     const c = document.createElement('canvas'), g = c.getContext('2d'), fs = 40; g.font = `700 ${fs}px system-ui,sans-serif`;
     c.width = Math.ceil(g.measureText(t).width) + 16; c.height = fs + 14; g.font = `700 ${fs}px system-ui,sans-serif`;
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = 'rgba(0,0,0,.85)'; g.fillStyle = '#ffe14a';
-    g.strokeText(t, c.width / 2, c.height / 2); g.fillText(t, c.width / 2, c.height / 2);
-    const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; AR.tex[t] = { tx, r: c.width / c.height };
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = 'rgba(0,0,0,.85)'; g.fillStyle = dark ? '#2a1206' : '#ffe14a';
+    if (!dark) g.strokeText(t, c.width / 2, c.height / 2); g.fillText(t, c.width / 2, c.height / 2);
+    const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; AR.tex[key] = { tx, r: c.width / c.height };
   }
-  const { tx, r } = AR.tex[t], sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, sizeAttenuation: false, transparent: true, depthTest: true, toneMapped: false }));
+  const { tx, r } = AR.tex[key], sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, sizeAttenuation: false, transparent: true, depthTest: true, toneMapped: false }));
   sp.center.set(0.5, 0.5); sp.scale.set(0.028 * r, 0.028, 1); return sp; // 本人「数字が大きすぎる」で 0.04 → 0.028
 }
 function arDispose(o) { o.traverse(c => { if (c.geometry && c.geometry !== geo && !c.isSprite) c.geometry.dispose(); if (c.material) { if (c.userData.lab) c.material.map.dispose(); const i = AR.mats.indexOf(c.material); if (i >= 0) AR.mats.splice(i, 1); c.material.dispose(); } }); }
@@ -1894,11 +1908,11 @@ function arBuildLines() {
   const near = (p, r2) => (p[0] - AR.x) ** 2 + (p[2] - AR.z) ** 2 <= r2;
   C.lv.forEach((L, n) => {
     const s = C.segs[n], ix = isIndex(L, C.iv), b = ix ? idx : main, gaps = [];
-    // 計曲線の数字: 線に沿って 150m ごと、立っている所から 1.2km 以内。線の上に置き、数字の幅だけ線を切る(—125—)
+    // 計曲線の数字: 線に沿って 150m ごと(遠いほど広く。重なって読めなくなるため)、立っている所から 1.2km 以内。線の上に置き、数字の幅だけ線を切る(—125—)
     // 数字は画面でいつも同じ大きさ = 地面では 幅(scale.x) × 距離。切る長さは立っている所からの距離で決める
     if (ix) for (const { line } of chain(s)) {
       let acc = 75, prev = null;
-      for (const e of line) { const p = P(e, L); if (prev) { acc += Math.hypot(p[0] - prev[0], p[2] - prev[2]); if (acc >= 150) { acc = 0; if (near(p, 1200 * 1200)) {
+      for (const e of line) { const p = P(e, L); if (prev) { acc += Math.hypot(p[0] - prev[0], p[2] - prev[2]); if (acc >= Math.max(150, Math.hypot(p[0] - AR.x, p[2] - AR.z) * 0.4)) { acc = 0; if (near(p, 1200 * 1200)) {
         const sp = arLabel(String(+L.toFixed(2))); sp.position.set(p[0], p[1], p[2]); sp.userData.base = new THREE.Vector3(p[0], p[1], p[2]); sp.onBeforeRender = arLabelNear; AR.lines.add(sp);
         const half = sp.scale.x * Math.max(Math.hypot(p[0] - AR.x, p[2] - AR.z), 5) * 0.55; gaps.push([p[0], p[2], half * half]); } } } prev = p; }
     }
@@ -1906,7 +1920,8 @@ function arBuildLines() {
       const mx = (a[0] + c[0]) / 2, mz = (a[2] + c[2]) / 2; if (gaps.some(g => (mx - g[0]) ** 2 + (mz - g[1]) ** 2 < g[2])) continue;
       b.push(a[0], a[1], a[2], c[0], c[1], c[2]); }
   });
-  arSeg(main, 0xffffff, 1.4, { opacity: 0.7 }); arSeg(idx, 0xffd400, 3);
+  if (arDark()) { arSeg(main, 0x4a2a14, 1.1, { opacity: 0.45 }); arSeg(idx, 0x2a1206, 2, { opacity: 0.85 }); }
+  else { arSeg(main, 0xffffff, 1.4, { opacity: 0.7 }); arSeg(idx, 0xffd400, 3); }
   // 流域の境界と谷筋
   if (BASINS.length) {
     const F = BASINS[0].F, v = (fx, fy) => { const p = basinPt(F, fx, fy), [x, z] = toScene(p.lat, p.lon); return [x, p.h, z]; };
@@ -1929,23 +1944,27 @@ function arBuildLines() {
     const top = arSeg(ln, 0xff8000, 3.5, { depthTest: false }); if (top) top.renderOrder = 5; // 壁の縁も透かして見せる
   }
 }
-/** 稜線(この位置から見た空との境)。合わせる目印。範囲の端が一番高く見える向きは描かない */
+/** 稜線(この位置から見た空との境)。合わせる目印。範囲の端が一番高く見える向きは描かない。
+    ここから見るでは、手前の尾根の縁(その向こうが隠れている所)も細い線で描き、山の重なりを見分けやすくする */
 function arSky() {
   if (AR.sky) { arScene.remove(AR.sky); arDispose(AR.sky); AR.sky = null; }
-  const N = 720, ey = AR.eye, pos = [], maxR = spanM * 1.6; let prev = null;
+  const N = 720, ey = AR.eye, pos = [], maxR = spanM * 1.6, lite = arLite(), rid = []; let prev = null, pr = [];
   for (let k = 0; k <= N; k++) {
-    const az = k / N * 2 * Math.PI, dx = Math.sin(az), dz = -Math.cos(az);
+    const az = k / N * 2 * Math.PI, dx = Math.sin(az), dz = -Math.cos(az), rs = [];
     let best = -Infinity, bp = null, last = 0;
-    for (let t = 8; t < maxR; t += Math.max(2, t * 0.01)) {
-      const x = AR.x + dx * t, z = AR.z + dz * t, h = arGround(x, z);
+    for (let t = lite ? 1.5 : 8; t < maxR; t += Math.max(lite ? 0.5 : 2, t * 0.01)) {
+      const x = AR.x + dx * t, z = AR.z + dz * t, h = lite ? arDrawnH(x, z) : arGround(x, z);
       if (h !== h) { if (last) break; continue; } // 範囲に入るまでは進む、出たら終わり
-      last = t; const s = (h - ey) / t; if (s > best) { best = s; bp = [x, h, z, t]; }
+      last = t; const s = (h - ey) / t; if (s > best) { if (lite && bp && bp[3] > 3 && t - bp[3] > Math.max(6, bp[3] * 0.12)) rs.push(bp); best = s; bp = [x, h, z, t]; }
     }
+    for (const q of rs) { let m = null, md = q[3] * 0.1; for (const o of pr) { const d = Math.abs(o[3] - q[3]); if (d < md) { md = d; m = o; } } if (m) rid.push(m[0], m[1], m[2], q[0], q[1], q[2]); } pr = rs;
     const p = bp && bp[3] < last - 30 ? bp : null;
     if (p && prev && Math.abs(p[3] - prev[3]) < 0.25 * Math.min(p[3], prev[3])) pos.push(prev[0], prev[1], prev[2], p[0], p[1], p[2]); // 別の尾根へ飛ぶ所はつながない
     prev = p;
   }
-  AR.sky = arSeg(pos, 0x22e6ff, 2.5, { depthTest: false }, arScene); if (AR.sky) AR.sky.renderOrder = 6; arVis();
+  AR.sky = new THREE.Group(); arScene.add(AR.sky);
+  const o = lite ? arSeg(pos, 0x33302c, 2, { depthTest: false }, AR.sky) : arSeg(pos, 0x22e6ff, 2.5, { depthTest: false }, AR.sky); if (o) o.renderOrder = 6;
+  const q = arSeg(rid, 0x33302c, 1.4, { depthTest: false, opacity: 0.6 }, AR.sky); if (q) q.renderOrder = 5; arVis();
 }
 /** 立っている所を変える(GPS か、地図で指定) */
 async function arSetPos(lat, lon, acc, manual, fromWatch) {
@@ -1955,8 +1974,9 @@ async function arSetPos(lat, lon, acc, manual, fromWatch) {
   if (fromWatch && AR.eye != null && moved < Math.max(3, Math.min(acc || 0, 15))) return;
   AR.x = x; AR.z = z; AR.lat = lat; AR.lon = lon;
   if (moved < 0.5 && AR.eye != null) return;
-  const tok = AR.posTok = (AR.posTok || 0) + 1, h = await arGroundAt(lat, lon);
+  const tok = AR.posTok = (AR.posTok || 0) + 1; let h = await arGroundAt(lat, lon);
   if (tok !== AR.posTok || !AR.on) return;
+  if (AR.view) h = Math.max(h, arDrawnTop(x, z));
   AR.gh = h; AR.eye = h + (AR.view ? AR.eyeH : AR_EYE); arCam.position.set(x, AR.eye, z);
   if (!AR.skyAt || Math.hypot(x - AR.skyAt[0], z - AR.skyAt[1]) > 5) { AR.skyAt = [x, z]; arSky(); }
   if (!AR.builtAt || Math.hypot(x - AR.builtAt[0], z - AR.builtAt[1]) > 300) arBuildLines();
@@ -1982,34 +2002,47 @@ function arHit(d) {
   const x = o.x + d.x * t, z = o.z + d.z * t, [fx, fy] = AR.toF(x, z);
   return { x, z, h: arGround(x, z), dist: t * Math.hypot(d.x, d.z), lat: py2lat(G.py0 + fy + 0.5, G.z), lon: px2lon(G.px0 + fx + 0.5, G.z) };
 }
-/** ピンの光の柱の絵: 芯は白く、外へ色がにじみ、上へ行くほど消える。足元の丸 */
+/** ピンの足元の丸の絵 */
 function arPinTex(c, kind) {
   const key = '__' + kind + c; if (AR.tex[key]) return AR.tex[key].tx;
-  const cv = document.createElement('canvas'), g = cv.getContext('2d'), col = new THREE.Color(c), [r, gg, b] = [col.r * 255, col.g * 255, col.b * 255];
-  if (kind === 'beam') {
-    cv.width = 64; cv.height = 256; const im = g.createImageData(64, 256);
-    for (let y = 0; y < 256; y++) { const up = 1 - y / 255, va = Math.pow(1 - up, 0.6); // 下ほど濃い。根元まで消さない(柱は高さ 300m 以上あり、1画素が 1m を超える)
-      for (let x = 0; x < 64; x++) { const d = (x - 31.5) / 31.5, glow = Math.exp(-d * d * 9), core = Math.exp(-d * d * 120), k = (y * 64 + x) * 4;
-        im.data[k] = r + (255 - r) * core; im.data[k + 1] = gg + (255 - gg) * core; im.data[k + 2] = b + (255 - b) * core; im.data[k + 3] = 255 * Math.min(1, glow + core) * va; } }
-    g.putImageData(im, 0, 0);
-  } else {
-    cv.width = cv.height = 64; g.lineWidth = 9; g.strokeStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.arc(32, 32, 22, 0, 7); g.stroke();
-    g.fillStyle = c; g.beginPath(); g.arc(32, 32, 20, 0, 7); g.fill(); g.lineWidth = 5; g.strokeStyle = '#fff'; g.beginPath(); g.arc(32, 32, 20, 0, 7); g.stroke();
-  }
+  const cv = document.createElement('canvas'), g = cv.getContext('2d');
+  cv.width = cv.height = 64; g.lineWidth = 9; g.strokeStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.arc(32, 32, 22, 0, 7); g.stroke();
+  g.fillStyle = c; g.beginPath(); g.arc(32, 32, 20, 0, 7); g.fill(); g.lineWidth = 5; g.strokeStyle = '#fff'; g.beginPath(); g.arc(32, 32, 20, 0, 7); g.stroke();
   const tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding; tx.premultiplyAlpha = true; AR.tex[key] = { tx, r: 1 }; return tx; // 縁が黒ずまないよう、透明度を掛けた色で読む
 }
+/* 光の柱と足元の輪は、絵を貼らずに画素ごとに計算して描く(近くでもぼけず、ふちがなめらか)。
+   柱: ピンの色の芯＋柔らかい光、上ほど薄く、明るい所がゆっくり上へ流れる。輪: 地面に沿って広がって消える */
+const BEAM_FS = `uniform vec3 c; uniform float op, t, hh, lite; varying vec2 vUv;
+void main() { float d = abs(vUv.x - 0.5) * 2.0, y = vUv.y * hh, e = 1.0 - smoothstep(0.75, 1.0, d);
+  float flow = 0.5 + 0.5 * sin(y * 0.16 - t * 2.2), core = 1.0 - smoothstep(0.05, 0.24, d), hot = exp(-d * d * 260.0);
+  float a = (exp(-d * d * 6.0) * 0.34 + core * mix(0.42, 0.62, flow) + hot * 0.3) * e * pow(1.0 - vUv.y, 0.8);
+  gl_FragColor = vec4(mix(c, vec3(1.0), hot * mix(0.85, 0.3, lite) + core * flow * mix(0.25, 0.12, lite)), min(a, 1.0) * op);
+  #include <encodings_fragment>
+}`;
+const RING_FS = `uniform vec3 c; uniform float op, t, lite; varying vec2 vUv;
+float ring(float r, float p, float w) { return 1.0 - smoothstep(0.0, w, abs(r - p)); }
+void main() { float r = length(vUv - 0.5) * 2.0, p = fract(t * 0.38), q = fract(t * 0.38 + 0.5);
+  float a = (1.0 - smoothstep(0.0, 0.5, r)) * 0.45 + ring(r, 0.3, 0.06) * 0.8 + ring(r, 0.3 + 0.65 * p, 0.07) * (1.0 - p) * 0.8 + ring(r, 0.3 + 0.65 * q, 0.07) * (1.0 - q) * 0.8;
+  gl_FragColor = vec4(c, min(a, 1.0) * op);
+  #include <encodings_fragment>
+}`;
+const arGlow = (fs, color, op, o) => new THREE.ShaderMaterial(Object.assign({ uniforms: { c: { value: new THREE.Color(color).convertSRGBToLinear() }, op: { value: op }, t: { value: 0 }, hh: { value: 300 }, lite: { value: arLite() ? 1 : 0 } },
+  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: fs, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }, o));
 /** ピンを光の柱にして置く。山の陰の所も薄く透かして見せる */
 function arBuildPins() {
   if (AR.pins) { arScene.remove(AR.pins); arDispose(AR.pins); }
   AR.pins = new THREE.Group(); arScene.add(AR.pins);
   for (const p of PINS) {
     const m = pinInModel(p.lat, p.lon); if (!m) continue;
-    const [x, z] = toScene(p.lat, p.lon), tx = arPinTex(p.color, 'beam'), one = new THREE.Group(); one.position.set(x, m.h, z);
-    for (const [dt, op] of [[true, 1], [false, 0.6]]) { // 見えている所は濃く、陰の所は少し薄く(光は山越しにも見せる)
+    const [x, z] = toScene(p.lat, p.lon), one = new THREE.Group(); one.position.set(x, AR.view ? Math.max(m.h, arDrawnTop(x, z)) : m.h, z);
+    for (const [dt, op] of [[true, 1], [false, 0.4]]) { // 見えている所は濃く、陰の所は薄く(光は山越しにも見せる)
       const pg = new THREE.PlaneGeometry(1, 1); pg.translate(0, 0.5, 0);
-      const b = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ map: tx, transparent: true, opacity: op, depthTest: dt, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, premultipliedAlpha: true }));
+      const b = new THREE.Mesh(pg, arGlow(BEAM_FS, p.color, op, { depthTest: dt }));
       b.renderOrder = dt ? 6 : 7; b.userData.beam = true; one.add(b);
     }
+    const hq = (a, b) => hBil(Math.min(G.GW - 1, Math.max(0, m.fx + a)), Math.min(G.GH - 1, Math.max(0, m.fy + b))), st = Math.max(2, 4 / G.mpp), sx = (hq(st, 0) - hq(-st, 0)) / (2 * st * G.mpp) || 0, sz = (hq(0, st) - hq(0, -st)) / (2 * st * G.mpp) || 0;
+    const rg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), arGlow(RING_FS, p.color, 1, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
+    rg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(-sx, 1, -sz).normalize()); rg.position.y = 0.4; rg.renderOrder = 5; rg.userData.ring = true; one.add(rg); // 足元の輪は地面の傾きに沿わせる
     const dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: arPinTex(p.color, 'dot'), sizeAttenuation: false, transparent: true, depthTest: true, depthWrite: false, toneMapped: false, premultipliedAlpha: true }));
     dot.scale.set(0.035, 0.035, 1); dot.position.y = 0.8; dot.renderOrder = 8; one.add(dot); // 足元の丸は山の陰なら隠す(光の柱だけ見える)
     const lb = labSprite(false); lb.position.y = 0.8; lb.scale.set(0.036 * 4, 0.036, 1); lb.center.set(-0.1, 0.5); one.add(lb); AR.pins.add(one); // 距離の札は陰でも出す
@@ -2023,12 +2056,12 @@ function arBuildPins() {
 }
 /** 柱をいつもこちらへ向け、遠くても細くなりすぎないようにする */
 function arPinsFrame() {
-  if (!AR.pins) return; const c = arCam.position;
+  if (!AR.pins) return; const c = arCam.position, now = RM() ? 0 : performance.now() / 1000 % 3600;
   for (const one of AR.pins.children) { if (one.userData.route) continue;
     // 遠いほど細く・小さく見せる(遠くても見失わない太さは残す)。幅 3m+距離の2.2%: 25m で約100px、150m で約30px、1km で約18px(本人「細すぎる」)
     const d = Math.hypot(one.position.x - c.x, one.position.z - c.z), w = 3 + d * 0.022, H = Math.max(300, d * 0.3), ry = Math.atan2(c.x - one.position.x, c.z - one.position.z);
     const ds = Math.min(0.045, Math.max(0.014, 0.035 * Math.sqrt(150 / Math.max(d, 1))));
-    for (const b of one.children) if (b.userData.beam) { b.scale.set(w, H, 1); b.rotation.y = ry; } else if (b.userData.lab) { b.visible = AR.eye != null; setLab(b, fmtDist(d)); } else if (b.isSprite) b.scale.set(ds, ds, 1);
+    for (const b of one.children) if (b.userData.beam) { b.scale.set(w, H, 1); b.rotation.y = ry; b.material.uniforms.t.value = now; b.material.uniforms.hh.value = H * 25 / (25 + d * 0.25); } else if (b.userData.ring) { b.scale.setScalar(2 + d * 0.022); b.material.uniforms.t.value = now; } else if (b.userData.lab) { b.visible = AR.eye != null; setLab(b, fmtDist(d)); } else if (b.isSprite) b.scale.set(ds, ds, 1);
   }
 }
 /** 等高線・道筋の出す／消す(ピンはいつも出す) */
@@ -2204,11 +2237,36 @@ function arGroundApply() {
   const on = store.get('arViewGround', true); $('arGround').setAttribute('aria-pressed', String(on));
   if (!AR.view || !arScene) return;
   for (const o of [AR.ground, AR.floor]) if (o) o.material.colorWrite = on;
-  arScene.background = new THREE.Color(on ? 0xb9d3ec : 0x15181c).convertSRGBToLinear();
+  arScene.background = new THREE.Color(on ? AR_SKY : 0x15181c).convertSRGBToLinear();
+  if (AR.eye != null) { arBuildLines(); arSky(); } // 背景の明るさに合わせて線の色を変える
+}
+const AR_SKY = 0xffffff; // ここから見るの背景(本人「空の色いる？」「白かもっと明るく」)。背景の色は変換されずに出るので、白のほかは指定どおりの明るさにならない
+/** ここから見るで、明るい地面と白い背景の時か。線は焦げ茶にする(航空写真の上の等高線は、今までどおり白と黄色) */
+const arLite = () => AR.view && store.get('arViewGround', true), arDark = () => arLite() && $('skin').value !== 'photo';
+/** ここから見る(段彩): 標高の色だけだと、近くは一色・遠くの山と同じ濃さで、形も遠近も分からない。
+    地面に細かい粒の模様(近くだけ)、急な所ほど濃い陰、遠いほど背景の色に霞む効果を足す。grain=false は霞だけ(範囲の外の平らな地面) */
+function arViewLook(m, sky, grain) {
+  const far = Math.min(3000, Math.max(500, spanM * 0.45));
+  m.onBeforeCompile = s => {
+    s.uniforms.uSky = { value: sky }; s.uniforms.uFar = { value: far };
+    s.vertexShader = 'varying vec3 vWp;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    let f = `varying vec3 vWp; uniform vec3 uSky; uniform float uFar;
+float vh(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(vh(i), vh(i + vec2(1, 0)), f.x), mix(vh(i + vec2(0, 1)), vh(i + vec2(1, 1)), f.x), f.y) - 0.5; }
+float vo(vec2 p, float k) { vec2 q = p * k; return vn(q) * (1.0 - smoothstep(0.25, 0.7, max(length(dFdx(q)), length(dFdy(q))))); } // 画素より細かくなる所(遠く)は消す
+` + s.fragmentShader;
+    if (grain) f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{ float up = abs(inverseTransformDirection(normal, viewMatrix).y); vec2 p = vWp.xz;
+  float g = vo(p, 9.0) * 0.3 + vo(p, 2.7) * 0.34 + vo(p.yx, 0.8) * 0.3 + vo(p, 0.21) * 0.2;
+  diffuseColor.rgb *= (1.0 + g) * mix(0.5, 1.0, smoothstep(0.55, 0.98, up)); }`);
+    s.fragmentShader = f.replace('#include <output_fragment>', `#include <output_fragment>
+gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, ${grain ? '0.72' : '1.0'} * (1.0 - exp(-distance(vWp, cameraPosition) / uFar)));`);
+  };
+  m.customProgramCacheKey = () => 'arViewLook' + grain;
 }
 /** ここから見る: カメラの代わりに、地面(3D と同じ色)と空を描く */
 function arViewScene() {
-  arScene.background = new THREE.Color(0xb9d3ec).convertSRGBToLinear();
+  arScene.background = new THREE.Color(AR_SKY).convertSRGBToLinear();
   const m = mesh.material.clone(); m.clippingPlanes = null; m.polygonOffset = true; m.polygonOffsetFactor = 4; m.polygonOffsetUnits = 8; m.side = THREE.DoubleSide;
   const g = new THREE.Mesh(geo, m); g.renderOrder = -1; arScene.add(g); AR.ground = g;
   // 範囲の外は、一番低い所の高さの平らな地面にする(空が足もとに見えないように)
@@ -2216,8 +2274,9 @@ function arViewScene() {
   const fl = new THREE.Mesh(pl, new THREE.MeshBasicMaterial({ color: new THREE.Color(0x9aa58f).convertSRGBToLinear(), polygonOffset: true, polygonOffsetFactor: 8, polygonOffsetUnits: 16, toneMapped: false }));
   const bb = geo.boundingBox; fl.position.set((bb.min.x + bb.max.x) / 2, G.mn - 0.5, (bb.min.z + bb.max.z) / 2); fl.scale.set(60000, 1, 60000); fl.renderOrder = -2; arScene.add(fl); AR.floor = fl;
   arGroundApply();
-  const dir = sun.position.clone().sub(sun.target.position).normalize(), dl = new THREE.DirectionalLight(0xfff1dc, sun.intensity); dl.position.copy(dir);
-  arScene.add(new THREE.HemisphereLight(0xdfe9ff, 0x5c5246, hemi.intensity), dl);
+  const hyp = $('skin').value === 'hyp', sky = new THREE.Color(AR_SKY).convertSRGBToLinear(); if (hyp) { arViewLook(m, sky, true); arViewLook(fl.material, sky, false); }
+  const dir = sun.position.clone().sub(sun.target.position).normalize(), dl = new THREE.DirectionalLight(0xfff1dc, hyp ? 1.15 : sun.intensity); dl.position.copy(dir);
+  arScene.add(new THREE.HemisphereLight(0xdfe9ff, hyp ? 0x8a8072 : 0x5c5246, hyp ? 0.8 : hemi.intensity), dl); // 段彩は日陰の斜面も色が分かる明るさに
 }
 /** AR を始める。test=true はカメラ・センサーなしで(確かめ用)。view=true は「ここから見る」(カメラ・GPS を使わない) */
 /** at = 立つ所(3D で押した所)。渡されたら、地図で選ぶ手順を飛ばす */
@@ -2242,7 +2301,7 @@ async function arStart(test, view, at) {
   Object.assign(AR, { on: true, test: !!test, stream, sens: null, qOk: false, absSeen: false, offC: null, x: null, z: null, eye: null, skyAt: null, builtAt: null, manual: false, two: null, yaw: 0, pitch: 0,
     view: !!view, eyeH: 1.5, gh: null, lat: null, lon: null, gps: view ? null : AR.gps, geoMesh: null, geoSym: null, geoOn: false, ground: null,
     decl: magDecl(G.midLat, G.midLon), toF: arAffine(), parent: R.domElement.parentNode, next: R.domElement.nextSibling });
-  arScene = new THREE.Scene(); arCam = arCam || new THREE.PerspectiveCamera(60, 1, 1, 30000);
+  arScene = new THREE.Scene(); arCam = arCam || new THREE.PerspectiveCamera(60, 1, 1, 30000); arCam.near = view ? 0.3 : 1; // ここから見る: 目の前の斜面を突き抜けて見えないように
   const occ = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 8 }));
   if (view) arViewScene(); else { occ.renderOrder = -1; arScene.add(occ); } AR.pins = null; arBuildPins(); arGeoApply();
   $('ar').classList.toggle('view', !!view); $('arSens').hidden = !(view && LITE && window.DeviceOrientationEvent); $('arEyeH').hidden = !view; $('arGround').hidden = !view; arSetEye(1.5);
