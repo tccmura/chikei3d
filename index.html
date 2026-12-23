@@ -1290,7 +1290,7 @@ async function buildRun() {
   const D = { z, px0, py0, GW, GH, H, SRC, M, poly: P.poly, bb: { N: P.N, S: P.S, W: P.W, E: P.E }, fails };
   stopChk(); $('progX').hidden = true;
   const old = restoring ? null : workNow(); // 送られてきたリンクを開く時は、中の物を後で入れる
-  const e0 = savedNow(); CUR_SAVED = null; await finishBuild(D); savedUI(); if (!restoring) phLeave(e0); const told = workBack(old);
+  const e0 = savedNow(), bb0 = G && G.bb; CUR_SAVED = null; await finishBuild(D); savedUI(); if (!restoring) phLeave(e0, bb0); const told = workBack(old);
   const say = [fails ? `標高のタイルを ${fails} 枚取れませんでした。その所は粗い標高か空白です。電波のよい所で作り直してください` : '', ...told].filter(Boolean); if (say.length) pinHint(say.join('。'), 10000);
   saveTerrain(D); // 次に開いたときに戻せるよう、端末に残す
 }
@@ -3929,7 +3929,7 @@ function labTick() {
   if (routeObj) for (const o of routeObj.children) { if (o.isSprite) { const f = Math.max(12, zPx(z, 24, 28)); o.scale.set(f * u * o.userData.r, f * u, 1); warnShift(o, f); } else if (o.material && o.material.linewidth) { const m = o.material; m.userData.w = m.userData.w || m.linewidth; m.linewidth = m.userData.w * Math.max(0.35, Math.min(1, z)); } }
   if (profObj) profObj.scale.setScalar(Math.max(10, zPx(z, 20, 24)) * u);
   if (measObj) for (const o of measObj.children) if (o.isSprite) o.scale.setScalar(16 * u);
-  if (PH.obj) for (const o of PH.obj.children) o.scale.setScalar((PH.place ? 10 : zPx(z, 7.2, 10)) * u * cam.position.distanceTo(o.position));
+  if (PH.obj) phSize3();
 }
 /** 「最急」の札が立っている人形に重なる時は、人形の横へよける(右左は、もともとずれている側) */
 function warnShift(o, f) {
@@ -4282,13 +4282,28 @@ function phHome(all) {
 function phLink(e, work, apart) {
   let s = phSetById(e.set); const old = (s ? s.at : Date.now()) - parseInt(e.id.slice(1), 36) > 6e4; // 現場より先に保存してあった地形(地形ごとに分ける前の物)。番号は作った時刻
   if (s) { // 前からある図面を見ずに、空の現場を結び付けてしまった地形は、図面のある現場へ直す
-    const h = old && (s.auto || s.name === e.name.slice(0, 40)) && ![...PH.list, ...PH.dws].some(q => q.set === s.id) && phHome(true); if (!h) return s;
+    const h = old && (s.auto || s.name === e.name.slice(0, 40)) && ![...PH.list, ...PH.dws].some(q => q.set === s.id) && !s.df && phHome(true); if (!h) return s;
+    if (phLinked(h.id)) { phLend(s, h); return s; } // ほかの地形の現場なら、図面だけ借りる(写真は混ぜない)
     if (!SAVED.some(q => q !== e && q.set === s.id)) PH.sets = PH.sets.filter(q => q !== s); e.set = h.id; savedKeep(); phSets().catch(() => {}); return h;
   }
-  s = work && PH.cur && PH.work === PH.cur && phSetById(PH.cur) || !apart && phHome(old); if (!s) { s = phMake(null, true); PH.nw = s.id; } e.set = s.id; if (PH.work === s.id) PH.work = null; phNamed(e, null); phSets().catch(() => {}); return s;
+  s = work && PH.cur && PH.work === PH.cur && phSetById(PH.cur) || !apart && phHome(old); if (!s || phLinked(s.id) && PH.work !== s.id) { const h = s; s = phMake(null, true); PH.nw = s.id; if (h) phLend(s, h); } e.set = s.id; if (PH.work === s.id) PH.work = null; phNamed(e, null); phSets().catch(() => {}); return s;
 }
 /** 地形の名前が付いた・変わった時に、現場の名前も合わせる。自分で付けた現場の名前は変えない */
 function phNamed(e, old) { const s = phSetById(e.set); if (!s || e.name === SV_WAIT || !(s.auto || s.name === old)) return; s.name = e.name.slice(0, 40); delete s.auto; phSets().catch(() => {}); phUI(); }
+/** 現場 s で、現場 h の図面(場所の合う物)を使えるようにする */
+function phLend(s, h) { const d = PH.dws.filter(d => dwIn(d, h) && d.a && d.a.length === 2 && dwFits(d)).sort((x, y) => (y.id === h.dw) - (x.id === h.dw) || y.at - x.at)[0]; if (!d) return; s.df = d.set; s.dw = d.id; if (h.dwm) s.dwm = h.dwm; phSets().catch(() => {}); }
+/** 2つの範囲が、ほぼ同じ場所か(狭い方の半分以上が重なる) */
+const bbNear = (a, b) => { const w = Math.min(a.E, b.E) - Math.max(a.W, b.W), h = Math.min(a.N, b.N) - Math.max(a.S, b.S); return w > 0 && h > 0 && w * h * 2 >= Math.min((a.E - a.W) * (a.N - a.S), (b.E - b.W) * (b.N - b.S)); };
+/** 前の版で、離れた地形どうしが同じ現場につながっていたら、この地形の現場を分ける。この地形で撮った写真があれば、移してよいか1回だけ聞く(写真は消さない。番号も変えない) */
+async function phSplit(e) {
+  const from = phSetById(e.set), oth = SAVED.filter(q => q !== e && q.set === e.set); if (!from || !oth.length || e.mix || savedNow() !== e) return; const G0 = G, far = [], near = [];
+  for (const q of oth) { let b = null; try { b = (await IDB.get('sv:' + q.id)).terrain.bb; } catch (x) {} if (b) (bbNear(b, G0.bb) ? near : far).push([q, b]); }
+  if (!far.length || G !== G0 || savedNow() !== e) return;
+  const d = (b, p) => Math.hypot(Math.max(b.S - p.lat, 0, p.lat - b.N), Math.max(b.W - p.lon, 0, p.lon - b.E) * Math.cos(p.lat * RAD)), mine = PH.list.filter(p => p.set === from.id && phHas(p) && far.every(([, b]) => d(G0.bb, p) < d(b, p))); // 範囲の少し外で撮った写真は、近い方の地形の物
+  if (mine.length && !confirm(`「${e.name}」の写真 ${mine.length}枚が、「${far[0][0].name}」の写真に混ざっています。\n撮った場所で分けますか？（写真は消えません）`)) { e.mix = 1; savedKeep(); return; }
+  const s = phMake(e.name); if (dwList().length || PH.dws.some(q => q.set === from.id)) phLend(s, from); e.set = s.id; for (const [q] of near) q.set = s.id; await phSets(); // 先に現場を残してから、写真を移す
+  for (const p of mine) { p.set = s.id; await phKeep(p); } await savedPut(); if (savedNow() === e) { PH.cur = s.id; PH.pick = null; } await phSets(); await phShow(); if (mine.length) phMsg(`写真 ${mine.length}枚を「${s.name}」に分けました`, 6000);
+}
 /** 地形 e の現場へ切り替える */
 async function phFollow(e, work) {
   await PH.ready; const was = PH.cur, set = e.set, had = !!phSetById(set), s = phLink(e, work); if (had && was === s.id) return;
@@ -4297,10 +4312,12 @@ async function phFollow(e, work) {
   if (PH.cam) PH.cam.told = true; else phMsg('この地形の写真を入れる現場を作りました。前からある写真や図面は、「写真」の現場の欄で選べます', 9000);
   await sh;
 }
-/** 新しく作った地形: 前の地形の現場から離れる。ほぼ同じ場所の作り直しなら、そのまま使う */
-function phLeave(e0) {
-  const id = PH.cur; if (!id || !phLinked(id)) return; const a = phCur().filter(phHas), n = a.filter(p => dwInG(p.lat, p.lon)).length;
-  if ((e0 && e0.set === id || PH.work === id) && (a.length ? n * 2 >= a.length : dwList().some(d => d.a && d.a.length === 2 && dwFits(d)))) PH.work = id; else { PH.cur = PH.work = null; PH.pick = null; }
+/** 新しく作った地形: 前の地形の現場から離れる。ほぼ同じ場所の作り直し(bb0 = 前の範囲)なら、そのまま使う。離れる時も、場所の合う図面は使えるようにする */
+function phLeave(e0, bb0) {
+  const id = PH.cur, s0 = id && phSetById(id); if (!s0) return; const link = phLinked(id), a = phCur().filter(phHas), n = a.filter(p => dwInG(p.lat, p.lon)).length, dw = dwList().filter(d => d.a && d.a.length === 2), fit = dw.some(d => dwFits(d));
+  const same = a.length ? n * 2 >= a.length : link || dw.length ? fit : true; // どの地形の物でもなく、場所も分からない写真は、そのまま使う
+  if (same && (!link || (e0 && e0.set === id || PH.work === id) && bb0 && bbNear(bb0, G.bb))) PH.work = id;
+  else { PH.pick = null; PH.cur = PH.work = null; if (fit) { const s = phMake(null, true); phLend(s, s0); PH.cur = PH.work = s.id; } if (!link && s0.auto && s0.df && ![...PH.list, ...PH.dws].some(q => q.set === id)) PH.sets = PH.sets.filter(q => q !== s0); } // 図面を借りただけの空の現場は残さない
   phSets().catch(() => {}); phShow();
 }
 /** 写真や図面を入れる前: 入れる現場を決める */
@@ -4391,12 +4408,12 @@ function camSaid(p) {
   $('camPl').textContent = pos && dir ? '位置を直す' : pos ? '向きを選ぶ' : '位置を選ぶ'; $('camPl').classList.toggle('pri', !(pos && dir));
 }
 async function camShoot() {
-  const C = PH.cam, v = $('camV'); if (!C || C.busy || !v.videoWidth) return; C.busy = true; camInfo(); buzz(20);
+  const C = PH.cam, v = $('camV'); if (!C || C.busy || !v.videoWidth) return; C.busy = true; $('camNew').hidden = true; /* 残し終えるまでは、1つ前の写真の「位置を直す」を押せないように */ camInfo(); buzz(20);
   const g = camFix(), ok = g && g.acc <= PH_ACC, m = { az: C.az == null ? null : Math.round(C.az * 10) / 10, azSrc: C.az == null ? null : 'sensor' };
   if (ok) Object.assign(m, { lat: g.lat, lon: g.lon, acc: Math.round(g.acc), src: 'gps' }); else if (g) m.near = { lat: g.lat, lon: g.lon };
   const fl = $('camFl'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
   try { if (G) { await PH.ready; let e = savedNow(); if (!e) { e = savedNew(null, true); saveCurrent(null, true); C.kept = true; } await phFollow(e); } // 保存していない地形なら、写真と一緒に残す
-    const p = await phAdd(v, v.videoWidth, v.videoHeight, m, camRot(C)); C.last = p; (C.shot = C.shot || []).push(p); $('camNew').hidden = false; $('camTh').src = p.th; $('camT').textContent = `${p.no}番を撮りました`; camSaid(p); } catch (e) {}
+    const p = await phAdd(v, v.videoWidth, v.videoHeight, m, camRot(C)); C.last = p; (C.shot = C.shot || []).push(p); $('camNew').hidden = false; $('camTh').src = p.th; $('camT').textContent = `${p.no}番を撮りました`; camSaid(p); } catch (e) { $('camNew').hidden = !C.last; }
   C.busy = false;
 }
 /** 撮り終えたら: 位置のない写真を順に選んでもらい、元の画面に番号を出す */
@@ -4432,7 +4449,7 @@ function phPlaceUI() {
 function phPlaceAt(lat, lon) { const P = PH.place; if (!P || performance.now() - P.turnT < 450) return; P.lat = lat; P.lon = lon; P.moved = true; buzz(10); phPlaceUI(); drawPhotos(); }
 function phPlaceEnd(ok) {
   const P = PH.place; if (!P) return; PH.place = null; mc.classList.remove('selecting'); $('p3d').classList.remove('picking'); $('phBar').hidden = true; if (ctl) ctl.enabled = true; if (map) map.dragging.enable();
-  if (ok && isNum(P.lat)) { const o = { lat: P.lat, lon: P.lon, az: P.az }; if (P.moved) { o.src = 'hand'; o.acc = null; } if (P.hand) o.azSrc = 'hand'; phChange(P.p, o); } else drawPhotos();
+  if (ok && isNum(P.lat)) { const o = { lat: P.lat, lon: P.lon, az: P.az }; if (P.moved) { o.src = 'hand'; o.acc = null; o.hAt = Date.now(); } /* hAt = 手で直した時刻(前からの写真には無い) */ if (P.hand) o.azSrc = 'hand'; phChange(P.p, o); } else drawPhotos();
   if (P.done) P.done(ok); else showTab('photo');
 }
 $('phOk').onclick = () => { buzz(8); phPlaceEnd(true); }; $('phNo').onclick = () => phPlaceEnd(false);
@@ -4454,12 +4471,17 @@ $('phBm').onclick = () => { showTab('map'); phPlaceUI(); }; $('phB3').onclick = 
   addEventListener('pointerup', end, true); addEventListener('pointercancel', end, true); }
 
 /* ---- 印: 丸に番号、向きの三角。同じ所で何枚も撮った時は、丸をずらして線で結ぶ ---- */
-/** a = 印の点(画面や紙の座標、下が +y)。R = 丸の半径。丸の中心の並びを返す */
+/** 並べる順: 記録どおりの写真が先(0)、手で直した写真は直した順、いま直している写真が最後 */
+const phRank = p => p.on ? Infinity : p.src === 'hand' ? p.hAt || 1 : 0;
+/** a = 印の点(画面や紙の座標、下が +y。k = phRank、r = 丸の半径が1つずつ違う時、w = いま出ている丸の離れ(半径の何倍か))。R = 丸の半径。丸の中心の並びを返す。
+   先に並べた丸は動かさず、重なる時は後の丸だけがよける(互いに押し合うと、1枚直しただけで、合っていた写真の丸まで動く) */
 function phLayout(a, R) {
-  const c = a.map(p => ({ x: p.x, y: p.y })), m = 2.2 * R;
-  a.forEach((p, i) => { if (a.some((q, j) => j !== i && Math.hypot(p.x - q.x, p.y - q.y) < 1.2 * R)) { const t = (p.az != null ? p.az : i % 2 ? 90 : 270) * RAD; c[i].x += Math.sin(t) * 2.4 * R; c[i].y -= Math.cos(t) * 2.4 * R; } });
-  for (let k = 0; k < 120; k++) { let mv = false; for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) { let dx = c[j].x - c[i].x, dy = c[j].y - c[i].y, d = Math.hypot(dx, dy); if (d >= m - 1e-6) continue; mv = true; if (d < 1e-6) { dx = Math.cos(j * 2.4); dy = Math.sin(j * 2.4); d = 1e-6 + 1; } const s = (m - Math.min(d, m)) / 2 + 0.01 * R, ux = dx / d, uy = dy / d; c[i].x -= ux * s; c[i].y -= uy * s; c[j].x += ux * s; c[j].y += uy * s; } if (!mv) break; }
-  return c;
+  const c = [], put = [], r = a.map(p => p.r || R), ng = (i, x, y, m = 1.1) => put.some(j => Math.hypot(c[j].x - x, c[j].y - y) < m * (r[i] + r[j]) - 1e-6), set = (i, x, y) => { c[i] = { x, y }; put.push(i); };
+  const lay = l => { for (const i of l.filter(i => ng(i, a[i].x, a[i].y) || set(i, a[i].x, a[i].y))) { // 本当の所に置ける丸を先に置く。残りは、撮った向きから順に空いた所を探す
+    const t0 = a[i].az != null ? a[i].az : 90, at = (n, w) => [a[i].x + Math.sin((t0 + w) * RAD) * n * r[i], a[i].y - Math.cos((t0 + w) * RAD) * n * r[i]]; let q = null;
+    for (let n = 2.4; !q && n < 60; n += 1.2) for (let w = 0; !q && w <= 180; w += 30) q = [at(n, w), at(n, -w)].find(v => !ng(i, ...v)); set(i, ...(q || at(2.4, 0))); } };
+  const k = i => a[i].k || 0, all = a.map((p, i) => i); for (const i of all) if (a[i].w) { const x = a[i].x + a[i].w[0] * r[i], y = a[i].y + a[i].w[1] * r[i]; if (!ng(i, x, y, 1.05)) set(i, x, y); } // いま出ている丸は、その場にとどめる
+  const l = all.filter(i => !c[i]); lay(l.filter(i => !k(i))); l.filter(k).sort((i, j) => k(i) === k(j) ? i - j : k(i) - k(j)).forEach(i => lay([i])); return c;
 }
 const PH_TX = n => n < 10 ? 1.25 : n < 100 ? 1 : 0.72, PH_RED = '#e0201b'; // 番号の高さ(丸の半径に対して)
 /** 紙・絵に印を描く */
@@ -4472,7 +4494,8 @@ function phSym(g, p, c, R, no, az, col = PH_RED) {
 function phShown() { const P = PH.place; if (!$('cPhS').checked && !P) return []; return phCur().map(p => P && P.p === p ? Object.assign({}, p, { lat: P.lat, lon: P.lon, az: P.az, on: true, ref: p }) : Object.assign({}, p, { ref: p })).filter(phHas); }
 function drawPhotos(mapOnly) {
   const a = phShown(), RR = 13;
-  if (map) { PH.mks.forEach(m => m.remove()); const pt = a.map(p => { const q = map.latLngToLayerPoint([p.lat, p.lon]); return { x: q.x, y: q.y, az: p.az }; }), c = phLayout(pt, RR);
+  if (map) { PH.mks.forEach(m => m.remove()); const z = map.getZoom(), W = PH.offM && PH.offM.z === z ? PH.offM.m : new Map(), pt = a.map(p => { const q = map.latLngToLayerPoint([p.lat, p.lon]); return { x: q.x, y: q.y, az: p.az, k: phRank(p), w: p.on ? null : W.get(p.id) }; }), c = phLayout(pt, RR);
+    PH.offM = { z, m: new Map(a.map((p, i) => [p.id, [(c[i].x - pt[i].x) / RR, (c[i].y - pt[i].y) / RR]]).filter((v, i) => !a[i].on)) }; // 同じ拡大の間は、この離れのまま描く
     PH.mks = a.map((p, i) => { const dx = c[i].x - pt[i].x, dy = c[i].y - pt[i].y, col = p.on ? '#1f5fe0' : PH_RED, off = Math.hypot(dx, dy) > 4;
       const m = L.marker([p.lat, p.lon], { interactive: !PH.place, keyboard: false, zIndexOffset: p.on ? 2000 : 1000, icon: L.divIcon({ className: 'mapPin', iconSize: [30, 30], iconAnchor: [15 - dx, 15 - dy],
         html: `<svg viewBox="-15 -15 30 30" width="30" height="30" style="overflow:visible">${off ? `<path d="M${-dx} ${-dy}L0 0" stroke="${col}" stroke-width="2"/><circle cx="${-dx}" cy="${-dy}" r="3" fill="${col}"/>` : ''}${p.az == null ? '' : `<path d="M0 -27L7 -12H-7Z" fill="${col}" stroke="#fff" stroke-width="1" transform="rotate(${p.az.toFixed(1)})"/>`}<circle r="${RR}" fill="#fff" stroke="${col}" stroke-width="2.2"/><text y="5" text-anchor="middle" font-size="${p.no < 100 ? 14 : 11}" font-weight="700" fill="${col}">${p.no}</text></svg>` }) }).addTo(map);
@@ -4480,15 +4503,26 @@ function drawPhotos(mapOnly) {
   if (mapOnly) return;
   if (PH.obj) { scene.remove(PH.obj); PH.obj.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); PH.obj = null; }
   if (!mesh || !scene) return; const b = a.filter(p => pinInModel(p.lat, p.lon)); if (!b.length) return;
-  const e = +$('ex').value, u = spanM * 0.022, pt = b.map(p => { const [x, z] = toScene(p.lat, p.lon); return { x, y: z, az: p.az }; }), c = phLayout(pt, u), g = new THREE.Group();
-  b.forEach((p, i) => { const h = pinInModel(p.lat, p.lon).h, one = new THREE.Group(), dx = (c[i].x - pt[i].x) / u, dz = (c[i].y - pt[i].y) / u, col = p.on ? '#1f5fe0' : PH_RED;
-    one.position.set(pt[i].x, (h === h ? h : 0) * e + spanM * 0.003, pt[i].y); one.userData.photo = p.ref; one.userData.off = [dx, dz];
-    const flat = (P, k) => { const s = new THREE.BufferGeometry(); s.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); const o = new THREE.Mesh(s, new THREE.MeshBasicMaterial({ color: new THREE.Color(col).convertSRGBToLinear(), side: THREE.DoubleSide, depthTest: false, transparent: true, toneMapped: false })); o.renderOrder = k; one.add(o); };
-    const L0 = Math.hypot(dx, dz); if (L0 > 0.3) { const nx = -dz / L0 * 0.09, nz = dx / L0 * 0.09; flat([nx, 0, nz, -nx, 0, -nz, dx + nx, 0, dz + nz, dx + nx, 0, dz + nz, -nx, 0, -nz, dx - nx, 0, dz - nz], 9); }
-    if (p.az != null) { const t = p.az * RAD, s = Math.sin(t), k = -Math.cos(t), q = (f, w) => [dx + s * f - k * w, 0, dz + k * f + s * w]; flat([...q(2.3, 0), ...q(0.9, 0.6), ...q(0.9, -0.6)], 10); }
+  const e = +$('ex').value, g = new THREE.Group();
+  b.forEach(p => { const h = pinInModel(p.lat, p.lon).h, one = new THREE.Group(), mk = new THREE.Group(), [x, z] = toScene(p.lat, p.lon), col = p.on ? '#1f5fe0' : PH_RED;
+    one.position.set(x, (h === h ? h : 0) * e + spanM * 0.003, z); one.userData = { photo: p.ref, on: !!p.on, az: p.az, k: phRank(p), off: [0, 0], mk };
+    const flat = (P, k, to) => { const s = new THREE.BufferGeometry(); s.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); const o = new THREE.Mesh(s, new THREE.MeshBasicMaterial({ color: new THREE.Color(col).convertSRGBToLinear(), side: THREE.DoubleSide, depthTest: false, transparent: true, toneMapped: false })); o.renderOrder = k; to.add(o); return o; };
+    one.userData.ln = flat([0, 0, 0.09, 0, 0, -0.09, 1, 0, 0.09, 1, 0, 0.09, 0, 0, -0.09, 1, 0, -0.09], 9, one); // 本当の所と丸を結ぶ線(長さ1。phSize3 で伸ばして向ける)
+    if (p.az != null) { const t = p.az * RAD, s = Math.sin(t), k = -Math.cos(t), q = (f, w) => [s * f - k * w, 0, k * f + s * w]; flat([...q(2.3, 0), ...q(0.9, 0.6), ...q(0.9, -0.6)], 10, mk); }
     const cv = document.createElement('canvas'); cv.width = cv.height = 96; phSym(cv.getContext('2d'), { x: 48, y: 48 }, { x: 48, y: 48 }, 42, p.no, null, col);
-    const tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false, transparent: true, toneMapped: false })); sp.scale.setScalar(2.28); sp.position.set(dx, 0, dz); sp.renderOrder = 11; one.add(sp); g.add(one); });
-  g.traverse(o => { o.userData.noClip = true; }); PH.obj = g; scene.add(g);
+    const tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false, transparent: true, toneMapped: false })); sp.scale.setScalar(2.28); sp.renderOrder = 11; mk.add(sp); one.add(mk); g.add(one); });
+  g.traverse(o => { o.userData.noClip = true; }); PH.obj = g; scene.add(g); phSize3();
+}
+/** 3D の印の大きさと並べ方。重なっているかは、いま画面に見えている丸の大きさで決める(地形の広さで決めると、離れて見える丸まで動く)。
+   大きくするのは直している印だけ */
+function phSize3() {
+  if (!R.domElement.clientHeight) return; // 3D が隠れている間は大きさが 0。出した時に labTick から並べる
+  const O = PH.obj.children, z = zoomF(), u = 2 * Math.tan(cam.fov * Math.PI / 360) / R.domElement.clientHeight, U = PH.obj.userData, S = PH.off3, keep = S && Math.abs(z / S.z - 1) < 0.03;
+  for (const o of O) o.scale.setScalar((o.userData.on ? 10 : zPx(z, 7.2, 10)) * u * cam.position.distanceTo(o.position));
+  if (keep && U.set) return; U.set = true; // 並べ直すのは、拡大・縮小した時だけ
+  const c = phLayout(O.map(o => ({ x: o.position.x, y: o.position.z, az: o.userData.az, k: o.userData.k, r: o.scale.x, w: keep && !o.userData.on ? S.m.get(o.userData.photo.id) : null })), 1);
+  O.forEach((o, i) => { const D = o.userData, dx = (c[i].x - o.position.x) / o.scale.x, dz = (c[i].y - o.position.z) / o.scale.x, l = Math.hypot(dx, dz); D.off = [dx, dz]; D.mk.position.set(dx, 0, dz); D.ln.visible = l > 0.3; if (l > 0.3) { D.ln.scale.x = l; D.ln.rotation.y = -Math.atan2(dz, dx); } });
+  PH.off3 = { z: keep ? S.z : z, m: new Map(O.filter(o => !o.userData.on).map(o => [o.userData.photo.id, o.userData.off])) };
 }
 function phNear3D(cx, cy, tol = 20) {
   if (!PH.obj) return null; const r = R.domElement.getBoundingClientRect(), v = new THREE.Vector3(); let best = null, bd = tol;
@@ -4565,8 +4599,8 @@ $('bPhLk').onclick = () => { const e = savedNow(); if (!e || !PH.cur) return; bu
 $('cPhS').onchange = () => drawPhotos();
 $('phDelAll').onclick = async () => {
   const a = phCur(), s = PH.sets.find(q => q.id === PH.cur); if (!s) return; const n = a.filter(phNeed).length;
-  if (!confirm(`「${s.name}」の写真 ${a.length}枚${dwList().length ? 'と図面' : ''}を、この端末から消しますか？${n ? `\nまだ保存していない写真が ${n}枚あります。` : ''}`)) return;
-  for (const p of a) await phDel(p); for (const d of dwList()) await dwDel(d); PH.sets = PH.sets.filter(q => q !== s); const e = savedNow(), h = e && phSetById(e.set); PH.cur = h ? h.id : !G && PH.sets.length ? PH.sets[0].id : null; if (PH.work === s.id) PH.work = null; PH.pick = null; phSets().catch(() => {}); phShow();
+  const own = PH.dws.filter(d => d.set === s.id); if (!confirm(`「${s.name}」の写真 ${a.length}枚${own.length ? 'と図面' : ''}を、この端末から消しますか？${n ? `\nまだ保存していない写真が ${n}枚あります。` : ''}`)) return;
+  for (const p of a) await phDel(p); { const bs = PH.sets.filter(q => q.df === s.id), b = bs[0]; for (const d of own) if (b) { d.set = b.id; await IDB.put('dm:' + d.id, d); } else await dwDel(d); for (const q of bs) if (q === b) delete q.df; else q.df = b.id; } /* ほかの現場でも使っている図面は、そちらへ渡して残す */ PH.sets = PH.sets.filter(q => q !== s); const e = savedNow(), h = e && phSetById(e.set); PH.cur = h ? h.id : !G && PH.sets.length ? PH.sets[0].id : null; if (PH.work === s.id) PH.work = null; PH.pick = null; phSets().catch(() => {}); phShow();
 };
 
 /* ---- 写真を読み込む: 写真に記録された位置・向き・日時があれば使う ---- */
@@ -4626,7 +4660,7 @@ function jpegExif(buf, p) {
   const dms = x => { x = Math.abs(x); const d = Math.floor(x), m = Math.floor((x - d) * 60); return rat([d, 1], [m, 1], [(x - d - m / 60) * 3600, 100000]); }, dt = te(phDate(p.at, true).replace(/\//g, ':'));
   const size = l => 2 + l.length * 12 + 4, ext = l => l.reduce((s, e) => s + (e[3].length > 4 ? e[3].length + e[3].length % 2 : 0), 0);
   // 番号・コメント・現場名も入れておく。写真だけあれば、読み込んで元に戻せる
-  const s = PH.sets.find(q => q.id === p.set) || {}, J = { app: 'chikei3d-photo', id: p.id, set: { id: p.set, name: s.name, at: s.at } }; for (const k of ['no', 'at', 'w', 'h', 'lat', 'lon', 'acc', 'src', 'az', 'azSrc', 'memo', 'mod']) J[k] = p[k];
+  const s = PH.sets.find(q => q.id === p.set) || {}, J = { app: 'chikei3d-photo', id: p.id, set: { id: p.set, name: s.name, at: s.at } }; for (const k of ['no', 'at', 'w', 'h', 'lat', 'lon', 'acc', 'src', 'az', 'azSrc', 'hAt', 'memo', 'mod']) J[k] = p[k];
   const uc = new TextEncoder().encode('ASCII\0\0\0' + JSON.stringify(J).replace(/[^\x20-\x7e]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')));
   const I = [[0x0112, 3, 1, new Uint8Array([0, 1])], [0x0132, 2, 20, dt], [0x8769, 4, 1, lg(0)]], X = [[0x9003, 2, 20, dt], [0x9004, 2, 20, dt], [0x9286, 7, uc.length, uc]], P = [];
   if (phHas(p)) P.push([1, 2, 2, te(p.lat < 0 ? 'S' : 'N')], [2, 5, 3, dms(p.lat)], [3, 2, 2, te(p.lon < 0 ? 'W' : 'E')], [4, 5, 3, dms(p.lon)]);
@@ -4724,7 +4758,7 @@ async function phTake(r, sid, get) {
   const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', num = v => isNum(v) ? v : null, o = PH.list.find(q => q.id === r.id); if (o && o.mod >= r.mod) return false;
   const ll = isNum(r.lat) && isNum(r.lon) && Math.abs(r.lat) <= 90 && Math.abs(r.lon) <= 180, buf = await new Blob(jpegBare(await get())).arrayBuffer(); let th = /^data:image\/jpeg;base64,[\w+/=]+$/.test(r.th) ? r.th : '';
   if (!th) { const b = await createImageBitmap(new Blob([buf], { type: 'image/jpeg' })), k = Math.min(1, 260 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); th = c.toDataURL('image/jpeg', 0.75); if (b.close) b.close(); }
-  const p = { id: r.id, set: sid, no: Math.max(1, Math.min(9999, Math.round(num(r.no) || 1))), at: num(r.at) || Date.now(), w: num(r.w), h: num(r.h), lat: ll ? r.lat : null, lon: ll ? r.lon : null, acc: num(r.acc), src: str(r.src, 8), az: num(r.az), azSrc: str(r.azSrc, 8), memo: str(r.memo, 2000), th, mod: num(r.mod) || Date.now(), bk: num(r.bk) || 0 };
+  const p = { id: r.id, set: sid, no: Math.max(1, Math.min(9999, Math.round(num(r.no) || 1))), at: num(r.at) || Date.now(), w: num(r.w), h: num(r.h), lat: ll ? r.lat : null, lon: ll ? r.lon : null, acc: num(r.acc), src: str(r.src, 8), az: num(r.az), azSrc: str(r.azSrc, 8), hAt: num(r.hAt), memo: str(r.memo, 2000), th, mod: num(r.mod) || Date.now(), bk: num(r.bk) || 0 };
   const mates = PH.list.filter(q => q.set === sid && q.id !== p.id); if (mates.some(q => q.no === p.no)) p.no = Math.max(...mates.map(q => q.no)) + 1; // 同じ番号がもうあれば、後ろの番号に
   await IDB.put('ph:' + p.id, buf); await phKeep(p); PH.list = PH.list.filter(q => q.id !== p.id).concat(p); return true;
 }
@@ -4870,7 +4904,7 @@ async function phMapPage(a, size, bg) {
     for (const ix of [false, true]) { g.lineWidth = ix ? 0.3 : 0.12; g.beginPath();
       C.lv.forEach((L, n) => { if (isIndex(L, iv) !== ix) return; const s = C.segs[n]; for (let q = 0; q < s.length; q++) { const e = s[q], a0 = e >> 1, b0 = (e & 1) ? a0 + nx : a0 + 1, t = (L - C.hg[a0]) / (C.hg[b0] - C.hg[a0]), i = a0 % nx, j = (a0 - i) / nx, x = e & 1 ? gx(i) : gx(i) + t * (gx(i + 1) - gx(i)), y = e & 1 ? gy(j) + t * (gy(j + 1) - gy(j)) : gy(j); if (q % 2) g.lineTo(x, y); else g.moveTo(x, y); } }); g.stroke(); }
   }
-  const pt = a.map(p => ({ x: X(lon2px(p.lon, Z)), y: Y(lat2py(p.lat, Z)), az: p.az })), c = phLayout(pt, RS); pt.forEach((q, i) => phSym(g, q, c[i], RS, a[i].no, a[i].az)); g.restore();
+  const pt = a.map(p => ({ x: X(lon2px(p.lon, Z)), y: Y(lat2py(p.lat, Z)), az: p.az, k: phRank(p) })), c = phLayout(pt, RS); pt.forEach((q, i) => phSym(g, q, c[i], RS, a[i].no, a[i].az)); g.restore();
   g.strokeStyle = '#333'; g.lineWidth = 0.3; g.strokeRect(mg, mg, fw, fh);
   { const x = mg + fw - 12, y = mg + 13; g.fillStyle = '#ffffffd9'; g.beginPath(); g.arc(x, y - 1, 9.5, 0, 7); g.fill(); g.fillStyle = '#1f1f1f'; g.beginPath(); g.moveTo(x, y - 4); g.lineTo(x + 2.2, y + 6); g.lineTo(x, y + 4); g.lineTo(x - 2.2, y + 6); g.fill(); phFont(g, 3.6, true); g.textAlign = 'center'; g.fillText('N', x, y - 5); }
   const by = mg + fh, u = [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].filter(v => v / S0 * 1000 <= 45).pop() || 5, bl = u / S0 * 1000, bx = mg + fw - bl;
@@ -4888,7 +4922,7 @@ function phDxf(zone, f, dp, dz) {
   // 図面の上の向き: 撮った向きへ 10m 進んだ点も座標に直して、2点から出す(真北と座標の北のずれが入る)
   const pt = a.map(p => {
     const [X, Y] = bl2xy(p.lat, p.lon, zone), t = (p.az || 0) * RAD, s = Math.sin(p.lat * RAD), W = Math.sqrt(1 - 0.0066943800229 * s * s), M = 6378137 * (1 - 0.0066943800229) / W ** 3, N = 6378137 / W, [X2, Y2] = bl2xy(p.lat + Math.cos(t) * 10 / M / RAD, p.lon + Math.sin(t) * 10 / (N * Math.cos(p.lat * RAD)) / RAD, zone), m = pinInModel(p.lat, p.lon);
-    return { x: Y, y: -X, az: p.az == null ? null : Math.atan2(Y2 - Y, X2 - X) / RAD, h: m && m.h === m.h ? m.h : 0 };
+    return { x: Y, y: -X, az: p.az == null ? null : Math.atan2(Y2 - Y, X2 - X) / RAD, k: phRank(p), h: m && m.h === m.h ? m.h : 0 };
   }), c = phLayout(pt, Rm);
   pt.forEach((q, i) => {
     const no = a[i].no, E = c[i].x, N = -c[i].y, d = Math.hypot(E - q.x, N + q.y), z = (q.h * f).toFixed(dz), P = (k, x, y) => `${10 + k}\n${(x * f).toFixed(dp)}\n${20 + k}\n${(y * f).toFixed(dp)}\n${30 + k}\n${z}\n`;
@@ -4907,8 +4941,8 @@ function phZone() { if (G || store.get('zoneFixed', false)) return; const p = ph
    'dw:番号' に絵(PNG か JPEG)、'dm:番号' に合わせた2点。図面の点(px)と地図の点(ズーム18の画素)は、どちらも下が＋なので、回転と拡大だけで重なる */
 PH.dws = []; PH.dwl = null; PH.dwa = null; PH.dwTok = 0;
 const DWZ = 18, PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/';
-const dwSet = () => PH.sets.find(s => s.id === PH.cur) || {}, dwList = () => PH.dws.filter(d => d.set === PH.cur);
-const dwCur = () => { const s = dwSet(); return s.dw ? PH.dws.find(d => d.id === s.dw && d.set === s.id && d.a && d.a.length === 2) || null : null; };
+const dwSet = () => PH.sets.find(s => s.id === PH.cur) || {}, dwIn = (d, s) => !!s && (d.set === s.id || !!s.df && d.set === s.df), dwList = () => PH.dws.filter(d => dwIn(d, dwSet())); // df = 図面だけ借りている、ほかの現場(写真は混ぜない)
+const dwCur = () => { const s = dwSet(); return s.dw ? PH.dws.find(d => d.id === s.dw && dwIn(d, s) && d.a && d.a.length === 2) || null : null; };
 const dwMode = () => dwSet().dwm || 'mul';
 /** 図面の点 → 地図の画素: x' = a·x + c·y + e, y' = b·x + d·y + f。
    地図は地球を球とみなした図法なので、南北と東西で縮尺が最大 0.7% 違う。南北を r 倍して実際の形に直した上で、回転と拡大だけで合わせる */
@@ -4969,7 +5003,7 @@ async function dwTake(d, sid, get) {
   await IDB.put('dw:' + D.id, await get()); await IDB.put('dm:' + D.id, D); PH.dws.push(D); return true;
 }
 /** この範囲にかかる図面(1つの現場の分)。地形の現場 set が決まっていればその分だけ、無ければ今の現場を先に見る */
-function dwOf(bb, set) { const a = PH.dws.filter(d => (!phSetById(set) || d.set === set) && d.a && d.a.length === 2 && dwFits(d, bb)).sort((x, y) => y.at - x.at), f = a.find(d => d.set === PH.cur) || a[0]; return f ? a.filter(d => d.set === f.set) : []; }
+function dwOf(bb, set) { const a = PH.dws.filter(d => (!phSetById(set) || dwIn(d, phSetById(set))) && d.a && d.a.length === 2 && dwFits(d, bb)).sort((x, y) => y.at - x.at), f = a.find(d => d.set === PH.cur) || a[0]; return f ? a.filter(d => d.set === f.set) : []; }
 const dwInG = (la, lo) => la > G.bb.S && la < G.bb.N && lo > G.bb.W && lo < G.bb.E;
 /** 図面が、今の 3D の範囲にかかっているか */
 function dwFits(D, bb = G && G.bb) { if (!bb) return true; const T = dwT(D.a); return L.latLngBounds([[0, 0], [D.w, 0], [0, D.h], [D.w, D.h]].map(q => dwLL(T, ...q))).intersects([[bb.S, bb.W], [bb.N, bb.E]]); }
@@ -5154,7 +5188,9 @@ $('bDw').onclick = () => { $('fDw').value = ''; $('fDw').click(); }; $('fDw').on
 $('dwSel').onchange = () => { dwSet().dw = $('dwSel').value; phSets().catch(() => {}); phUI(); dwShow(); };
 $('bDwA').onclick = async () => { const D = dwCur(); if (D) try { const b = await dwBlob(D), old = D.a; if (!(await dwAlign(D, b, IDB.get('dg:' + D.id)))) D.a = old; } catch (e) { phMsg('図面を読めませんでした'); } };
 async function dwDel(D) { PH.dws = PH.dws.filter(d => d !== D); try { await IDB.del('dm:' + D.id); await IDB.del('dw:' + D.id); await IDB.del('dg:' + D.id); await IDB.del('dp:' + D.id); } catch (e) {} }
-$('bDwD').onclick = async () => { const D = dwCur(); if (!D || !confirm(`図面「${D.name}」を消しますか？\n写真は消えません。`)) return; await dwDel(D); const s = dwSet(), l = dwList(); s.dw = l.length ? l[0].id : null; phSets().catch(() => {}); phUI(); dwShow(); };
+$('bDwD').onclick = async () => { const D = dwCur(), b = D && dwSet(); if (D && D.set !== b.id) { // 借りている図面は、この現場で出さなくするだけ
+    const o = phSetById(D.set); if (!confirm(`図面「${D.name}」を、この現場では出さないようにしますか？${o ? `\n「${o.name}」の方には残ります。` : ''}`)) return; delete b.df; const l = dwList(); b.dw = l.length ? l[0].id : null; phSets().catch(() => {}); phUI(); dwShow(); return; }
+  if (!D || !confirm(`図面「${D.name}」を消しますか？\n写真は消えません。`)) return; await dwDel(D); const s = dwSet(), l = dwList(); s.dw = l.length ? l[0].id : null; phSets().catch(() => {}); phUI(); dwShow(); };
 function dwUI() {
   const l = dwList(), D = dwCur(), o = $('phBg').querySelector('[value=dw]'); $('dwRow').hidden = !D; o.disabled = o.hidden = !D; if (!D && $('phBg').value === 'dw') $('phBg').value = 'map';
   $('dwSel').replaceChildren(...l.map(d => { const e = document.createElement('option'); e.value = d.id; e.textContent = d.name; return e; })); $('dwSelR').hidden = l.length < 2; if (D) { $('dwSel').value = D.id; $('dwNm').textContent = l.length < 2 ? `図面　${D.name}` : '図面'; // 1枚だけなら、選ぶ欄は出さない
@@ -5164,7 +5200,7 @@ function dwUI() {
 async function dwMapPage(a, size) {
   const D = dwCur(), T = dwT(D.a), LS = D.w >= D.h, [L0, S0] = size === 'A3' ? [420, 297] : [297, 210], pw = LS ? L0 : S0, ph = LS ? S0 : L0, RS = size === 'A3' ? 5 : 3.5, k = Math.min(pw / D.w, ph / D.h), ox = (pw - D.w * k) / 2, oy = (ph - D.h * k) / 2, P = phPage(pw, ph), g = P.g;
   const bm = await createImageBitmap(await dwBlob(D)); g.imageSmoothingQuality = 'high'; g.drawImage(bm, ox, oy, D.w * k, D.h * k); if (bm.close) bm.close();
-  const all = a.map(p => { const [x, y] = dwXY(T, p.lat, p.lon); return { no: p.no, x: ox + x * k, y: oy + y * k, az: p.az == null ? null : p.az - T.rot, inn: x >= 0 && y >= 0 && x <= D.w && y <= D.h }; }), pt = all.filter(q => q.inn), out = all.length - pt.length, c = phLayout(pt, RS);
+  const all = a.map(p => { const [x, y] = dwXY(T, p.lat, p.lon); return { no: p.no, x: ox + x * k, y: oy + y * k, az: p.az == null ? null : p.az - T.rot, k: phRank(p), inn: x >= 0 && y >= 0 && x <= D.w && y <= D.h }; }), pt = all.filter(q => q.inn), out = all.length - pt.length, c = phLayout(pt, RS);
   pt.forEach((q, i) => phSym(g, q, c[i], RS, q.no, q.az)); return { P, warn: out ? `${out}枚は図面の外で撮ったので、入っていません` : '', pt, c, sc: null };
 }
 
@@ -5252,15 +5288,16 @@ function cleanState(st) {
     cam: st.cam && n3(st.cam.p) && n3(st.cam.t) ? { p: st.cam.p, t: st.cam.t } : null, savedId: typeof st.savedId === 'string' ? st.savedId : null };
 }
 /** 地形と状態を開く(前回の続き・保存した地形) */
-async function openTerrain(D, st, msg) {
+async function openTerrain(D, st, msg, own) {
   st = cleanState(st);
+  if (PH.place) { PH.place.done = () => {}; phPlaceEnd(false); } // 前の現場の写真の位置を直している途中なら、やめる
   restoring = true;
   try {
     if (AR.on) arStop(); if (cutMode) setCutMode(false);
     if (map) { const b = L.latLngBounds([D.bb.S, D.bb.W], [D.bb.N, D.bb.E]); if (rect) rect.remove(); rect = D.poly ? L.polygon(D.poly, LASSOST).addTo(map) : L.rectangle(b, SELST).addTo(map); mapFit(b); setBounds(b, D.poly); }
     fails = D.fails || 0; showTab('view'); progress(msg, 1);
     PINS = st ? st.pins || [] : PINS; START = st ? st.start || null : null; BASINS = []; ROUTE = null; CUR_SAVED = st && st.savedId || null;
-    await finishBuild(D, true);
+    await finishBuild(D, true); { const e = savedNow(); if (e && (own || e.set)) await phFollow(e); } // 写真も、地形と同時に替える(道筋や流域の計算を待たない)
     if (st) await applyState(st);
   } catch (e) { $('prog').style.display = 'none'; }
   finally { restoring = false; savedUI(); histNote(); }
@@ -5281,7 +5318,7 @@ async function restoreLast() {
   try { D = await loadTerrain(); } catch (e) { savedUI(); return; }
   if (!D || G) { savedUI(); return; }
   try { st = await IDB.get('state'); } catch (e) {}
-  await openTerrain(D, st, '前回の地形を開いています'); const e = savedNow(); if (e && e.set) await phFollow(e); else phUI(); // 前の形の記録なら、撮るか開き直すまで今の現場のまま
+  await openTerrain(D, st, '前回の地形を開いています'); phUI(); const e = savedNow(); if (e && e.set) await phSplit(e); // 前の形の記録なら、撮るか開き直すまで今の現場のまま
 }
 /* ---------- 保存した地形: 「保存」を押したものを名前を付けて残し、一覧から開く ---------- */
 let CUR_SAVED = null, SAVED = [];
@@ -5341,12 +5378,15 @@ async function workDirty() {
     || !c.cut !== !s.cut || !!c.cut && (!near(c.cut.a, s.cut.a) || !near(c.cut.b, s.cut.b) || c.cut.flip !== s.cut.flip || c.cut.sign !== s.cut.sign);
 }
 const leaveOk = async name => !(await workDirty()) || confirm(`今の地形に、まだ保存していない変更（ピンや流域など）があります。\n保存しないで「${name}」を開きますか？`);
-async function openSaved(id) {
+async function openSaved(id) { // 続けて押した時は、前のが終わってから、最後に押した物だけを開く
+  const n = openSaved.n = (openSaved.n || 0) + 1, was = openSaved.p; return openSaved.p = (async () => { try { await was; } catch (x) {} if (n === openSaved.n) await openSaved1(id); })();
+}
+async function openSaved1(id) {
   const e = SAVED.find(s => s.id === id); if (!e) return; buzz(8);
   let r = null; try { r = await IDB.get('sv:' + id); } catch (x) {}
   const D = r && await unpackTerrain(r.terrain); if (!D) { pinHint('開けませんでした'); return; }
-  const st = Object.assign({}, r.state, { savedId: id }); await openTerrain(D, st, e.name + ' を開いています');
-  await phFollow(e); await dwFollow(st.skin); saveTerrain(D); // 次に開いたときはこれが出る
+  const st = Object.assign({}, r.state, { savedId: id }); await openTerrain(D, st, e.name + ' を開いています', true);
+  await phFollow(e); await dwFollow(st.skin); await saveTerrain(D); await phSplit(e); // 残した地形は、次に開いたときに出る
 }
 async function deleteSaved(id) {
   const e = SAVED.find(s => s.id === id); if (!e || !confirm(`「${e.name}」を消しますか？`)) return;
@@ -5390,7 +5430,7 @@ $('saOk').onclick = () => saveAs($('saN').value.trim().slice(0, 40), $('saP').ch
 async function saveAs(name, ph) {
   await PH.ready; const e0 = savedNow(), b = $('saOk'); if (!e0 || !G || b.disabled) return false; if (!name) { $('saN').focus(); return false; }
   b.disabled = true; buzz(10); const put = [], keep = async (k, v) => { put.push(k); await IDB.put(k, v); }, T = Date.now().toString(36);
-  const G0 = G, D = curD(), st = stateNow(), id = 't' + T, from = phSetById(e0.set), s = { id: 's' + T + 'n', name, at: Date.now() }, dws = [], phs = []; if (from && from.dwm) s.dwm = from.dwm;
+  const G0 = G, D = curD(), st = stateNow(), id = 't' + T, from = phSetById(e0.set), s = { id: 's' + T + 'n', name, at: Date.now() }, dws = [], phs = []; if (from && from.dwm) s.dwm = from.dwm; if (from && from.df) { s.df = from.df; if (PH.dws.some(d => d.id === from.dw && d.set === from.df)) s.dw = from.dw; }
   try {
     await keep('sv:' + id, { terrain: await packTerrain(D), state: Object.assign({}, st, { savedId: id }) });
     let i = 0; if (from) for (const d of PH.dws.filter(d => d.set === from.id)) { const v = await IDB.get('dw:' + d.id); if (!v) continue; const n = Object.assign({}, d, { id: 'd' + T + (i++).toString(36), set: s.id }); await keep('dw:' + n.id, v); const sg = await IDB.get('dg:' + d.id); if (sg) await keep('dg:' + n.id, sg); const pd = d.pdf && await IDB.get('dp:' + d.id); if (pd) await keep('dp:' + n.id, pd); await keep('dm:' + n.id, n); dws.push(n); if (from.dw === d.id) s.dw = n.id; }
