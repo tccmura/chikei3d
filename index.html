@@ -139,7 +139,7 @@ nav.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;
 #p3d:is(.fit1,.fit2,.fit3,.fit4) #bCam3{width:52px;height:52px;right:12px;bottom:calc(var(--bB) + 112px)}#p3d.fit1 .compass.arBtn{bottom:calc(var(--bB) + 56px)}
 #p3d.fit2 #bCam3{bottom:calc(var(--bB) + 56px)}#p3d.fit3 #bCam3{bottom:var(--bB)}#p3d:is(.fit2,.fit3,.fit4) #bAR,#p3d:is(.fit3,.fit4) #compass,#p3d.fit4 #bCam3{display:none}
 #cutHint{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);background:#1f1f1fe6;color:#fff;border-radius:var(--r2);padding:9px 14px;font-size:14px;line-height:1.45;text-align:center;z-index:2;pointer-events:none}
-#cutHint[hidden]{display:none}
+#cutHint[hidden]{display:none}#cutHint,#phMsg,#phBs,#phTop span{text-wrap:balance}/* 最後の1文字だけが次の行に落ちないように、行の長さをそろえる */
 #basinBox{position:absolute;right:12px;bottom:204px;background:var(--panel);box-shadow:var(--sh);border-radius:var(--r2);padding:3px 3px 3px 12px;font-size:14px;font-variant-numeric:tabular-nums;z-index:2;overflow:auto;overscroll-behavior:contain}
 #basinBox[hidden]{display:none}#p3d:is(.legOff,.legNo) #hypLeg{display:none}#p3d:has(#basinBox.side) #cutHint{z-index:3}
 #routeBox{position:absolute;left:10px;top:calc(var(--ctlB,60px) + 8px);max-width:calc(100% - 20px);background:var(--panel);box-shadow:var(--sh);border-radius:var(--r3);padding:10px 10px 10px 14px;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;z-index:2}
@@ -1208,7 +1208,10 @@ async function pool(tasks, k, tick) {
   let i = 0;
   await Promise.all(Array.from({ length: Math.min(k, tasks.length) }, async () => { while (i < tasks.length) { const t = tasks[i++]; await t(); tick(); } }));
 }
-function progress(t, f) { $('prog').style.display = 'block'; $('progT').textContent = t; $('progF').style.width = Math.round(f * 100) + '%'; }
+let skinBusy = null; // 箱を出している色(重ね図・写真など)の取得。ほかの物が箱を使い始めたら null になる
+/** 色の取得で出した箱だけを消す */
+function skinHide() { if (skinBusy) { skinBusy = null; $('prog').style.display = 'none'; } }
+function progress(t, f, own = null) { skinBusy = own; $('prog').style.display = 'block'; $('progT').textContent = t; $('progF').style.width = Math.round(f * 100) + '%'; }
 
 const SRCN = ['データなし', 'DEM5A', 'DEM5B', 'DEM5C', 'DEM10B', 'DEM10B（粗）', 'DEM1A'];
 let G = null; // 作った格子
@@ -1726,7 +1729,7 @@ new ResizeObserver(() => { const h = $('geoCredit').offsetHeight; if (h) $('p3d'
   seg.querySelector('[data-v=dwg]').hidden = true; mark();
   new ResizeObserver(() => place(true)).observe(seg);
 }
-$('skin').onchange = () => { ovlUI(); if (!mesh) return; applyLight(); if ($('cutHint').textContent.includes('取れませんでした。電波')) $('cutHint').hidden = true; /* 選び直したら、前の色の知らせは消す */ const v = $('skin').value; $('geoCredit').hidden = v !== 'geo'; if (SKINS[v]) loadSkin(v); else if (v === 'geo') geoSkin(); else if (v === 'dwg') dwgSkin(); else if (v === 'hyp' || v === 'slope' || v === 'water') mesh.material = baseMat(v); drawContours(); };
+$('skin').onchange = () => { ovlUI(); if (!mesh) return; skinHide(); applyLight(); if ($('cutHint').textContent.includes('取れませんでした。電波')) $('cutHint').hidden = true; /* 選び直したら、前の色の知らせは消す */ const v = $('skin').value; $('geoCredit').hidden = v !== 'geo'; if (SKINS[v]) loadSkin(v); else if (v === 'geo') geoSkin(); else if (v === 'dwg') dwgSkin(); else if (v === 'hyp' || v === 'slope' || v === 'water') mesh.material = baseMat(v); drawContours(); };
 // 雨: 押すと降り始め、もう一度押すと止める(降っている粒は流れきるまで見える)
 $('bRain').onclick = () => { if (!mesh) return; buzz(8);
   if (SIM && SIM.on) simStop(false); else if (SIM) { SIM.on = true; $('bRain').setAttribute('aria-pressed', 'true'); } else simStart(); };
@@ -3337,7 +3340,7 @@ function ovlUI() {
 $('ovlS').onchange = () => { const k = $('ovlS').value; if (!k) return; buzz(6); for (const o of ovlOn()) if (o.k !== k) map.removeLayer(o.layer); const o = OVL.find(q => q.k === k); if (o.layer && !map.hasLayer(o.layer)) o.layer.addTo(map); };
 let ovlHintT = 0;
 async function loadSkin(kind) {
-  const K = SKINS[kind], Ls = K.layers(), sig = Ls.map(l => l.url).join('|'), tok = skinTok[kind] = (skinTok[kind] || 0) + 1;
+  const K = SKINS[kind], Ls = K.layers(), sig = Ls.map(l => l.url).join('|'), tok = skinTok[kind] = (skinTok[kind] || 0) + 1, me = {}; skinHide(); // 前の取得が残っていても、箱はこちらが受け持つ
   if (kind === 'ovl' && Ls.length === 1) { // 何も重ねていない時は、どこで選ぶかを少しだけ出す
     const h = $('cutHint'); if (h.hidden) { h.textContent = '重ねる図を、「表示」の「図」で選んでください'; h.hidden = false; clearTimeout(ovlHintT); ovlHintT = setTimeout(() => { if (h.textContent.startsWith('重ねる図')) h.hidden = true; }, 4000); }
   }
@@ -3356,18 +3359,18 @@ async function loadSkin(kind) {
   for (let ty = Math.floor(Y0 / TS); ty <= Math.floor((Y0 + H - 1) / TS); ty++) for (let tx = Math.floor(X0 / TS); tx <= Math.floor((X0 + W - 1) / TS); tx++) tiles.push([tx, ty]);
   if (kind === 'photo') photoZ = z;
   const all = tiles.length * Ls.length; let done = 0, ng = 0;
-  progress(K.name + 'を取得中', 0);
+  progress(K.name + 'を取得中', 0, me);
   for (const l of Ls) { // 図ごとに下から順に描く(タイルは並べて取る)
     const bms = new Array(tiles.length);
     await pool(tiles.map(([tx, ty], n) => async () => { try { bms[n] = await fetchBitmap(l.url.replace('{z}', z).replace('{x}', tx).replace('{y}', ty)); } catch (e) { ng++; } }), 6,
-      () => { done++; progress(`${K.name}を取得中 ${done}/${all}`, done / all); });
+      () => { done++; if (skinBusy === me) progress(`${K.name}を取得中 ${done}/${all}`, done / all, me); }); // 後から始まった取得があれば、箱には触らない
     g.globalAlpha = l.op;
     tiles.forEach(([tx, ty], n) => { const bm = bms[n]; if (bm) { g.drawImage(bm, (tx * TS - X0) * sc, (ty * TS - Y0) * sc, TS * sc, TS * sc); bm.close && bm.close(); } });
     if (skinTok[kind] !== tok || G !== G0) break;
   }
   g.globalAlpha = 1;
-  if (skinTok[kind] !== tok || G !== G0) return; // 途中で図や地形が変わった(新しい方が描く)
-  $('prog').style.display = 'none';
+  if (skinTok[kind] !== tok || G !== G0) { if (skinBusy === me) skinHide(); return; } // 途中で図や地形が変わった(新しい方が描く)
+  if (skinBusy === me) skinHide();
   if (ng && $('skin').value === kind) pinHint(`${K.name}${ng < all ? 'の一部' : ''}を取れませんでした。電波のある所で、選び直してください`, 6000);
   if (ng === all) return; // 1枚も取れない時は、灰色の絵にせず前の見た目のまま
   const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = R.capabilities.getMaxAnisotropy();
@@ -4301,8 +4304,20 @@ async function phSplit(e) {
   if (!far.length || G !== G0 || savedNow() !== e) return;
   const d = (b, p) => Math.hypot(Math.max(b.S - p.lat, 0, p.lat - b.N), Math.max(b.W - p.lon, 0, p.lon - b.E) * Math.cos(p.lat * RAD)), mine = PH.list.filter(p => p.set === from.id && phHas(p) && far.every(([, b]) => d(G0.bb, p) < d(b, p))); // 範囲の少し外で撮った写真は、近い方の地形の物
   if (mine.length && !confirm(`「${e.name}」の写真 ${mine.length}枚が、「${far[0][0].name}」の写真に混ざっています。\n撮った場所で分けますか？（写真は消えません）`)) { e.mix = 1; savedKeep(); return; }
-  const s = phMake(e.name); if (dwList().length || PH.dws.some(q => q.set === from.id)) phLend(s, from); e.set = s.id; for (const [q] of near) q.set = s.id; await phSets(); // 先に現場を残してから、写真を移す
-  for (const p of mine) { p.set = s.id; await phKeep(p); } await savedPut(); if (savedNow() === e) { PH.cur = s.id; PH.pick = null; } await phSets(); await phShow(); if (mine.length) phMsg(`写真 ${mine.length}枚を「${s.name}」に分けました`, 6000);
+  const s = phMake(e.name); s.nq = 1; if (dwList().length || PH.dws.some(q => q.set === from.id)) phLend(s, from); e.set = s.id; for (const [q] of near) q.set = s.id; await phSets(); // 先に現場を残してから、写真を移す
+  for (const p of mine) { p.set = s.id; await phKeep(p); } await savedPut(); if (savedNow() === e) { PH.cur = s.id; PH.pick = null; } await phSets(); await phShow(); if (!mine.length) return true;
+  const gap = [s, from].some(q => phByNo(q).some((p, i) => p.no !== i + 1)), ok = gap && confirm(`写真を分けました。\n番号も振り直しますか？（「${s.name}」と「${from.name}」が、それぞれ1番からになります）`); if (ok) { await phRenum(s); await phRenum(from); await phShow(); }
+  phMsg(`写真 ${mine.length}枚を「${s.name}」に分け${ok ? '、番号を振り直し' : ''}ました`, 6000); return true;
+}
+/** 現場 s の写真を、今の番号の順に 1番から振り直す。写真に書き込む番号も変わるので、保存し直しが要る印(mod)も付ける。変えた枚数を返す */
+const phByNo = s => PH.list.filter(p => p.set === s.id).sort((a, b) => a.no - b.no || a.at - b.at);
+async function phRenum(s) {
+  let n = 0; for (const [i, p] of phByNo(s).entries()) if (p.no !== i + 1) { p.no = i + 1; p.mod = Date.now(); await phKeep(p); n++; } PH.pick = null; return n;
+}
+/** 地形を開いた後: 混ざった写真を分ける。分け終わっている現場の番号が途中から始まっていたら、振り直すか1回だけ聞く(nq = 聞いた印) */
+async function phSort(e) {
+  if (await phSplit(e)) return; const s = phSetById(e.set), a = s ? phByNo(s) : []; if (!a.length || s.nq || a[0].no < 2 || a[0].at > s.at || savedNow() !== e) return; // 現場より先に撮った写真 = 分けて移した写真
+  s.nq = 1; await phSets(); if (confirm(`「${s.name}」の写真が、${a[0].no}番から始まっています。\n1番から振り直しますか？`)) { await phRenum(s); await phShow(); phMsg('番号を振り直しました', 5000); }
 }
 /** 地形 e の現場へ切り替える */
 async function phFollow(e, work) {
@@ -5318,7 +5333,7 @@ async function restoreLast() {
   try { D = await loadTerrain(); } catch (e) { savedUI(); return; }
   if (!D || G) { savedUI(); return; }
   try { st = await IDB.get('state'); } catch (e) {}
-  await openTerrain(D, st, '前回の地形を開いています'); phUI(); const e = savedNow(); if (e && e.set) await phSplit(e); // 前の形の記録なら、撮るか開き直すまで今の現場のまま
+  await openTerrain(D, st, '前回の地形を開いています'); phUI(); const e = savedNow(); if (e && e.set) await phSort(e); // 前の形の記録なら、撮るか開き直すまで今の現場のまま
 }
 /* ---------- 保存した地形: 「保存」を押したものを名前を付けて残し、一覧から開く ---------- */
 let CUR_SAVED = null, SAVED = [];
@@ -5386,7 +5401,7 @@ async function openSaved1(id) {
   let r = null; try { r = await IDB.get('sv:' + id); } catch (x) {}
   const D = r && await unpackTerrain(r.terrain); if (!D) { pinHint('開けませんでした'); return; }
   const st = Object.assign({}, r.state, { savedId: id }); await openTerrain(D, st, e.name + ' を開いています', true);
-  await phFollow(e); await dwFollow(st.skin); await saveTerrain(D); await phSplit(e); // 残した地形は、次に開いたときに出る
+  await phFollow(e); await dwFollow(st.skin); await saveTerrain(D); await phSort(e); // 残した地形は、次に開いたときに出る
 }
 async function deleteSaved(id) {
   const e = SAVED.find(s => s.id === id); if (!e || !confirm(`「${e.name}」を消しますか？`)) return;
